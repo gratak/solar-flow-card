@@ -10,7 +10,7 @@
   - light or dark with `dark_mode`, your colours, and all the card's sections below.
 - **Your own car picture** ([#181](https://github.com/gratak/solar-flow-card/issues/181)): `ev.image` (for example `/local/car.webp`, with a transparent background) shows your own car instead of the built-in one, in the Diorama and Schematic, with the same shadow and charging light. `ev.image_night` is an optional night picture (otherwise the day one is dimmed at night), and `ev.mirror: true` flips a car that faces the other way. In the editor under Installation → Electric car.
 - **The installation's time zone** ([#182](https://github.com/gratak/solar-flow-card/issues/182)): hours, days, "today", the charts, the forecasts and the Diorama's sky now follow Home Assistant's time zone instead of the browser's, so a dashboard viewed from another country shows the installation's times. `time_zone:` (in the editor under More) picks another zone, or `browser` for the old behaviour.
-- **A heat pump** ([#173](https://github.com/gratak/solar-flow-card/issues/173)): `heat_pump: { power, name }` (in the editor under Installation) puts a heat pump beside the house in the Schematic theme, with its power and a line from the house while it runs.
+- **A heat pump** ([#173](https://github.com/gratak/solar-flow-card/issues/173)): `heat_pump: { power, name }` (in the editor under Installation) puts a heat pump beside the house, with its power and a line from the house while it runs: in the Schematic theme, and in the Diorama too, its outdoor unit by the house's left wall in the showroom picture and in front of the drawn house in the classic scene.
 
 ## 2.2.7
 

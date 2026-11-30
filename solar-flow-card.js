@@ -555,8 +555,8 @@ const TRANSLATIONS = {
     "editorEvImageNight": "Own night picture (optional)",
     "editorEvImageHint": "A picture of your own car instead of the built-in one, e.g. /local/car.webp (in Home Assistant's www folder), with a transparent background, the front to the lower left. Without a night picture the day one is dimmed at night. The paint colour applies to the built-in car only.",
     "editorEvMirror": "Mirror the picture (a car facing the other way)",
-    "editorHeatPump": "Heat pump (Schematic)",
-    "editorHeatPumpHint": "The heat pump beside the house in the Schematic theme, with its power and a line from the house while it runs.",
+    "editorHeatPump": "Heat pump (Diorama, Schematic)",
+    "editorHeatPumpHint": "The heat pump beside the house in the Diorama and Schematic, with its power and a line from the house while it runs.",
     "editorHpPower": "Power",
     "editorAdd": "Add",
     "editorRemove": "Remove",
@@ -1152,8 +1152,8 @@ const TRANSLATIONS = {
     "editorEvImageNight": "Eigenes Nachtbild (optional)",
     "editorEvImageHint": "Ein Bild deines eigenen Autos statt des eingebauten, z. B. /local/auto.webp (aus dem www-Ordner von Home Assistant), mit transparentem Hintergrund, Front nach links unten. Ohne Nachtbild wird das Tagbild nachts abgedunkelt. Die Lackfarbe gilt nur für das eingebaute Auto.",
     "editorEvMirror": "Bild spiegeln (Auto in die andere Richtung)",
-    "editorHeatPump": "Wärmepumpe (Schema)",
-    "editorHeatPumpHint": "Die Wärmepumpe neben dem Haus im Thema Schema, mit ihrer Leistung und einer Linie vom Haus, solange sie läuft.",
+    "editorHeatPump": "Wärmepumpe (Diorama, Schema)",
+    "editorHeatPumpHint": "Die Wärmepumpe neben dem Haus in Diorama und Schema, mit ihrer Leistung und einer Linie vom Haus, solange sie läuft.",
     "editorHpPower": "Leistung",
     "editorAdd": "Hinzufügen",
     "editorRemove": "Entfernen",
@@ -1749,8 +1749,8 @@ const TRANSLATIONS = {
     "editorEvImageNight": "Imagen nocturna (opcional)",
     "editorEvImageHint": "Una imagen de tu propio coche en lugar del incluido, p. ej. /local/coche.webp (carpeta www de Home Assistant), con fondo transparente y el frontal hacia abajo a la izquierda. Sin imagen nocturna, la diurna se oscurece de noche. El color de la pintura solo se aplica al coche incluido.",
     "editorEvMirror": "Reflejar la imagen (coche mirando al otro lado)",
-    "editorHeatPump": "Bomba de calor (Esquema)",
-    "editorHeatPumpHint": "La bomba de calor junto a la casa en el tema Esquema, con su potencia y una línea desde la casa mientras funciona.",
+    "editorHeatPump": "Bomba de calor (Diorama, Esquema)",
+    "editorHeatPumpHint": "La bomba de calor junto a la casa en Diorama y Esquema, con su potencia y una línea desde la casa mientras funciona.",
     "editorHpPower": "Potencia",
     "editorAdd": "Añadir",
     "editorRemove": "Quitar",
@@ -2346,8 +2346,8 @@ const TRANSLATIONS = {
     "editorEvImageNight": "Image de nuit (facultatif)",
     "editorEvImageHint": "Une image de votre propre voiture à la place de celle intégrée, par ex. /local/voiture.webp (dossier www de Home Assistant), sur fond transparent, l'avant vers le bas à gauche. Sans image de nuit, celle de jour est assombrie la nuit. La couleur de carrosserie ne s'applique qu'à la voiture intégrée.",
     "editorEvMirror": "Retourner l'image (voiture tournée dans l'autre sens)",
-    "editorHeatPump": "Pompe à chaleur (Schéma)",
-    "editorHeatPumpHint": "La pompe à chaleur à côté de la maison dans le thème Schéma, avec sa puissance et une ligne depuis la maison quand elle fonctionne.",
+    "editorHeatPump": "Pompe à chaleur (Diorama, Schéma)",
+    "editorHeatPumpHint": "La pompe à chaleur à côté de la maison dans Diorama et Schéma, avec sa puissance et une ligne depuis la maison quand elle fonctionne.",
     "editorHpPower": "Puissance",
     "editorAdd": "Ajouter",
     "editorRemove": "Supprimer",
@@ -2943,8 +2943,8 @@ const TRANSLATIONS = {
     "editorEvImageNight": "Immagine notturna (facoltativa)",
     "editorEvImageHint": "Un'immagine della tua auto al posto di quella integrata, ad es. /local/auto.webp (cartella www di Home Assistant), con sfondo trasparente e il muso in basso a sinistra. Senza immagine notturna, quella diurna viene scurita di notte. Il colore della carrozzeria vale solo per l'auto integrata.",
     "editorEvMirror": "Rifletti l'immagine (auto rivolta dall'altra parte)",
-    "editorHeatPump": "Pompa di calore (Schema)",
-    "editorHeatPumpHint": "La pompa di calore accanto alla casa nel tema Schema, con la sua potenza e una linea dalla casa mentre è in funzione.",
+    "editorHeatPump": "Pompa di calore (Diorama, Schema)",
+    "editorHeatPumpHint": "La pompa di calore accanto alla casa in Diorama e Schema, con la sua potenza e una linea dalla casa mentre è in funzione.",
     "editorHpPower": "Potenza",
     "editorAdd": "Aggiungi",
     "editorRemove": "Rimuovi",
@@ -3540,8 +3540,8 @@ const TRANSLATIONS = {
     "editorEvImageNight": "Eigen nachtafbeelding (optioneel)",
     "editorEvImageHint": "Een afbeelding van je eigen auto in plaats van de ingebouwde, bijv. /local/auto.webp (uit de www-map van Home Assistant), met transparante achtergrond, voorkant linksonder. Zonder nachtafbeelding wordt de dagafbeelding 's nachts gedimd. De lakkleur geldt alleen voor de ingebouwde auto.",
     "editorEvMirror": "Afbeelding spiegelen (auto de andere kant op)",
-    "editorHeatPump": "Warmtepomp (Schema)",
-    "editorHeatPumpHint": "De warmtepomp naast het huis in het thema Schema, met haar vermogen en een lijn vanaf het huis zolang ze draait.",
+    "editorHeatPump": "Warmtepomp (Diorama, Schema)",
+    "editorHeatPumpHint": "De warmtepomp naast het huis in Diorama en Schema, met haar vermogen en een lijn vanaf het huis zolang ze draait.",
     "editorHpPower": "Vermogen",
     "editorAdd": "Toevoegen",
     "editorRemove": "Verwijderen",
@@ -4137,8 +4137,8 @@ const TRANSLATIONS = {
     "editorEvImageNight": "Własny obrazek nocny (opcjonalnie)",
     "editorEvImageHint": "Zdjęcie Twojego auta zamiast wbudowanego, np. /local/auto.webp (z folderu www Home Assistanta), z przezroczystym tłem, przodem w lewo w dół. Bez obrazka nocnego dzienny jest nocą przyciemniany. Kolor lakieru dotyczy tylko wbudowanego auta.",
     "editorEvMirror": "Odbij obrazek (auto zwrócone w drugą stronę)",
-    "editorHeatPump": "Pompa ciepła (Schemat)",
-    "editorHeatPumpHint": "Pompa ciepła obok domu w motywie Schemat, z jej mocą i linią od domu, gdy pracuje.",
+    "editorHeatPump": "Pompa ciepła (Diorama, Schemat)",
+    "editorHeatPumpHint": "Pompa ciepła obok domu w Dioramie i Schemacie, z jej mocą i linią od domu, gdy pracuje.",
     "editorHpPower": "Moc",
     "editorAdd": "Dodaj",
     "editorRemove": "Usuń",
@@ -4734,8 +4734,8 @@ const TRANSLATIONS = {
     "editorEvImageNight": "Imagem noturna (opcional)",
     "editorEvImageHint": "Uma imagem do seu próprio carro em vez da incluída, p.ex. /local/carro.webp (pasta www do Home Assistant), com fundo transparente, a frente para baixo à esquerda. Sem imagem noturna, a diurna é escurecida à noite. A cor da pintura aplica-se só ao carro incluído.",
     "editorEvMirror": "Espelhar a imagem (carro virado para o outro lado)",
-    "editorHeatPump": "Bomba de calor (Esquema)",
-    "editorHeatPumpHint": "A bomba de calor ao lado da casa no tema Esquema, com a sua potência e uma linha a partir da casa enquanto funciona.",
+    "editorHeatPump": "Bomba de calor (Diorama, Esquema)",
+    "editorHeatPumpHint": "A bomba de calor ao lado da casa no Diorama e no Esquema, com a sua potência e uma linha a partir da casa enquanto funciona.",
     "editorHpPower": "Potência",
     "editorAdd": "Adicionar",
     "editorRemove": "Remover",
@@ -8752,6 +8752,13 @@ function dioramaScene(m) {
     g += poly((m.config.clear_flow === true && socColor(m.live.soc)) || (level < 0.2 ? "#f26b5b" : "#1fbf86"), [-2.45, 2.4, 0.3], [-1.75, 2.4, 0.3], [-1.75, 2.4, 0.3 + level], [-2.45, 2.4, 0.3 + level]);
     g += "</g>";
   }
+  // A heat pump (`heat_pump:`) in front of the house, under the window.
+  if (m.heatPump) {
+    g += `<g class="sfc-click" ${entityAttr(m.heatPump.entityId)}>`;
+    g += box(0.25, 3.15, 1.0, 0.45, 0.62, "#f3f5f7", "#e6eaee", "#cfd6dd");
+    g += `<circle cx="${P(0.62, 3.6, 0.31)[0]}" cy="${P(0.62, 3.6, 0.31)[1]}" r="5.2" fill="#46505b"/>`;
+    g += "</g>";
+  }
   // Pylon.
   const base = P(6, 1.2);
   const top = P(6, 1.2, 5.2);
@@ -8773,6 +8780,7 @@ function dioramaScene(m) {
   g += route(`M${roof} Q${roof[0] + 40} ${roof[1] + 30} ${inside}`, L.solarActive, false, "pv");
   if (m.config.showBattery) g += route(`M${bat} Q${(bat[0] + wallL[0]) / 2} ${bat[1] - 30} ${wallL}`, L.chargeActive || L.dischargeActive, L.chargeActive, "battery");
   g += route(`M${pole} Q${(pole[0] + wallR[0]) / 2} ${pole[1] + 30} ${wallR}`, L.importActive || L.exportActive, L.exportActive, "grid");
+  if (m.heatPump) g += route(`M${P(1.25, 3.0, 0.9)} Q${P(1.3, 3.2, 0.8)} ${P(1.0, 3.38, 0.62)}`, m.heatPump.active, false, "load");
   if (m.ev) {
     const plug = P(4, 2.6, 0.7);
     const port = P(4.5, 2.05, 0.42);
@@ -8823,6 +8831,7 @@ function showroomImage(kind) {
 const SR_VIEW = [140, 30, 1720, 1312];
 const SR_ICONS = {
   pylon: '<svg viewBox="0 0 24 24"><path d="M12 2 7.5 22M12 2l4.5 20M7 7h10M5.5 12h13M9.2 7l6.3 5M14.8 7l-6.3 5M8.4 12l7.6 6M15.6 12 8 18"/></svg>',
+  heatPump: '<svg viewBox="0 0 24 24"><rect x="2.5" y="6" width="19" height="12" rx="2"/><circle cx="14.5" cy="12" r="4"/><path d="M14.5 9.5v5M12 12h5M5.5 9.5h3M5.5 12h3M5.5 14.5h3"/></svg>',
   car: '<svg viewBox="0 0 24 24"><path d="M3 17v-4.5L5.5 7h13l2.5 5.5V17"/><path d="M3 13h18M5 17h2M17 17h2"/><circle cx="7" cy="17.5" r="1.8"/><circle cx="17" cy="17.5" r="1.8"/></svg>',
 };
 
@@ -8854,6 +8863,20 @@ function srBattery(soc) {
     <path class="sr-bat-glow" d="M783 868L842 890V1003L783 983Z"/>
     <path class="sr-bat-well" d="M793 882L833 897V988L793 974Z"/>
     ${level > 0 ? `<path class="sr-bat-fill" d="M793 ${(974 - up).toFixed(1)}L833 ${(988 - up).toFixed(1)}V988L793 974Z"/>` : ""}
+  </g>`;
+}
+
+// The heat pump's outdoor unit in the showroom picture: a light grey casing
+// with a dark fan grille, shaded like the house, dimmed at night.
+function srHeatPump(night) {
+  const { poly, box } = scIso(468, 905, 24);
+  const fan = Array.from({ length: 16 }, (_, i) => [Math.cos((i / 16) * Math.PI * 2) * 0.62 + 0.35, 0.5, 1.05 + Math.sin((i / 16) * Math.PI * 2) * 0.62]);
+  const hub = Array.from({ length: 10 }, (_, i) => [Math.cos((i / 10) * Math.PI * 2) * 0.16 + 0.35, 0.5, 1.05 + Math.sin((i / 10) * Math.PI * 2) * 0.16]);
+  return `<g class="sr-hp" ${night ? 'opacity=".62"' : ""}>
+    <ellipse cx="478" cy="925" rx="62" ry="15" fill="rgba(0,0,0,.14)"/>
+    ${box(-1.7, -0.5, 3.4, 1.0, 2.1, "#f7f8f9", "#eceff2", "#d3d9df")}
+    ${poly("#434c56", ...fan)}${poly("#9aa5b1", ...hub)}
+    ${poly("#d9dee3", [-1.45, 0.5, 0.35], [-0.75, 0.5, 0.35], [-0.75, 0.5, 1.75], [-1.45, 0.5, 1.75])}
   </g>`;
 }
 
@@ -8894,6 +8917,15 @@ function showroomScene(m, night) {
     items.push(["ev", SR_ICONS.car, t.evShort, value, m.ev.charging && isNum(m.ev.soc) ? formatPercent(m.ev.soc, locale) : "", m.ev.entityId, [1580, 1110], "d", m.ev.name]);
     car = evCarSvg(night, m.ev.color, m.ev.charging, [1330, 805, 380, 264], m.ev);
   }
+  // A heat pump (`heat_pump:`, #173): its outdoor unit on the ground by the
+  // left wall, a short line from the wall while it runs.
+  let heatPump = "";
+  const hp = m.heatPump;
+  if (hp) {
+    flow("load", "M610 880 Q575 902 530 896", hp.active, false);
+    items.push(["load", SR_ICONS.heatPump, hp.name || t.heatPump, formatPower(hp.power, locale), "", hp.entityId, [470, 985], "d"]);
+    heatPump = srHeatPump(night);
+  }
   const tip = (name, extra) => escapeHtml(extra ? `${name} · ${extra}` : name);
   const tags = icons
     ? items.map(([cls, icon, name, value, note, id, [x, y], place, extra, tint]) => `
@@ -8903,7 +8935,7 @@ function showroomScene(m, night) {
   const svg = `<svg viewBox="${SR_VIEW.join(" ")}" aria-hidden="true">
       <defs><filter id="sr-glow" filterUnits="userSpaceOnUse" x="0" y="0" width="2000" height="1342"><feGaussianBlur stdDeviation="6" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>
       <image href="${showroomImage(night ? "night" : "day")}" x="0" y="0" width="2000" height="1342" preserveAspectRatio="none"/>
-      ${clear && m.config.showBattery ? srBattery(L.soc) : ""}${car}<g fill="none">${flows}</g>
+      ${clear && m.config.showBattery ? srBattery(L.soc) : ""}${heatPump}${car}<g fill="none">${flows}</g>
     </svg>`;
   return { svg, tags };
 }
@@ -8994,6 +9026,7 @@ function renderDiorama(m) {
       ${m.config.showBattery ? pill(22, 208, "battery", formatPercent(live.soc, locale), batteryNote, batteryEntityId(m)) : ""}
       ${pill(378, 240, "grid", formatPower(gridValue, locale), live.gridOff ? t.gridOff.toLowerCase() : `${live.exportActive ? "↑ " : live.importActive ? "↓ " : ""}${t.grid.toLowerCase()}`, gridEntityId(m))}
       ${pill(m.ev ? 70 : 120, 296, "load", formatPower(live.load, locale), t.inHome, m.ids.live.load)}
+      ${m.heatPump ? pill(22, 158, "load", formatPower(m.heatPump.power, locale), (m.heatPump.name || t.heatPump).toLowerCase(), m.heatPump.entityId) : ""}
       ${m.ev ? pill(342, 294, "load", m.ev.charging ? formatPower(m.ev.power, locale) : isNum(m.ev.soc) ? formatPercent(m.ev.soc, locale) : t.idle,
         m.ev.charging && isNum(m.ev.soc) ? formatPercent(m.ev.soc, locale) : m.ev.name || t.evCar, m.ev.entityId) : ""}`}
     </div>` : ""}
@@ -10013,8 +10046,8 @@ const SC_H = 346;
 const SC_S = 13;
 const SC_T = 2.15;
 
-function scIso(cx, cy) {
-  const P = (x, y, z = 0) => [cx + (x - y) * SC_S * 0.866, cy + (x + y) * SC_S * 0.5 - z * SC_S];
+function scIso(cx, cy, scale = SC_S) {
+  const P = (x, y, z = 0) => [cx + (x - y) * scale * 0.866, cy + (x + y) * scale * 0.5 - z * scale];
   const pts = (...ps) => ps.map((q) => P(...q).map((v) => v.toFixed(1)).join(",")).join(" ");
   const poly = (fill, ...ps) => `<polygon points="${pts(...ps)}" ${fill.startsWith("class=") ? fill : `fill="${fill}"`}/>`;
   const box = (x, y, w, d, h, top, left, right, z = 0) =>
@@ -12154,7 +12187,7 @@ class SolarFlowCard extends HTMLElement {
       const pvHours = priceChart?.window && showSolar ? this._forecastHours(true).hours || null : null;
       const custom = customSections(this._hass, config);
       const ev = theme === "diorama" || theme === "schematic" ? evData(this._hass, config) : null;
-      const heatPump = theme === "schematic" ? heatPumpData(this._hass, config) : null;
+      const heatPump = theme === "schematic" || theme === "diorama" ? heatPumpData(this._hass, config) : null;
       const consumerSensors = consumerList(this._hass, config);
       const consumerStats = consumerSensors.some((item) => item.energy) && typeof this._hass.callWS === "function"
         ? this._fetch(`consumers|${consumerSensors.map((item) => item.energy || "").join("+")}|${new Date().toDateString()}`, 5 * 60000, () => loadConsumersToday(this._hass, consumerSensors)).data

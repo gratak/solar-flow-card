@@ -609,7 +609,7 @@ class SolarFlowCard extends HTMLElement {
       const pvHours = priceChart?.window && showSolar ? this._forecastHours(true).hours || null : null;
       const custom = customSections(this._hass, config);
       const ev = theme === "diorama" || theme === "schematic" ? evData(this._hass, config) : null;
-      const heatPump = theme === "schematic" ? heatPumpData(this._hass, config) : null;
+      const heatPump = theme === "schematic" || theme === "diorama" ? heatPumpData(this._hass, config) : null;
       const consumerSensors = consumerList(this._hass, config);
       const consumerStats = consumerSensors.some((item) => item.energy) && typeof this._hass.callWS === "function"
         ? this._fetch(`consumers|${consumerSensors.map((item) => item.energy || "").join("+")}|${new Date().toDateString()}`, 5 * 60000, () => loadConsumersToday(this._hass, consumerSensors)).data
