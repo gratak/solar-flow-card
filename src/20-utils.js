@@ -194,6 +194,7 @@ function statStart(value) {
 
 const THEME_FONTS = {
   diorama: "Nunito:wght@600;700;800",
+  schematic: "Nunito:wght@600;700;800",
   aurora: "Space+Grotesk:wght@400;500;700&family=JetBrains+Mono:wght@500;700",
   paper: "Fraunces:opsz,wght@9..144,400;9..144,600&family=Inter:wght@400;500;600",
   lcars: "Antonio:wght@400;600;700",

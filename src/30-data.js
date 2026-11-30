@@ -1174,6 +1174,22 @@ function evData(hass, config) {
   };
 }
 
+// A heat pump (`heat_pump: { power, name }`), drawn in the Schematic theme
+// beside the home (#173).
+function heatPumpData(hass, config) {
+  const hp = config.heat_pump;
+  if (!hp || typeof hp !== "object" || typeof hp.power !== "string") return null;
+  const stateObj = hass?.states?.[hp.power];
+  if (!stateObj) return null;
+  const power = wattsOf(stateObj);
+  return {
+    name: hp.name ? String(hp.name) : null,
+    power: isNum(power) ? Math.max(0, power) : null,
+    active: isNum(power) && power > ACTIVE_W,
+    entityId: hp.power,
+  };
+}
+
 // Payback (`payback: { cost, saved_before }` or `payback: <cost>`): the
 // all-time savings against what the system cost, and when it is paid back
 // at the average rate so far.

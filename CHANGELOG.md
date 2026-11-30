@@ -1,5 +1,15 @@
 # Changelog
 
+## 2.3.0-beta.1
+
+- **A new theme, Schematic** ([#173](https://github.com/gratak/solar-flow-card/issues/173)): `theme: schematic` shows the flow at a glance, like an inverter maker's portal:
+  - the Diorama's own drawings in a cross, each on a small isometric tile in its colour: the solar panels on top, the pylon on the left, the battery cabinet on the right, the house below (windows lit at night), and the car beside it;
+  - straight lines in each source's colour, with moving dots and an arrow towards where the power goes; a route without power is a faint grey line;
+  - a large value under each element, with the grid's direction and the battery's level, the battery in the colour of its level (red empty → green full);
+  - today's self-sufficiency and self-consumption, the battery level and the solar surplus (green) or deficit (red) right now, beside the drawing on a wide card and below it on a narrow one;
+  - light or dark with `dark_mode`, your colours, and all the card's sections below.
+- **A heat pump** ([#173](https://github.com/gratak/solar-flow-card/issues/173)): `heat_pump: { power, name }` (in the editor under Installation) puts a heat pump beside the house in the Schematic theme, with its power and a line from the house while it runs.
+
 ## 2.2.7
 
 - **Arrows and the battery colour are now an option** ([#173](https://github.com/gratak/solar-flow-card/issues/173)): `clear_flow: true` (in the editor under Appearance) turns on what 2.2.6 brought to the showroom scene, the arrows, the bolder lines and the battery cabinet in its level's colour, and now also works in the classic Diorama: arrows on its flows and its battery's level in the same red-to-green colour. Off by default, so the showroom picture looks as before 2.2.6.
