@@ -549,6 +549,10 @@ const TRANSLATIONS = {
     "editorEvPower": "Charging power",
     "editorEvSoc": "Car battery level (optional)",
     "editorEvColor": "Paint colour",
+    "editorEvImage": "Own car picture (optional)",
+    "editorEvImageNight": "Own night picture (optional)",
+    "editorEvImageHint": "A picture of your own car instead of the built-in one, e.g. /local/car.webp (in Home Assistant's www folder), with a transparent background, the front to the lower left. Without a night picture the day one is dimmed at night. The paint colour applies to the built-in car only.",
+    "editorEvMirror": "Mirror the picture (a car facing the other way)",
     "editorHeatPump": "Heat pump (Schematic)",
     "editorHeatPumpHint": "The heat pump beside the house in the Schematic theme, with its power and a line from the house while it runs.",
     "editorHpPower": "Power",
@@ -1140,6 +1144,10 @@ const TRANSLATIONS = {
     "editorEvPower": "Ladeleistung",
     "editorEvSoc": "Akkustand des Autos (optional)",
     "editorEvColor": "Lackfarbe",
+    "editorEvImage": "Eigenes Autobild (optional)",
+    "editorEvImageNight": "Eigenes Nachtbild (optional)",
+    "editorEvImageHint": "Ein Bild deines eigenen Autos statt des eingebauten, z. B. /local/auto.webp (aus dem www-Ordner von Home Assistant), mit transparentem Hintergrund, Front nach links unten. Ohne Nachtbild wird das Tagbild nachts abgedunkelt. Die Lackfarbe gilt nur für das eingebaute Auto.",
+    "editorEvMirror": "Bild spiegeln (Auto in die andere Richtung)",
     "editorHeatPump": "Wärmepumpe (Schema)",
     "editorHeatPumpHint": "Die Wärmepumpe neben dem Haus im Thema Schema, mit ihrer Leistung und einer Linie vom Haus, solange sie läuft.",
     "editorHpPower": "Leistung",
@@ -1731,6 +1739,10 @@ const TRANSLATIONS = {
     "editorEvPower": "Potencia de carga",
     "editorEvSoc": "Nivel de batería del coche (opcional)",
     "editorEvColor": "Color de la pintura",
+    "editorEvImage": "Imagen de tu coche (opcional)",
+    "editorEvImageNight": "Imagen nocturna (opcional)",
+    "editorEvImageHint": "Una imagen de tu propio coche en lugar del incluido, p. ej. /local/coche.webp (carpeta www de Home Assistant), con fondo transparente y el frontal hacia abajo a la izquierda. Sin imagen nocturna, la diurna se oscurece de noche. El color de la pintura solo se aplica al coche incluido.",
+    "editorEvMirror": "Reflejar la imagen (coche mirando al otro lado)",
     "editorHeatPump": "Bomba de calor (Esquema)",
     "editorHeatPumpHint": "La bomba de calor junto a la casa en el tema Esquema, con su potencia y una línea desde la casa mientras funciona.",
     "editorHpPower": "Potencia",
@@ -2322,6 +2334,10 @@ const TRANSLATIONS = {
     "editorEvPower": "Puissance de recharge",
     "editorEvSoc": "Niveau de batterie de la voiture (optionnel)",
     "editorEvColor": "Couleur de la peinture",
+    "editorEvImage": "Image de votre voiture (facultatif)",
+    "editorEvImageNight": "Image de nuit (facultatif)",
+    "editorEvImageHint": "Une image de votre propre voiture à la place de celle intégrée, par ex. /local/voiture.webp (dossier www de Home Assistant), sur fond transparent, l'avant vers le bas à gauche. Sans image de nuit, celle de jour est assombrie la nuit. La couleur de carrosserie ne s'applique qu'à la voiture intégrée.",
+    "editorEvMirror": "Retourner l'image (voiture tournée dans l'autre sens)",
     "editorHeatPump": "Pompe à chaleur (Schéma)",
     "editorHeatPumpHint": "La pompe à chaleur à côté de la maison dans le thème Schéma, avec sa puissance et une ligne depuis la maison quand elle fonctionne.",
     "editorHpPower": "Puissance",
@@ -2913,6 +2929,10 @@ const TRANSLATIONS = {
     "editorEvPower": "Potenza di carica",
     "editorEvSoc": "Livello della batteria dell'auto (facoltativo)",
     "editorEvColor": "Colore della carrozzeria",
+    "editorEvImage": "Immagine della tua auto (facoltativa)",
+    "editorEvImageNight": "Immagine notturna (facoltativa)",
+    "editorEvImageHint": "Un'immagine della tua auto al posto di quella integrata, ad es. /local/auto.webp (cartella www di Home Assistant), con sfondo trasparente e il muso in basso a sinistra. Senza immagine notturna, quella diurna viene scurita di notte. Il colore della carrozzeria vale solo per l'auto integrata.",
+    "editorEvMirror": "Rifletti l'immagine (auto rivolta dall'altra parte)",
     "editorHeatPump": "Pompa di calore (Schema)",
     "editorHeatPumpHint": "La pompa di calore accanto alla casa nel tema Schema, con la sua potenza e una linea dalla casa mentre è in funzione.",
     "editorHpPower": "Potenza",
@@ -3504,6 +3524,10 @@ const TRANSLATIONS = {
     "editorEvPower": "Laadvermogen",
     "editorEvSoc": "Accuniveau van de auto (optioneel)",
     "editorEvColor": "Lakkleur",
+    "editorEvImage": "Eigen autoafbeelding (optioneel)",
+    "editorEvImageNight": "Eigen nachtafbeelding (optioneel)",
+    "editorEvImageHint": "Een afbeelding van je eigen auto in plaats van de ingebouwde, bijv. /local/auto.webp (uit de www-map van Home Assistant), met transparante achtergrond, voorkant linksonder. Zonder nachtafbeelding wordt de dagafbeelding 's nachts gedimd. De lakkleur geldt alleen voor de ingebouwde auto.",
+    "editorEvMirror": "Afbeelding spiegelen (auto de andere kant op)",
     "editorHeatPump": "Warmtepomp (Schema)",
     "editorHeatPumpHint": "De warmtepomp naast het huis in het thema Schema, met haar vermogen en een lijn vanaf het huis zolang ze draait.",
     "editorHpPower": "Vermogen",
@@ -4095,6 +4119,10 @@ const TRANSLATIONS = {
     "editorEvPower": "Moc ładowania",
     "editorEvSoc": "Poziom baterii auta (opcjonalnie)",
     "editorEvColor": "Kolor lakieru",
+    "editorEvImage": "Własny obrazek auta (opcjonalnie)",
+    "editorEvImageNight": "Własny obrazek nocny (opcjonalnie)",
+    "editorEvImageHint": "Zdjęcie Twojego auta zamiast wbudowanego, np. /local/auto.webp (z folderu www Home Assistanta), z przezroczystym tłem, przodem w lewo w dół. Bez obrazka nocnego dzienny jest nocą przyciemniany. Kolor lakieru dotyczy tylko wbudowanego auta.",
+    "editorEvMirror": "Odbij obrazek (auto zwrócone w drugą stronę)",
     "editorHeatPump": "Pompa ciepła (Schemat)",
     "editorHeatPumpHint": "Pompa ciepła obok domu w motywie Schemat, z jej mocą i linią od domu, gdy pracuje.",
     "editorHpPower": "Moc",
@@ -4686,6 +4714,10 @@ const TRANSLATIONS = {
     "editorEvPower": "Potência de carregamento",
     "editorEvSoc": "Nível da bateria do carro (opcional)",
     "editorEvColor": "Cor da pintura",
+    "editorEvImage": "Imagem do seu carro (opcional)",
+    "editorEvImageNight": "Imagem noturna (opcional)",
+    "editorEvImageHint": "Uma imagem do seu próprio carro em vez da incluída, p.ex. /local/carro.webp (pasta www do Home Assistant), com fundo transparente, a frente para baixo à esquerda. Sem imagem noturna, a diurna é escurecida à noite. A cor da pintura aplica-se só ao carro incluído.",
+    "editorEvMirror": "Espelhar a imagem (carro virado para o outro lado)",
     "editorHeatPump": "Bomba de calor (Esquema)",
     "editorHeatPumpHint": "A bomba de calor ao lado da casa no tema Esquema, com a sua potência e uma linha a partir da casa enquanto funciona.",
     "editorHpPower": "Potência",
@@ -6201,7 +6233,16 @@ function periodSummaryRest(totals, config, t, locale) {
   return items;
 }
 
-// An electric car (`ev: { power, soc, name, color }`), drawn in the Diorama scene.
+// A picture's address for the card: a path on Home Assistant (/local/…), a
+// web address or an embedded image; anything else is ignored.
+function imageUrl(value) {
+  if (typeof value !== "string") return null;
+  const url = value.trim();
+  return /^(\/|https?:\/\/|data:image\/)/i.test(url) ? url : null;
+}
+
+// An electric car (`ev: { power, soc, name, color, image, image_night, mirror }`),
+// drawn in the Diorama and Schematic scenes.
 function evData(hass, config) {
   const ev = config.ev;
   if (!ev || typeof ev !== "object") return null;
@@ -6216,6 +6257,9 @@ function evData(hass, config) {
     soc: isNum(soc) ? clamp(soc, 0, 100) : null,
     charging: isNum(power) && power > ACTIVE_W,
     entityId: (states[ev.power] && ev.power) || (states[ev.soc] && ev.soc) || null,
+    image: imageUrl(ev.image),
+    imageNight: imageUrl(ev.image_night),
+    mirror: ev.mirror === true,
   };
 }
 
@@ -8388,7 +8432,11 @@ function evCarImage() {
 // The car in the scene: its shadow, the picture painted in `ev.color`
 // (multiplied, so the glass and wheels stay dark) and dimmed at night, and a
 // glow at the charging port while it charges.
-function evCarSvg(night, color, charging, box = [244, 274, 84, 58.2]) {
+// `ev` with its own picture (`ev.image`, #181): drawn in the same box with the
+// same shadow and charging light; at night its own night picture, or the
+// day one dimmed; `ev.mirror` flips a car facing the other way.
+function evCarSvg(night, color, charging, box = [244, 274, 84, 58.2], ev = null) {
+  if (ev?.image) return ownCarSvg(night, charging, box, ev);
   const paint = typeof color === "string" && /^#[0-9a-f]{6}$/i.test(color) ? color : "#ffffff";
   const rgb = [1, 3, 5].map((i) => parseInt(paint.slice(i, i + 2), 16) / 255);
   const k = night ? 0.55 : 1;
@@ -8400,6 +8448,18 @@ function evCarSvg(night, color, charging, box = [244, 274, 84, 58.2]) {
   }
   out += `<image href="${evCarImage()}" x="${x}" y="${y}" width="${w}" height="${h}" ${tint ? 'filter="url(#dio-ev-paint)"' : ""}/>`;
   if (charging) out += `<circle cx="${x + w * 0.935}" cy="${y + h * 0.3}" r="${(w * 0.026).toFixed(1)}" fill="#2fd39a"/><circle cx="${x + w * 0.935}" cy="${y + h * 0.3}" r="${(w * 0.055).toFixed(1)}" fill="#2fd39a" opacity=".3"/>`;
+  return out;
+}
+
+function ownCarSvg(night, charging, box, ev) {
+  const [x, y, w, h] = box;
+  const href = night && ev.imageNight ? ev.imageNight : ev.image;
+  const dim = night && !ev.imageNight;
+  let out = `<ellipse cx="${x + w * 0.5}" cy="${y + h * 0.83}" rx="${w * 0.44}" ry="${h * 0.2}" fill="rgba(0,0,0,.18)" transform="rotate(${ev.mirror ? 22 : -22} ${x + w * 0.5} ${y + h * 0.83})"/>`;
+  if (dim) out += '<filter id="dio-ev-dim" color-interpolation-filters="sRGB"><feColorMatrix type="matrix" values=".55 0 0 0 0  0 .55 0 0 0  0 0 .55 0 0  0 0 0 1 0"/></filter>';
+  out += `<image href="${escapeHtml(href)}" x="${x}" y="${y}" width="${w}" height="${h}" preserveAspectRatio="xMidYMid meet" ${dim ? 'filter="url(#dio-ev-dim)"' : ""} ${ev.mirror ? `transform="translate(${2 * x + w} 0) scale(-1 1)"` : ""}/>`;
+  const px = x + w * (ev.mirror ? 0.065 : 0.935);
+  if (charging) out += `<circle cx="${px}" cy="${y + h * 0.3}" r="${(w * 0.026).toFixed(1)}" fill="#2fd39a"/><circle cx="${px}" cy="${y + h * 0.3}" r="${(w * 0.055).toFixed(1)}" fill="#2fd39a" opacity=".3"/>`;
   return out;
 }
 
@@ -8545,7 +8605,7 @@ function dioramaScene(m) {
     g += `<g class="sfc-click" ${entityAttr(ev.entityId)}>`;
     g += poly("#3a4a5c", [4, 2.35, 0.45], [4, 2.85, 0.45], [4, 2.85, 1.15], [4, 2.35, 1.15]);
     g += poly(ev.charging ? "#2fd39a" : "#8a99aa", [4, 2.5, 0.85], [4, 2.7, 0.85], [4, 2.7, 0.95], [4, 2.5, 0.95]);
-    g += evCarSvg(night, ev.color, ev.charging);
+    g += evCarSvg(night, ev.color, ev.charging, undefined, ev);
     g += "</g>";
   }
   const tree = ev ? P(3, 5.6) : P(5.6, 4.6);
@@ -8652,7 +8712,7 @@ function showroomScene(m, night) {
     const value = m.ev.charging ? formatPower(m.ev.power, locale) : isNum(m.ev.soc) ? formatPercent(m.ev.soc, locale) : t.idle;
     // Always "EV" beside the others' kinds; a name of the car is its tooltip.
     items.push(["ev", SR_ICONS.car, t.evShort, value, m.ev.charging && isNum(m.ev.soc) ? formatPercent(m.ev.soc, locale) : "", m.ev.entityId, [1580, 1110], "d", m.ev.name]);
-    car = evCarSvg(night, m.ev.color, m.ev.charging, [1330, 805, 380, 264]);
+    car = evCarSvg(night, m.ev.color, m.ev.charging, [1330, 805, 380, 264], m.ev);
   }
   const tip = (name, extra) => escapeHtml(extra ? `${name} · ${extra}` : name);
   const tags = icons
@@ -9852,7 +9912,7 @@ const SC_ICONS = {
       ${poly("#3a4551", ...fan)}${poly("#8a97a6", ...hub)}
       ${poly("#b9c3ce", [-1.05, 0.7, 0.35], [-0.55, 0.7, 0.35], [-0.55, 0.7, 1.35], [-1.05, 0.7, 1.35])}</g>`;
   },
-  ev: (x, y, ev, night) => `<g class="sc-ic">${evCarSvg(night, ev.color, ev.charging, [x - 36, y - 38, 72, 50])}</g>`,
+  ev: (x, y, ev, night) => `<g class="sc-ic">${evCarSvg(night, ev.color, ev.charging, [x - 36, y - 38, 72, 50], ev)}</g>`,
 };
 
 // An arrowhead at the end (x, y) of a line arriving from direction `dir`.
@@ -13055,7 +13115,11 @@ class SolarFlowCardEditor extends HTMLElement {
             ${this._picker("ev.soc", t.editorEvSoc, ev.soc, "sensor", { kind: "soc" })}
             <label><span>${escapeHtml(t.editorItemName)}</span><input type="text" data-ev-name value="${escapeHtml(ev.name ?? "")}" /></label>
             <label><span>${escapeHtml(t.editorEvColor)}</span><input type="color" data-ev-color value="${escapeHtml(/^#[0-9a-f]{6}$/i.test(ev.color || "") ? ev.color : "#e8ecf1")}" /></label>
+            <label><span>${escapeHtml(t.editorEvImage)}</span><input type="text" data-ev-text="image" value="${escapeHtml(ev.image ?? "")}" placeholder="/local/car.webp" /></label>
+            <label><span>${escapeHtml(t.editorEvImageNight)}</span><input type="text" data-ev-text="image_night" value="${escapeHtml(ev.image_night ?? "")}" placeholder="/local/car-night.webp" /></label>
           </div>
+          <p class="hint">${escapeHtml(t.editorEvImageHint)}</p>
+          <div class="switch"><label for="ev-mirror">${escapeHtml(t.editorEvMirror)}</label><input id="ev-mirror" data-ev-mirror type="checkbox" ${ev.mirror === true ? "checked" : ""} /></div>
         </details>`;
       })()}
       ${(() => {
@@ -13603,6 +13667,8 @@ class SolarFlowCardEditor extends HTMLElement {
       this._set("phase_names", names.length ? names : undefined);
     }));
     root.querySelector("[data-ev-name]")?.addEventListener("change", (e) => this._setIn("ev", "name", e.target.value.trim() || undefined));
+    root.querySelectorAll("[data-ev-text]").forEach((input) => input.addEventListener("change", (e) => this._setIn("ev", input.dataset.evText, e.target.value.trim() || undefined)));
+    root.querySelector("[data-ev-mirror]")?.addEventListener("change", (e) => this._setIn("ev", "mirror", e.target.checked || undefined));
     root.querySelector("[data-hp-name]")?.addEventListener("change", (e) => this._setIn("heat_pump", "name", e.target.value.trim() || undefined));
     root.querySelector("[data-ev-color]")?.addEventListener("change", (e) => this._setIn("ev", "color", e.target.value.toLowerCase() === "#e8ecf1" ? undefined : e.target.value));
     root.querySelectorAll("[data-payback]").forEach((input) => input.addEventListener("change", (e) => {

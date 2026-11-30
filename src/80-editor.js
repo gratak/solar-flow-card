@@ -797,7 +797,11 @@ class SolarFlowCardEditor extends HTMLElement {
             ${this._picker("ev.soc", t.editorEvSoc, ev.soc, "sensor", { kind: "soc" })}
             <label><span>${escapeHtml(t.editorItemName)}</span><input type="text" data-ev-name value="${escapeHtml(ev.name ?? "")}" /></label>
             <label><span>${escapeHtml(t.editorEvColor)}</span><input type="color" data-ev-color value="${escapeHtml(/^#[0-9a-f]{6}$/i.test(ev.color || "") ? ev.color : "#e8ecf1")}" /></label>
+            <label><span>${escapeHtml(t.editorEvImage)}</span><input type="text" data-ev-text="image" value="${escapeHtml(ev.image ?? "")}" placeholder="/local/car.webp" /></label>
+            <label><span>${escapeHtml(t.editorEvImageNight)}</span><input type="text" data-ev-text="image_night" value="${escapeHtml(ev.image_night ?? "")}" placeholder="/local/car-night.webp" /></label>
           </div>
+          <p class="hint">${escapeHtml(t.editorEvImageHint)}</p>
+          <div class="switch"><label for="ev-mirror">${escapeHtml(t.editorEvMirror)}</label><input id="ev-mirror" data-ev-mirror type="checkbox" ${ev.mirror === true ? "checked" : ""} /></div>
         </details>`;
       })()}
       ${(() => {
@@ -1345,6 +1349,8 @@ class SolarFlowCardEditor extends HTMLElement {
       this._set("phase_names", names.length ? names : undefined);
     }));
     root.querySelector("[data-ev-name]")?.addEventListener("change", (e) => this._setIn("ev", "name", e.target.value.trim() || undefined));
+    root.querySelectorAll("[data-ev-text]").forEach((input) => input.addEventListener("change", (e) => this._setIn("ev", input.dataset.evText, e.target.value.trim() || undefined)));
+    root.querySelector("[data-ev-mirror]")?.addEventListener("change", (e) => this._setIn("ev", "mirror", e.target.checked || undefined));
     root.querySelector("[data-hp-name]")?.addEventListener("change", (e) => this._setIn("heat_pump", "name", e.target.value.trim() || undefined));
     root.querySelector("[data-ev-color]")?.addEventListener("change", (e) => this._setIn("ev", "color", e.target.value.toLowerCase() === "#e8ecf1" ? undefined : e.target.value));
     root.querySelectorAll("[data-payback]").forEach((input) => input.addEventListener("change", (e) => {

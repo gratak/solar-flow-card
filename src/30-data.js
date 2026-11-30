@@ -1156,7 +1156,16 @@ function periodSummaryRest(totals, config, t, locale) {
   return items;
 }
 
-// An electric car (`ev: { power, soc, name, color }`), drawn in the Diorama scene.
+// A picture's address for the card: a path on Home Assistant (/local/…), a
+// web address or an embedded image; anything else is ignored.
+function imageUrl(value) {
+  if (typeof value !== "string") return null;
+  const url = value.trim();
+  return /^(\/|https?:\/\/|data:image\/)/i.test(url) ? url : null;
+}
+
+// An electric car (`ev: { power, soc, name, color, image, image_night, mirror }`),
+// drawn in the Diorama and Schematic scenes.
 function evData(hass, config) {
   const ev = config.ev;
   if (!ev || typeof ev !== "object") return null;
@@ -1171,6 +1180,9 @@ function evData(hass, config) {
     soc: isNum(soc) ? clamp(soc, 0, 100) : null,
     charging: isNum(power) && power > ACTIVE_W,
     entityId: (states[ev.power] && ev.power) || (states[ev.soc] && ev.soc) || null,
+    image: imageUrl(ev.image),
+    imageNight: imageUrl(ev.image_night),
+    mirror: ev.mirror === true,
   };
 }
 

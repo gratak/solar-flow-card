@@ -8,6 +8,7 @@
   - a large value under each element, with the grid's direction and the battery's level, the battery in the colour of its level (red empty → green full);
   - today's self-sufficiency and self-consumption, the battery level and the solar surplus (green) or deficit (red) right now, beside the drawing on a wide card and below it on a narrow one;
   - light or dark with `dark_mode`, your colours, and all the card's sections below.
+- **Your own car picture** ([#181](https://github.com/gratak/solar-flow-card/issues/181)): `ev.image` (for example `/local/car.webp`, with a transparent background) shows your own car instead of the built-in one, in the Diorama and Schematic, with the same shadow and charging light. `ev.image_night` is an optional night picture (otherwise the day one is dimmed at night), and `ev.mirror: true` flips a car that faces the other way. In the editor under Installation → Electric car.
 - **A heat pump** ([#173](https://github.com/gratak/solar-flow-card/issues/173)): `heat_pump: { power, name }` (in the editor under Installation) puts a heat pump beside the house in the Schematic theme, with its power and a line from the house while it runs.
 
 ## 2.2.7
