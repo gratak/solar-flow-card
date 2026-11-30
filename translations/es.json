@@ -455,6 +455,8 @@
   "editorEnergyTitle": "Título de la sección de energía",
   "editorEnergyTitleHint": "Con un solo periodo las pestañas desaparecen; sin título ni flechas, la sección de energía muestra solo el gráfico, los mosaicos y el resumen.",
   "editorFontUrl": "Hoja de estilos de fuentes propia (URL)",
+  "editorTimeZone": "Zona horaria",
+  "editorTimeZoneHint": "Las horas, los días y \"hoy\" se cuentan en la zona horaria de Home Assistant, desde donde se vea el panel. Otra zona: su nombre, p. ej. Asia/Kolkata; \"browser\" para la del dispositivo con que se mira.",
   "editorNow": "ahora: {value}",
   "editorAuto": "detectado automáticamente: {entity} · {value}",
   "editorNotFound": "Esta entidad no existe en Home Assistant.",

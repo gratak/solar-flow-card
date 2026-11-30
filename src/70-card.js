@@ -554,6 +554,7 @@ class SolarFlowCard extends HTMLElement {
       const locale = t.locale;
       const theme = config.theme;
       ensureThemeFonts(config);
+      setTimeZone(config, this._hass);
       const resolved = resolveEntities(this._hass, config);
       if (!hasAnyEntity(resolved)) {
         const signature = `empty|${language}|${theme}`;

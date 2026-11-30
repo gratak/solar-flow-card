@@ -455,6 +455,8 @@
   "editorEnergyTitle": "Heading of the energy section",
   "editorEnergyTitleHint": "With a single period tab the tabs are hidden; without the heading and the arrows the energy section shows just the chart, tiles and summary.",
   "editorFontUrl": "Own font stylesheet (URL)",
+  "editorTimeZone": "Time zone",
+  "editorTimeZoneHint": "Hours, days and \"today\" are counted in Home Assistant's time zone, wherever the dashboard is viewed from. Another zone: its name, e.g. Asia/Kolkata; \"browser\" for the viewing device's own.",
   "editorNow": "now: {value}",
   "editorAuto": "found automatically: {entity} · {value}",
   "editorNotFound": "This entity does not exist in Home Assistant.",

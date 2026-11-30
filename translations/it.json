@@ -455,6 +455,8 @@
   "editorEnergyTitle": "Titolo della sezione Energia",
   "editorEnergyTitleHint": "Con una sola scheda del periodo, le schede vengono nascoste; senza titolo e frecce, la sezione Energia mostra solo grafico, riquadri e riepilogo.",
   "editorFontUrl": "URL del foglio di stile dei caratteri",
+  "editorTimeZone": "Fuso orario",
+  "editorTimeZoneHint": "Ore, giorni e \"oggi\" sono contati nel fuso orario di Home Assistant, da qualunque luogo si guardi la dashboard. Un altro fuso: il suo nome, ad es. Asia/Kolkata; \"browser\" per quello del dispositivo in uso.",
   "editorNow": "ora: {value}",
   "editorAuto": "trovato automaticamente: {entity} · {value}",
   "editorNotFound": "Questa entità non esiste in Home Assistant.",

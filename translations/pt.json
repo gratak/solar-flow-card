@@ -455,6 +455,8 @@
   "editorEnergyTitle": "Título da secção de energia",
   "editorEnergyTitleHint": "Com um só período os separadores desaparecem; sem título nem setas, a secção de energia mostra só o gráfico, os blocos e o resumo.",
   "editorFontUrl": "Folha de estilo de tipo de letra própria (URL)",
+  "editorTimeZone": "Fuso horário",
+  "editorTimeZoneHint": "As horas, os dias e \"hoje\" são contados no fuso horário do Home Assistant, de onde quer que o painel seja visto. Outro fuso: o seu nome, p.ex. Asia/Kolkata; \"browser\" para o do dispositivo onde vê.",
   "editorNow": "agora: {value}",
   "editorAuto": "encontrado automaticamente: {entity} · {value}",
   "editorNotFound": "Esta entidade não existe no Home Assistant.",

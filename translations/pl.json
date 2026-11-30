@@ -455,6 +455,8 @@
   "editorEnergyTitle": "Nagłówek sekcji energii",
   "editorEnergyTitleHint": "Przy jednej zakładce okresu zakładki znikają; bez nagłówka i strzałek sekcja energii pokazuje sam wykres, kafelki i podsumowanie.",
   "editorFontUrl": "Własny arkusz czcionek (URL)",
+  "editorTimeZone": "Strefa czasowa",
+  "editorTimeZoneHint": "Godziny, dni i „dziś” liczone są w strefie czasowej Home Assistanta, skądkolwiek oglądasz panel. Inna strefa: jej nazwa, np. Asia/Kolkata; „browser” dla strefy urządzenia, na którym oglądasz.",
   "editorNow": "teraz: {value}",
   "editorAuto": "wykryty automatycznie: {entity} · {value}",
   "editorNotFound": "Takiej encji nie ma w Home Assistant.",

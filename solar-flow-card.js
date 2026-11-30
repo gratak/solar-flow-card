@@ -519,6 +519,8 @@ const TRANSLATIONS = {
     "editorEnergyTitle": "Heading of the energy section",
     "editorEnergyTitleHint": "With a single period tab the tabs are hidden; without the heading and the arrows the energy section shows just the chart, tiles and summary.",
     "editorFontUrl": "Own font stylesheet (URL)",
+    "editorTimeZone": "Time zone",
+    "editorTimeZoneHint": "Hours, days and \"today\" are counted in Home Assistant's time zone, wherever the dashboard is viewed from. Another zone: its name, e.g. Asia/Kolkata; \"browser\" for the viewing device's own.",
     "editorNow": "now: {value}",
     "editorAuto": "found automatically: {entity} · {value}",
     "editorNotFound": "This entity does not exist in Home Assistant.",
@@ -1114,6 +1116,8 @@ const TRANSLATIONS = {
     "editorEnergyTitle": "Überschrift des Energiebereichs",
     "editorEnergyTitleHint": "Mit nur einem Zeitraum werden die Reiter ausgeblendet; ohne Überschrift und Pfeile zeigt der Energiebereich nur Diagramm, Kacheln und Zusammenfassung.",
     "editorFontUrl": "Eigenes Schrift-Stylesheet (URL)",
+    "editorTimeZone": "Zeitzone",
+    "editorTimeZoneHint": "Stunden, Tage und „heute“ werden in der Zeitzone von Home Assistant gezählt, egal von wo das Dashboard angesehen wird. Andere Zone: ihr Name, z. B. Asia/Kolkata; „browser“ für die Zone des anzeigenden Geräts.",
     "editorNow": "jetzt: {value}",
     "editorAuto": "automatisch gefunden: {entity} · {value}",
     "editorNotFound": "Diese Entität gibt es in Home Assistant nicht.",
@@ -1709,6 +1713,8 @@ const TRANSLATIONS = {
     "editorEnergyTitle": "Título de la sección de energía",
     "editorEnergyTitleHint": "Con un solo periodo las pestañas desaparecen; sin título ni flechas, la sección de energía muestra solo el gráfico, los mosaicos y el resumen.",
     "editorFontUrl": "Hoja de estilos de fuentes propia (URL)",
+    "editorTimeZone": "Zona horaria",
+    "editorTimeZoneHint": "Las horas, los días y \"hoy\" se cuentan en la zona horaria de Home Assistant, desde donde se vea el panel. Otra zona: su nombre, p. ej. Asia/Kolkata; \"browser\" para la del dispositivo con que se mira.",
     "editorNow": "ahora: {value}",
     "editorAuto": "detectado automáticamente: {entity} · {value}",
     "editorNotFound": "Esta entidad no existe en Home Assistant.",
@@ -2304,6 +2310,8 @@ const TRANSLATIONS = {
     "editorEnergyTitle": "Titre de la section énergie",
     "editorEnergyTitleHint": "Avec une seule période, les onglets disparaissent ; sans titre ni flèches, la section énergie n'affiche que le graphique, les tuiles et le résumé.",
     "editorFontUrl": "Feuille de style de polices personnalisée (URL)",
+    "editorTimeZone": "Fuseau horaire",
+    "editorTimeZoneHint": "Les heures, les jours et « aujourd'hui » sont comptés dans le fuseau horaire de Home Assistant, où que le tableau de bord soit consulté. Un autre fuseau : son nom, par ex. Asia/Kolkata ; « browser » pour celui de l'appareil utilisé.",
     "editorNow": "maintenant : {value}",
     "editorAuto": "détecté automatiquement : {entity} · {value}",
     "editorNotFound": "Cette entité n'existe pas dans Home Assistant.",
@@ -2899,6 +2907,8 @@ const TRANSLATIONS = {
     "editorEnergyTitle": "Titolo della sezione Energia",
     "editorEnergyTitleHint": "Con una sola scheda del periodo, le schede vengono nascoste; senza titolo e frecce, la sezione Energia mostra solo grafico, riquadri e riepilogo.",
     "editorFontUrl": "URL del foglio di stile dei caratteri",
+    "editorTimeZone": "Fuso orario",
+    "editorTimeZoneHint": "Ore, giorni e \"oggi\" sono contati nel fuso orario di Home Assistant, da qualunque luogo si guardi la dashboard. Un altro fuso: il suo nome, ad es. Asia/Kolkata; \"browser\" per quello del dispositivo in uso.",
     "editorNow": "ora: {value}",
     "editorAuto": "trovato automaticamente: {entity} · {value}",
     "editorNotFound": "Questa entità non esiste in Home Assistant.",
@@ -3494,6 +3504,8 @@ const TRANSLATIONS = {
     "editorEnergyTitle": "Kop van de energiesectie",
     "editorEnergyTitleHint": "Met één periode verdwijnen de tabbladen; zonder kop en pijlen toont de energiesectie alleen grafiek, tegels en samenvatting.",
     "editorFontUrl": "Eigen lettertype-stylesheet (URL)",
+    "editorTimeZone": "Tijdzone",
+    "editorTimeZoneHint": "Uren, dagen en \"vandaag\" worden geteld in de tijdzone van Home Assistant, waar je het dashboard ook bekijkt. Een andere zone: haar naam, bijv. Asia/Kolkata; \"browser\" voor de zone van het toestel waarop je kijkt.",
     "editorNow": "nu: {value}",
     "editorAuto": "automatisch gevonden: {entity} · {value}",
     "editorNotFound": "Deze entiteit bestaat niet in Home Assistant.",
@@ -4089,6 +4101,8 @@ const TRANSLATIONS = {
     "editorEnergyTitle": "Nagłówek sekcji energii",
     "editorEnergyTitleHint": "Przy jednej zakładce okresu zakładki znikają; bez nagłówka i strzałek sekcja energii pokazuje sam wykres, kafelki i podsumowanie.",
     "editorFontUrl": "Własny arkusz czcionek (URL)",
+    "editorTimeZone": "Strefa czasowa",
+    "editorTimeZoneHint": "Godziny, dni i „dziś” liczone są w strefie czasowej Home Assistanta, skądkolwiek oglądasz panel. Inna strefa: jej nazwa, np. Asia/Kolkata; „browser” dla strefy urządzenia, na którym oglądasz.",
     "editorNow": "teraz: {value}",
     "editorAuto": "wykryty automatycznie: {entity} · {value}",
     "editorNotFound": "Takiej encji nie ma w Home Assistant.",
@@ -4684,6 +4698,8 @@ const TRANSLATIONS = {
     "editorEnergyTitle": "Título da secção de energia",
     "editorEnergyTitleHint": "Com um só período os separadores desaparecem; sem título nem setas, a secção de energia mostra só o gráfico, os blocos e o resumo.",
     "editorFontUrl": "Folha de estilo de tipo de letra própria (URL)",
+    "editorTimeZone": "Fuso horário",
+    "editorTimeZoneHint": "As horas, os dias e \"hoje\" são contados no fuso horário do Home Assistant, de onde quer que o painel seja visto. Outro fuso: o seu nome, p.ex. Asia/Kolkata; \"browser\" para o do dispositivo onde vê.",
     "editorNow": "agora: {value}",
     "editorAuto": "encontrado automaticamente: {entity} · {value}",
     "editorNotFound": "Esta entidade não existe no Home Assistant.",
@@ -4823,6 +4839,170 @@ const TRANSLATIONS = {
     "editorInvRated": "Potência nominal (kW, opcional)"
   }
 };
+
+// ---------------------------------------------------------------------------
+// Time zone (#182): the card counts hours, days and "today" in the zone of
+// the installation, not of the browser that shows it. `Date` inside the card
+// is a subclass whose local getters, setters, constructor from parts and
+// toLocale…String work in that zone (`time_zone:`, by default Home
+// Assistant's own). When the zone is the browser's, it is the plain Date.
+// ---------------------------------------------------------------------------
+
+const NativeDate = globalThis.Date;
+const TIME_ZONE = { id: null, browser: null };
+const zoneFormatters = new Map();
+const wallCache = new Map();
+
+function browserZone() {
+  if (TIME_ZONE.browser === null) {
+    try {
+      TIME_ZONE.browser = new Intl.DateTimeFormat().resolvedOptions().timeZone || "";
+    } catch (error) {
+      TIME_ZONE.browser = "";
+    }
+  }
+  return TIME_ZONE.browser;
+}
+
+// The zone to count in: `time_zone` (an IANA name, or "browser"), else Home
+// Assistant's; null when that is the browser's own or not a known zone.
+function setTimeZone(config, hass) {
+  const wanted = config?.time_zone === "browser" ? null : (config?.time_zone || hass?.config?.time_zone || null);
+  let id = null;
+  if (typeof wanted === "string" && wanted && wanted !== browserZone()) {
+    try {
+      new Intl.DateTimeFormat("en-US", { timeZone: wanted });
+      id = wanted;
+    } catch (error) {
+      id = null;
+    }
+  }
+  if (id !== TIME_ZONE.id) wallCache.clear();
+  TIME_ZONE.id = id;
+}
+
+function zoneFormatter(zone) {
+  if (!zoneFormatters.has(zone)) {
+    zoneFormatters.set(zone, new Intl.DateTimeFormat("en-US", {
+      timeZone: zone, hourCycle: "h23", weekday: "short",
+      year: "numeric", month: "numeric", day: "numeric", hour: "numeric", minute: "numeric", second: "numeric",
+    }));
+  }
+  return zoneFormatters.get(zone);
+}
+
+const WEEKDAYS = { Sun: 0, Mon: 1, Tue: 2, Wed: 3, Thu: 4, Fri: 5, Sat: 6 };
+
+// The wall clock of an instant in the zone: year, month (0–11), day, hour,
+// minute, second, millisecond and weekday.
+function wallOf(ms, zone) {
+  const key = `${zone}|${ms}`;
+  const hit = wallCache.get(key);
+  if (hit) return hit;
+  const parts = {};
+  for (const { type, value } of zoneFormatter(zone).formatToParts(new NativeDate(ms))) parts[type] = value;
+  const wall = {
+    y: Number(parts.year), mo: Number(parts.month) - 1, d: Number(parts.day),
+    h: Number(parts.hour) % 24, mi: Number(parts.minute), s: Number(parts.second),
+    ms: ((ms % 1000) + 1000) % 1000, wd: WEEKDAYS[parts.weekday],
+  };
+  if (wallCache.size > 4000) wallCache.clear();
+  wallCache.set(key, wall);
+  return wall;
+}
+
+// How far the zone's wall clock is ahead of UTC at an instant, in ms.
+function zoneOffset(ms, zone) {
+  const w = wallOf(ms, zone);
+  return NativeDate.UTC(w.y, w.mo, w.d, w.h, w.mi, w.s, w.ms) - ms;
+}
+
+// The instant a wall clock time in the zone stands for (the parts may
+// overflow, as with Date: month 12 is next January).
+function fromWall(y, mo, d, h, mi, s, ms, zone) {
+  const guess = NativeDate.UTC(y, mo, d, h, mi, s, ms);
+  const first = guess - zoneOffset(guess, zone);
+  const second = guess - zoneOffset(first, zone);
+  return second;
+}
+
+class ZonedDate extends NativeDate {
+  constructor(...args) {
+    if (TIME_ZONE.id && args.length >= 2 && args.every((n) => typeof n === "number")) {
+      const [y, mo, d = 1, h = 0, mi = 0, s = 0, ms = 0] = args;
+      super(fromWall(y, mo, d, h, mi, s, ms, TIME_ZONE.id));
+    } else {
+      super(...args);
+    }
+  }
+
+  _wall() { return wallOf(this.getTime(), TIME_ZONE.id); }
+
+  getFullYear() { return TIME_ZONE.id ? this._wall().y : super.getFullYear(); }
+  getMonth() { return TIME_ZONE.id ? this._wall().mo : super.getMonth(); }
+  getDate() { return TIME_ZONE.id ? this._wall().d : super.getDate(); }
+  getDay() { return TIME_ZONE.id ? this._wall().wd : super.getDay(); }
+  getHours() { return TIME_ZONE.id ? this._wall().h : super.getHours(); }
+  getMinutes() { return TIME_ZONE.id ? this._wall().mi : super.getMinutes(); }
+  getSeconds() { return TIME_ZONE.id ? this._wall().s : super.getSeconds(); }
+  getTimezoneOffset() { return TIME_ZONE.id ? -zoneOffset(this.getTime(), TIME_ZONE.id) / 60000 : super.getTimezoneOffset(); }
+
+  // Change some wall clock parts and keep the others.
+  _setWall(change) {
+    const w = { ...this._wall() };
+    change(w);
+    return this.setTime(fromWall(w.y, w.mo, w.d, w.h, w.mi, w.s, w.ms, TIME_ZONE.id));
+  }
+
+  setFullYear(y, mo, d) {
+    if (!TIME_ZONE.id) return super.setFullYear(...arguments);
+    return this._setWall((w) => { w.y = y; if (mo !== undefined) w.mo = mo; if (d !== undefined) w.d = d; });
+  }
+
+  setMonth(mo, d) {
+    if (!TIME_ZONE.id) return super.setMonth(...arguments);
+    return this._setWall((w) => { w.mo = mo; if (d !== undefined) w.d = d; });
+  }
+
+  setDate(d) {
+    if (!TIME_ZONE.id) return super.setDate(d);
+    return this._setWall((w) => { w.d = d; });
+  }
+
+  setHours(h, mi, s, ms) {
+    if (!TIME_ZONE.id) return super.setHours(...arguments);
+    return this._setWall((w) => { w.h = h; if (mi !== undefined) w.mi = mi; if (s !== undefined) w.s = s; if (ms !== undefined) w.ms = ms; });
+  }
+
+  setMinutes(mi, s, ms) {
+    if (!TIME_ZONE.id) return super.setMinutes(...arguments);
+    return this._setWall((w) => { w.mi = mi; if (s !== undefined) w.s = s; if (ms !== undefined) w.ms = ms; });
+  }
+
+  setSeconds(s, ms) {
+    if (!TIME_ZONE.id) return super.setSeconds(...arguments);
+    return this._setWall((w) => { w.s = s; if (ms !== undefined) w.ms = ms; });
+  }
+
+  toDateString() {
+    if (!TIME_ZONE.id) return super.toDateString();
+    const w = this._wall();
+    return `${w.y}-${String(w.mo + 1).padStart(2, "0")}-${String(w.d).padStart(2, "0")}`;
+  }
+
+  toLocaleString(locales, options) { return super.toLocaleString(locales, zonedOptions(options)); }
+  toLocaleDateString(locales, options) { return super.toLocaleDateString(locales, zonedOptions(options)); }
+  toLocaleTimeString(locales, options) { return super.toLocaleTimeString(locales, zonedOptions(options)); }
+}
+
+function zonedOptions(options) {
+  if (!TIME_ZONE.id || options?.timeZone) return options;
+  return { ...(options || {}), timeZone: TIME_ZONE.id };
+}
+
+// Inside the card, every Date counts in the installation's zone.
+// eslint-disable-next-line no-shadow-restricted-names
+const Date = ZonedDate;
 
 
 // TRANSLATIONS is generated by scripts/build.mjs from translations/*.json:
@@ -11919,6 +12099,7 @@ class SolarFlowCard extends HTMLElement {
       const locale = t.locale;
       const theme = config.theme;
       ensureThemeFonts(config);
+      setTimeZone(config, this._hass);
       const resolved = resolveEntities(this._hass, config);
       if (!hasAnyEntity(resolved)) {
         const signature = `empty|${language}|${theme}`;
@@ -13321,7 +13502,9 @@ class SolarFlowCardEditor extends HTMLElement {
     return `
       ${this._listHtml(t, "inverter_details", t.editorDetails, t.editorDetailsHint, [["entity", "any", t.editorSensor], ["name", "text", t.editorDetailName]])}
       ${this._picker("weather_entity", t.editorWeather, this._config.weather_entity, "weather")}
-      <label><span>${escapeHtml(t.editorFontUrl)}</span><input data-text="font_url" type="text" value="${escapeHtml(this._config.font_url ?? "")}" placeholder="/local/fonts/solar-flow-card.css" /></label>`;
+      <label><span>${escapeHtml(t.editorFontUrl)}</span><input data-text="font_url" type="text" value="${escapeHtml(this._config.font_url ?? "")}" placeholder="/local/fonts/solar-flow-card.css" /></label>
+      <label><span>${escapeHtml(t.editorTimeZone)}</span><input data-text="time_zone" type="text" value="${escapeHtml(this._config.time_zone ?? "")}" placeholder="${escapeHtml(this._hass?.config?.time_zone || "Europe/Warsaw")}" /></label>
+      <p class="hint">${escapeHtml(t.editorTimeZoneHint)}</p>`;
   }
 
   // The wizard's answers live here until "Finish" writes them all at once.
