@@ -1003,7 +1003,9 @@ class SolarFlowCardEditor extends HTMLElement {
     return `
       ${this._listHtml(t, "inverter_details", t.editorDetails, t.editorDetailsHint, [["entity", "any", t.editorSensor], ["name", "text", t.editorDetailName]])}
       ${this._picker("weather_entity", t.editorWeather, this._config.weather_entity, "weather")}
-      <label><span>${escapeHtml(t.editorFontUrl)}</span><input data-text="font_url" type="text" value="${escapeHtml(this._config.font_url ?? "")}" placeholder="/local/fonts/solar-flow-card.css" /></label>`;
+      <label><span>${escapeHtml(t.editorFontUrl)}</span><input data-text="font_url" type="text" value="${escapeHtml(this._config.font_url ?? "")}" placeholder="/local/fonts/solar-flow-card.css" /></label>
+      <label><span>${escapeHtml(t.editorTimeZone)}</span><input data-text="time_zone" type="text" value="${escapeHtml(this._config.time_zone ?? "")}" placeholder="${escapeHtml(this._hass?.config?.time_zone || "Europe/Warsaw")}" /></label>
+      <p class="hint">${escapeHtml(t.editorTimeZoneHint)}</p>`;
   }
 
   // The wizard's answers live here until "Finish" writes them all at once.

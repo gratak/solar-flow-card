@@ -455,6 +455,8 @@
   "editorEnergyTitle": "Kop van de energiesectie",
   "editorEnergyTitleHint": "Met één periode verdwijnen de tabbladen; zonder kop en pijlen toont de energiesectie alleen grafiek, tegels en samenvatting.",
   "editorFontUrl": "Eigen lettertype-stylesheet (URL)",
+  "editorTimeZone": "Tijdzone",
+  "editorTimeZoneHint": "Uren, dagen en \"vandaag\" worden geteld in de tijdzone van Home Assistant, waar je het dashboard ook bekijkt. Een andere zone: haar naam, bijv. Asia/Kolkata; \"browser\" voor de zone van het toestel waarop je kijkt.",
   "editorNow": "nu: {value}",
   "editorAuto": "automatisch gevonden: {entity} · {value}",
   "editorNotFound": "Deze entiteit bestaat niet in Home Assistant.",

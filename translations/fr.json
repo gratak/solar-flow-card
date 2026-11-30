@@ -455,6 +455,8 @@
   "editorEnergyTitle": "Titre de la section énergie",
   "editorEnergyTitleHint": "Avec une seule période, les onglets disparaissent ; sans titre ni flèches, la section énergie n'affiche que le graphique, les tuiles et le résumé.",
   "editorFontUrl": "Feuille de style de polices personnalisée (URL)",
+  "editorTimeZone": "Fuseau horaire",
+  "editorTimeZoneHint": "Les heures, les jours et « aujourd'hui » sont comptés dans le fuseau horaire de Home Assistant, où que le tableau de bord soit consulté. Un autre fuseau : son nom, par ex. Asia/Kolkata ; « browser » pour celui de l'appareil utilisé.",
   "editorNow": "maintenant : {value}",
   "editorAuto": "détecté automatiquement : {entity} · {value}",
   "editorNotFound": "Cette entité n'existe pas dans Home Assistant.",

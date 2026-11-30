@@ -134,6 +134,7 @@ co2_factor: 0.7
 | `animation` | `true` | Animated flows. |
 | `load_fonts` | `false` | `true` loads the theme's own fonts from Google Fonts (see [Fonts](#fonts)). By default the card uses fonts already on your device and connects nowhere. Also in the editor. |
 | `font_url` | – | Your own font stylesheet instead, e.g. a self-hosted copy in `/config/www` (`/local/fonts/solar-flow-card.css`). |
+| `time_zone` | Home Assistant's | The time zone the card counts hours, days and "today" in, by default Home Assistant's own (`hass.config.time_zone`), so a dashboard viewed from another time zone shows the installation's times. An IANA name such as `Asia/Kolkata`, or `browser` for the viewing device's zone. In the editor under More. |
 | `show_weather` | `true` | Diorama and Reactor: draw the weather of a Home Assistant weather entity (the Diorama sky, the Reactor visor), with the temperature next to the clock. |
 | `weather_entity` | first `weather.*` entity | Weather entity for the Diorama and Reactor themes. |
 
