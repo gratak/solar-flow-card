@@ -350,6 +350,7 @@ class SolarFlowCardEditor extends HTMLElement {
     else if (group === "list") return this._setItem(key, Number(index), path.split(".")[3], value);
     else if (group === "custom") return this._setCustomEntity(Number(key), Number(index), value);
     else if (group === "ev") this._setIn("ev", key, value);
+    else if (group === "heat_pump") this._setIn("heat_pump", key, value);
     else if (group === "wizard") {
       if (key === "priceSensor") this._wizard.priceSensor = value || "";
       else this._wizard.entities = { ...this._wizard.entities, [key]: value || undefined };
@@ -796,6 +797,17 @@ class SolarFlowCardEditor extends HTMLElement {
             ${this._picker("ev.soc", t.editorEvSoc, ev.soc, "sensor", { kind: "soc" })}
             <label><span>${escapeHtml(t.editorItemName)}</span><input type="text" data-ev-name value="${escapeHtml(ev.name ?? "")}" /></label>
             <label><span>${escapeHtml(t.editorEvColor)}</span><input type="color" data-ev-color value="${escapeHtml(/^#[0-9a-f]{6}$/i.test(ev.color || "") ? ev.color : "#e8ecf1")}" /></label>
+          </div>
+        </details>`;
+      })()}
+      ${(() => {
+        const hp = this._config.heat_pump && typeof this._config.heat_pump === "object" ? this._config.heat_pump : {};
+        return `<details class="box" data-box="heat_pump" ${this._boxOpen("heat_pump", Boolean(hp.power)) ? "open" : ""}>
+          <summary class="title">${escapeHtml(t.editorHeatPump)}</summary>
+          <p class="hint">${escapeHtml(t.editorHeatPumpHint)}</p>
+          <div class="pickers">
+            ${this._picker("heat_pump.power", t.editorHpPower, hp.power, "sensor", { kind: "power" })}
+            <label><span>${escapeHtml(t.editorItemName)}</span><input type="text" data-hp-name value="${escapeHtml(hp.name ?? "")}" /></label>
           </div>
         </details>`;
       })()}
@@ -1333,6 +1345,7 @@ class SolarFlowCardEditor extends HTMLElement {
       this._set("phase_names", names.length ? names : undefined);
     }));
     root.querySelector("[data-ev-name]")?.addEventListener("change", (e) => this._setIn("ev", "name", e.target.value.trim() || undefined));
+    root.querySelector("[data-hp-name]")?.addEventListener("change", (e) => this._setIn("heat_pump", "name", e.target.value.trim() || undefined));
     root.querySelector("[data-ev-color]")?.addEventListener("change", (e) => this._setIn("ev", "color", e.target.value.toLowerCase() === "#e8ecf1" ? undefined : e.target.value));
     root.querySelectorAll("[data-payback]").forEach((input) => input.addEventListener("change", (e) => {
       const number = Number.parseFloat(e.target.value);

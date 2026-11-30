@@ -464,6 +464,61 @@ function colorCss(config) {
 }
 
 const THEME_CSS = {
+  // -------------------------------------------------------------- Schematic
+  schematic: `
+    .sfc {
+      --sfc-glass: rgba(255, 255, 255, .55);
+      --sfc-font: "Nunito", ui-rounded, "SF Pro Rounded", "Segoe UI", Roboto, "Helvetica Neue", system-ui, sans-serif;
+      --sfc-bg: #ffffff; --sfc-surface: #f5f8fb; --sfc-border: #e3eaf1; --sfc-text: #24364a; --sfc-muted: #6a7d92;
+      --sfc-pv: #f5a400; --sfc-load: #f26b5b; --sfc-battery: #1fbf86; --sfc-grid: #5b8def; --sfc-good: #1f9d55; --sfc-bad: #d64545;
+      --sfc-accent: #3b82f6; --sfc-accent-soft: #e3eefe; --sfc-tile-bg: #ffffff; --sfc-track: #e7eef4;
+      --sfc-tab-bg: #eaf0f6; --sfc-tab-on-bg: #ffffff; --sfc-tab-on: #24364a; --sfc-tab-shadow: 0 2px 8px rgba(30,60,90,.12);
+      --sfc-flow-base: rgba(0,0,0,0); --sfc-flow-w: 5; --sfc-dash: .1 11; --sfc-dash-time: 14s;
+      --sfc-radius: 28px; --sfc-shadow: 0 18px 50px rgba(30,70,110,.18); --sfc-frame: transparent;
+      --sc-base: #ffffff; --sc-shade: #7d8995;
+    }
+    .sfc.dark {
+      --sfc-glass: rgba(14, 22, 34, .6);
+      --sfc-bg: #141c27; --sfc-surface: #1b2532; --sfc-border: #2a3746; --sfc-text: #e6edf5; --sfc-muted: #93a4b8;
+      --sfc-pv: #ffb42e; --sfc-load: #ff7a69; --sfc-battery: #2fd39a; --sfc-grid: #7aa2ff; --sfc-good: #3fcf7f; --sfc-bad: #ff6b6b;
+      --sfc-accent: #6aa5ff; --sfc-accent-soft: rgba(106,165,255,.14); --sfc-tile-bg: #1b2532; --sfc-track: #2a3746;
+      --sfc-tab-bg: #1b2532; --sfc-tab-on-bg: #2a3746; --sfc-tab-on: #e6edf5; --sfc-tab-shadow: none;
+      --sfc-shadow: 0 18px 50px rgba(0,0,0,.45);
+      --sc-base: #233041; --sc-shade: #0a1017;
+    }
+    .sfc-section { border: 0; border-radius: 20px; }
+    .sc-wrap { display: grid; grid-template-columns: minmax(0, 1fr); }
+    @container (min-width: 560px) { .sc-wrap { grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); align-items: center; } }
+    .sc-main { min-width: 0; padding: 18px 16px 0; }
+    .sc-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-start; gap: 6px 10px; }
+    .sc-title h1 { margin: 0 0 4px; font-size: clamp(18px, 4.6cqw, 26px); font-weight: 800; }
+    .sc-clock { padding: 5px 10px; border-radius: 999px; background: color-mix(in srgb, var(--sfc-text) 8%, transparent); font-weight: 800; font-size: 12px; }
+    .sc-temp { margin-left: 4px; padding: 0 0 0 6px; border: 0; border-left: 1px solid color-mix(in srgb, var(--sfc-text) 25%, transparent); background: none; color: inherit; font: inherit; }
+    .sc-stage { position: relative; aspect-ratio: 400 / 346; }
+    .sc-stage > svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+    .sc-tile { --c: var(--sfc-load); } .sc-tile.pv { --c: var(--sfc-pv); } .sc-tile.grid { --c: var(--sfc-grid); } .sc-tile.battery { --c: var(--sfc-battery); }
+    .sc-tile .top { fill: color-mix(in srgb, var(--c) 34%, var(--sc-base)); }
+    .sc-tile .side.l { fill: color-mix(in srgb, var(--c) 55%, var(--sc-shade)); } .sc-tile .side.r { fill: color-mix(in srgb, var(--c) 35%, var(--sc-shade)); }
+    .sc-idle { fill: none; stroke: color-mix(in srgb, var(--sfc-text) 12%, transparent); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+    .sc-line { fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; opacity: .8; }
+    .sc-line.pv, .sc-arrow.pv, .sc-dot.pv { stroke: var(--sfc-pv); fill: var(--sfc-pv); }
+    .sc-line.grid, .sc-arrow.grid, .sc-dot.grid { stroke: var(--sfc-grid); fill: var(--sfc-grid); }
+    .sc-line.battery, .sc-arrow.battery, .sc-dot.battery { stroke: var(--sfc-battery); fill: var(--sfc-battery); }
+    .sc-line.load, .sc-arrow.load, .sc-dot.load { stroke: var(--sfc-load); fill: var(--sfc-load); }
+    .sc-line { fill: none !important; } .sc-arrow, .sc-dot { stroke: none !important; }
+    .sc-stage .sfc-flow { stroke-linejoin: round; }
+    .sc-val { position: absolute; transform: translateX(-50%); display: grid; justify-items: center; gap: 0; padding: 0 4px; border: 0; background: none;
+      color: var(--sfc-text); font: inherit; line-height: 1.15; white-space: nowrap; cursor: pointer; }
+    .sc-val b { font-size: clamp(14px, 4.4cqw, 21px); font-weight: 800; font-family: var(--sfc-num-font, inherit); }
+    .sc-val small { font-size: clamp(10px, 2.6cqw, 12px); font-weight: 700; color: var(--sfc-muted); }
+    .sc-kpis { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; padding: 4px 16px 12px; }
+    @container (min-width: 560px) { .sc-kpis { grid-template-columns: minmax(0, 1fr); padding: 54px 16px 12px 0; } }
+    .sc-kpi { display: grid; gap: 1px; min-width: 0; padding: 10px 12px; border: 0; border-radius: 14px; text-align: left; font: inherit;
+      color: var(--sfc-text); background: color-mix(in srgb, var(--sfc-text) 5%, transparent); }
+    .sc-kpi b { font-size: clamp(16px, 4cqw, 20px); font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .sc-kpi small { font-size: 12px; font-weight: 700; color: var(--sfc-muted); overflow-wrap: anywhere; }
+    .sc-kpi.bad b { color: var(--sfc-bad, #d64545); } .sc-kpi.good b { color: var(--sfc-good, #1f9d55); }
+  `,
   // ---------------------------------------------------------------- Diorama
   diorama: `
     .sfc {

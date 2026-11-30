@@ -1,6 +1,6 @@
 # Home Energy Hub
 
-**Your home's energy in one Home Assistant card:** live power flow, charts, battery and PV forecasts, virtual storage, phases and inverter details in ten themes. Any inverter, with or without solar or a battery; DeyeCloud set up automatically.
+**Your home's energy in one Home Assistant card:** live power flow, charts, battery and PV forecasts, virtual storage, phases and inverter details in eleven themes. Any inverter, with or without solar or a battery; DeyeCloud set up automatically.
 
 *Formerly **Solar Flow Card**. Since 2.0.0 the card type is `custom:home-energy-hub`; `custom:solar-flow-card` keeps working. See [Upgrading to 2.0](#upgrading-to-20).*
 
@@ -22,7 +22,7 @@ Your home's energy in one Home Assistant card:
 - **Virtual storage** for hourly net-balancing tariffs.
 - **Installation details:** phases, inverter details and per-panel production.
 
-It comes in ten themes, compact or wide, as one card or split into several. It works with or without solar panels or a battery.
+It comes in eleven themes, compact or wide, as one card or split into several. It works with or without solar panels or a battery.
 
 DeyeCloud sensors are found automatically. Any other inverter works by picking its sensors in the visual editor; see also the [configuration guide for any inverter](docs/configuration.md).
 
@@ -33,6 +33,10 @@ DeyeCloud sensors are found automatically. Any other inverter works by picking i
 | Atlantis | Expanse | Foundation | Far galaxy |
 |---|---|---|---|
 | ![Atlantis](docs/atlantis.png) | ![Expanse](docs/expanse.png) | ![Foundation](docs/foundation.png) | ![Far galaxy](docs/galaxy.png) |
+
+**Schematic**, the flow at a glance:
+
+<img src="docs/schematic.png" alt="Schematic" width="420">
 
 **Gate Command**, wide (`wide: true`):
 
@@ -65,6 +69,7 @@ History comes from Home Assistant itself (recorder history and long-term statist
 | Theme | Look |
 |---|---|
 | `diorama` | A rendered house with a solar roof, a home battery, a power line and your car on the driveway, in the style of an EV maker's app: glowing flows, by day and by night. `diorama_style: classic` brings back the drawn isometric house, whose sky follows the time of day and the weather (drifting clouds, rain, snow, fog, lightning). |
+| `schematic` | The flow at a glance, like an inverter maker's portal: the Diorama's drawings of the solar panels, the pylon, the battery, the house (and the car and a heat pump, when set) in a cross on small tiles, straight lines with arrows towards where the power goes, a large value under each element, the battery in the colour of its level, and today's self-sufficiency, self-consumption, battery level and solar surplus or deficit beside them. Light or dark with `dark_mode`. |
 | `aurora` | Neon rings and glowing flows on a night sky. |
 | `paper` | An editorial page: a sentence that explains the moment and a Sankey diagram of where the power goes. |
 | `lcars` | A starship operations panel with segment bars, a battery cell gauge and a status line. |
@@ -149,7 +154,8 @@ co2_factor: 0.7
 | `periods` | `[today, 3d, 7d, month, all]` | The period tabs and their order, from `today`, `3d`, `7d`, `month`, `last_month` (the whole previous month), `year` (this year, month by month) and `all`. Leave one out to hide its tab. Also in the editor under Appearance. |
 | `period_browse` | `true` | Arrows under the period tabs to browse earlier periods: the day before, the three days or the week before, earlier months and years. The dates in between return to the current period. `false` hides them. In the editor under Look → Period tabs. |
 | `energy_title` | `true` | `false` hides the energy section's heading ("24H · Today"), for a compact card. With a single period under `periods` the tabs are hidden by themselves; with `period_browse: false` too, the section shows just the chart, tiles and summary. In the editor under Look → Period tabs. |
-| `ev` | – | Diorama: an electric car beside the house with its charger, a flow while it charges and a pill with the power and charge level: `ev: { power: sensor.wallbox_power, soc: sensor.car_battery, name: Model 3, color: "#b3121b" }` (either sensor is enough; `color` is the paint, pearl white by default). Also in the editor under Installation → Electric car. |
+| `ev` | – | Diorama and Schematic: an electric car beside the house with its charger, a flow while it charges and a pill with the power and charge level: `ev: { power: sensor.wallbox_power, soc: sensor.car_battery, name: Model 3, color: "#b3121b" }` (either sensor is enough; `color` is the paint, pearl white by default). Also in the editor under Installation → Electric car. |
+| `heat_pump` | – | Schematic: a heat pump beside the house, with its power and a line from the house while it runs: `heat_pump: { power: sensor.heat_pump_power, name: Heat pump }`. In the editor under Installation. |
 | `diorama_style` | `showroom` | Diorama's scene. `showroom` (the default since 2.2.0): a rendered house in the style of an EV maker's app, by day and by night, with glowing flows from the roof, the battery, the grid line and to the car. `classic`: the drawn isometric house from before 2.2.0, with the sky that follows the time of day and the weather. In the editor under Appearance → Scene. |
 | `showroom_labels` | `bar` | In the showroom scene: how the values are shown. `bar`: a strip along the bottom of the picture, each value with its icon and name; `icons`: small chips with an icon beside the roof, the battery, the pole, the house and the car. In the editor under Appearance → Values. |
 | `clear_flow` | `false` | Diorama, both scenes: `true` adds an arrow where each flow goes and bolder lines, and shows the battery in the colour of its level, in 10% steps from red (empty) through yellow to green (full); in the showroom scene its cabinet lights up and fills to the level. Off by default, so the showroom picture stays realistic. In the editor under Appearance. |

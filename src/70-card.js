@@ -117,7 +117,7 @@ function flowSeries(plus, minus) {
 }
 
 // dark_mode: true, or auto to follow Home Assistant's dark mode (Diorama).
-const DARK_THEMES = ["diorama"];
+const DARK_THEMES = ["diorama", "schematic"];
 function darkMode(config, hass) {
   if (!DARK_THEMES.includes(config.theme)) return false;
   if (config.dark_mode === true || config.dark_mode === "on") return true;
@@ -607,14 +607,15 @@ class SolarFlowCard extends HTMLElement {
       // The hourly PV forecast, for the cheapest hours' note.
       const pvHours = priceChart?.window && showSolar ? this._forecastHours(true).hours || null : null;
       const custom = customSections(this._hass, config);
-      const ev = theme === "diorama" ? evData(this._hass, config) : null;
+      const ev = theme === "diorama" || theme === "schematic" ? evData(this._hass, config) : null;
+      const heatPump = theme === "schematic" ? heatPumpData(this._hass, config) : null;
       const consumerSensors = consumerList(this._hass, config);
       const consumerStats = consumerSensors.some((item) => item.energy) && typeof this._hass.callWS === "function"
         ? this._fetch(`consumers|${consumerSensors.map((item) => item.energy || "").join("+")}|${new Date().toDateString()}`, 5 * 60000, () => loadConsumersToday(this._hass, consumerSensors)).data
         : null;
       const consumers = consumersData(this._hass, config, live, today, consumerStats);
       const insights = this._insights(resolved, today, forecast);
-      const weather = theme === "diorama" || theme === "reactor" ? weatherData(this._hass, config) : null;
+      const weather = ["diorama", "schematic", "reactor"].includes(theme) ? weatherData(this._hass, config) : null;
       // The wide layout has room for everything: inverter details stay open.
       const sections = sectionList(config);
       const flowShown = !sections || sections.includes("flow");
@@ -708,6 +709,7 @@ class SolarFlowCard extends HTMLElement {
         pvHours,
         custom,
         ev,
+        heatPump,
         consumers,
         gridGuard,
         inverter,

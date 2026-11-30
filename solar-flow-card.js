@@ -38,7 +38,7 @@
  * Built from src/*.js by scripts/build.mjs. Edit the sources, not this file.
  */
 (() => {
-const CARD_VERSION = "2.2.7";
+const CARD_VERSION = "2.3.0-beta.1";
 // The card's type is custom:home-energy-hub since 2.0.0. The old name stays
 // registered so dashboards with custom:solar-flow-card keep working.
 const CARD_TAG = "home-energy-hub";
@@ -47,7 +47,7 @@ const LEGACY_CARD_TAG = "solar-flow-card";
 const LEGACY_EDITOR_TAG = "solar-flow-card-editor";
 const CARD_TYPE = `custom:${CARD_TAG}`;
 const LEGACY_CARD_TYPE = `custom:${LEGACY_CARD_TAG}`;
-const THEMES = ["diorama", "aurora", "paper", "lcars", "atlantis", "expanse", "foundation", "galaxy", "gate", "reactor"];
+const THEMES = ["diorama", "schematic", "aurora", "paper", "lcars", "atlantis", "expanse", "foundation", "galaxy", "gate", "reactor"];
 // Every period a tab can show; `periods:` picks and orders them.
 const PERIODS = ["today", "3d", "7d", "month", "last_month", "year", "all"];
 const DEFAULT_PERIODS = ["today", "3d", "7d", "month", "all"];
@@ -90,6 +90,7 @@ const TRANSLATIONS = {
     "inHome": "in the home",
     "evCar": "car",
     "evShort": "EV",
+    "heatPump": "Heat pump",
     "periodToday": "Today",
     "period3d": "Last 3 days",
     "period7d": "Last 7 days",
@@ -184,6 +185,8 @@ const TRANSLATIONS = {
     "stored": "Stored",
     "autonomy": "Autonomy until",
     "stateOfCharge": "Charge",
+    "pvSurplus": "PV surplus",
+    "pvDeficit": "PV deficit",
     "autarkyToday": "Self-sufficiency today",
     "statusNominal": "Status: nominal",
     "statusWarn": "Status: caution",
@@ -253,6 +256,7 @@ const TRANSLATIONS = {
     "colYearAgoHint": "The same days of this month a year ago",
     "themeNames": {
       "diorama": "Diorama",
+      "schematic": "Schematic",
       "aurora": "Aurora",
       "paper": "Paper",
       "lcars": "LCARS",
@@ -545,6 +549,9 @@ const TRANSLATIONS = {
     "editorEvPower": "Charging power",
     "editorEvSoc": "Car battery level (optional)",
     "editorEvColor": "Paint colour",
+    "editorHeatPump": "Heat pump (Schematic)",
+    "editorHeatPumpHint": "The heat pump beside the house in the Schematic theme, with its power and a line from the house while it runs.",
+    "editorHpPower": "Power",
     "editorAdd": "Add",
     "editorRemove": "Remove",
     "editorConfirmRemove": "Remove this item and its settings?",
@@ -674,6 +681,7 @@ const TRANSLATIONS = {
     "inHome": "im Haus",
     "evCar": "Auto",
     "evShort": "EV",
+    "heatPump": "Wärmepumpe",
     "periodToday": "Heute",
     "period3d": "Letzte 3 Tage",
     "period7d": "Letzte 7 Tage",
@@ -768,6 +776,8 @@ const TRANSLATIONS = {
     "stored": "Gespeichert",
     "autonomy": "Autonomie bis",
     "stateOfCharge": "Ladung",
+    "pvSurplus": "PV-Überschuss",
+    "pvDeficit": "PV-Defizit",
     "autarkyToday": "Autarkie heute",
     "statusNominal": "Status: nominal",
     "statusWarn": "Status: Vorsicht",
@@ -837,6 +847,7 @@ const TRANSLATIONS = {
     "colYearAgoHint": "Dieselben Tage dieses Monats vor einem Jahr",
     "themeNames": {
       "diorama": "Diorama",
+      "schematic": "Schema",
       "aurora": "Aurora",
       "paper": "Papier",
       "lcars": "LCARS",
@@ -1129,6 +1140,9 @@ const TRANSLATIONS = {
     "editorEvPower": "Ladeleistung",
     "editorEvSoc": "Akkustand des Autos (optional)",
     "editorEvColor": "Lackfarbe",
+    "editorHeatPump": "Wärmepumpe (Schema)",
+    "editorHeatPumpHint": "Die Wärmepumpe neben dem Haus im Thema Schema, mit ihrer Leistung und einer Linie vom Haus, solange sie läuft.",
+    "editorHpPower": "Leistung",
     "editorAdd": "Hinzufügen",
     "editorRemove": "Entfernen",
     "editorConfirmRemove": "Diesen Eintrag mit seinen Einstellungen entfernen?",
@@ -1258,6 +1272,7 @@ const TRANSLATIONS = {
     "inHome": "en casa",
     "evCar": "coche",
     "evShort": "EV",
+    "heatPump": "Bomba de calor",
     "periodToday": "Hoy",
     "period3d": "Últimos 3 días",
     "period7d": "Últimos 7 días",
@@ -1352,6 +1367,8 @@ const TRANSLATIONS = {
     "stored": "Almacenado",
     "autonomy": "Autonomía hasta",
     "stateOfCharge": "Carga",
+    "pvSurplus": "Excedente FV",
+    "pvDeficit": "Déficit FV",
     "autarkyToday": "Autosuficiencia hoy",
     "statusNominal": "Estado: nominal",
     "statusWarn": "Estado: precaución",
@@ -1421,6 +1438,7 @@ const TRANSLATIONS = {
     "colYearAgoHint": "Los mismos días de este mes hace un año",
     "themeNames": {
       "diorama": "Diorama",
+      "schematic": "Esquema",
       "aurora": "Aurora",
       "paper": "Papel",
       "lcars": "LCARS",
@@ -1713,6 +1731,9 @@ const TRANSLATIONS = {
     "editorEvPower": "Potencia de carga",
     "editorEvSoc": "Nivel de batería del coche (opcional)",
     "editorEvColor": "Color de la pintura",
+    "editorHeatPump": "Bomba de calor (Esquema)",
+    "editorHeatPumpHint": "La bomba de calor junto a la casa en el tema Esquema, con su potencia y una línea desde la casa mientras funciona.",
+    "editorHpPower": "Potencia",
     "editorAdd": "Añadir",
     "editorRemove": "Quitar",
     "editorConfirmRemove": "¿Quitar este elemento y sus ajustes?",
@@ -1842,6 +1863,7 @@ const TRANSLATIONS = {
     "inHome": "dans la maison",
     "evCar": "voiture",
     "evShort": "EV",
+    "heatPump": "Pompe à chaleur",
     "periodToday": "Aujourd'hui",
     "period3d": "3 derniers jours",
     "period7d": "7 derniers jours",
@@ -1936,6 +1958,8 @@ const TRANSLATIONS = {
     "stored": "Stocké",
     "autonomy": "Autonomie jusqu'à",
     "stateOfCharge": "Charge",
+    "pvSurplus": "Surplus PV",
+    "pvDeficit": "Déficit PV",
     "autarkyToday": "Autosuffisance du jour",
     "statusNominal": "État : nominal",
     "statusWarn": "État : attention",
@@ -2005,6 +2029,7 @@ const TRANSLATIONS = {
     "colYearAgoHint": "Les mêmes jours de ce mois il y a un an",
     "themeNames": {
       "diorama": "Diorama",
+      "schematic": "Schéma",
       "aurora": "Aurora",
       "paper": "Papier",
       "lcars": "LCARS",
@@ -2297,6 +2322,9 @@ const TRANSLATIONS = {
     "editorEvPower": "Puissance de recharge",
     "editorEvSoc": "Niveau de batterie de la voiture (optionnel)",
     "editorEvColor": "Couleur de la peinture",
+    "editorHeatPump": "Pompe à chaleur (Schéma)",
+    "editorHeatPumpHint": "La pompe à chaleur à côté de la maison dans le thème Schéma, avec sa puissance et une ligne depuis la maison quand elle fonctionne.",
+    "editorHpPower": "Puissance",
     "editorAdd": "Ajouter",
     "editorRemove": "Supprimer",
     "editorConfirmRemove": "Supprimer cet élément et ses réglages ?",
@@ -2426,6 +2454,7 @@ const TRANSLATIONS = {
     "inHome": "in casa",
     "evCar": "auto",
     "evShort": "EV",
+    "heatPump": "Pompa di calore",
     "periodToday": "Oggi",
     "period3d": "Ultimi 3 giorni",
     "period7d": "Ultimi 7 giorni",
@@ -2520,6 +2549,8 @@ const TRANSLATIONS = {
     "stored": "Immagazzinata",
     "autonomy": "Autonomia fino alle",
     "stateOfCharge": "Carica",
+    "pvSurplus": "Surplus FV",
+    "pvDeficit": "Deficit FV",
     "autarkyToday": "Autosufficienza di oggi",
     "statusNominal": "Stato: regolare",
     "statusWarn": "Stato: attenzione",
@@ -2589,6 +2620,7 @@ const TRANSLATIONS = {
     "colYearAgoHint": "Gli stessi giorni di questo mese, un anno fa",
     "themeNames": {
       "diorama": "Diorama",
+      "schematic": "Schema",
       "aurora": "Aurora",
       "paper": "Carta",
       "lcars": "LCARS",
@@ -2881,6 +2913,9 @@ const TRANSLATIONS = {
     "editorEvPower": "Potenza di carica",
     "editorEvSoc": "Livello della batteria dell'auto (facoltativo)",
     "editorEvColor": "Colore della carrozzeria",
+    "editorHeatPump": "Pompa di calore (Schema)",
+    "editorHeatPumpHint": "La pompa di calore accanto alla casa nel tema Schema, con la sua potenza e una linea dalla casa mentre è in funzione.",
+    "editorHpPower": "Potenza",
     "editorAdd": "Aggiungi",
     "editorRemove": "Rimuovi",
     "editorConfirmRemove": "Rimuovere questo elemento e le relative impostazioni?",
@@ -3010,6 +3045,7 @@ const TRANSLATIONS = {
     "inHome": "in de woning",
     "evCar": "auto",
     "evShort": "EV",
+    "heatPump": "Warmtepomp",
     "periodToday": "Vandaag",
     "period3d": "Afgelopen 3 dagen",
     "period7d": "Afgelopen 7 dagen",
@@ -3104,6 +3140,8 @@ const TRANSLATIONS = {
     "stored": "Opgeslagen",
     "autonomy": "Autonomie tot",
     "stateOfCharge": "Lading",
+    "pvSurplus": "PV-overschot",
+    "pvDeficit": "PV-tekort",
     "autarkyToday": "Zelfvoorziening vandaag",
     "statusNominal": "Status: nominaal",
     "statusWarn": "Status: let op",
@@ -3173,6 +3211,7 @@ const TRANSLATIONS = {
     "colYearAgoHint": "Dezelfde dagen van deze maand een jaar geleden",
     "themeNames": {
       "diorama": "Diorama",
+      "schematic": "Schema",
       "aurora": "Aurora",
       "paper": "Papier",
       "lcars": "LCARS",
@@ -3465,6 +3504,9 @@ const TRANSLATIONS = {
     "editorEvPower": "Laadvermogen",
     "editorEvSoc": "Accuniveau van de auto (optioneel)",
     "editorEvColor": "Lakkleur",
+    "editorHeatPump": "Warmtepomp (Schema)",
+    "editorHeatPumpHint": "De warmtepomp naast het huis in het thema Schema, met haar vermogen en een lijn vanaf het huis zolang ze draait.",
+    "editorHpPower": "Vermogen",
     "editorAdd": "Toevoegen",
     "editorRemove": "Verwijderen",
     "editorConfirmRemove": "Dit item met zijn instellingen verwijderen?",
@@ -3594,6 +3636,7 @@ const TRANSLATIONS = {
     "inHome": "w domu",
     "evCar": "auto",
     "evShort": "EV",
+    "heatPump": "Pompa ciepła",
     "periodToday": "Dziś",
     "period3d": "Ostatnie 3 dni",
     "period7d": "Ostatnie 7 dni",
@@ -3688,6 +3731,8 @@ const TRANSLATIONS = {
     "stored": "Zapas",
     "autonomy": "Autonomia do",
     "stateOfCharge": "Stan magazynu",
+    "pvSurplus": "Nadwyżka PV",
+    "pvDeficit": "Niedobór PV",
     "autarkyToday": "Samowystarcz. dziś",
     "statusNominal": "Status: nominalny",
     "statusWarn": "Status: uwaga",
@@ -3757,6 +3802,7 @@ const TRANSLATIONS = {
     "colYearAgoHint": "Te same dni tego miesiąca rok temu",
     "themeNames": {
       "diorama": "Diorama",
+      "schematic": "Schemat",
       "aurora": "Aurora",
       "paper": "Papier",
       "lcars": "LCARS",
@@ -4049,6 +4095,9 @@ const TRANSLATIONS = {
     "editorEvPower": "Moc ładowania",
     "editorEvSoc": "Poziom baterii auta (opcjonalnie)",
     "editorEvColor": "Kolor lakieru",
+    "editorHeatPump": "Pompa ciepła (Schemat)",
+    "editorHeatPumpHint": "Pompa ciepła obok domu w motywie Schemat, z jej mocą i linią od domu, gdy pracuje.",
+    "editorHpPower": "Moc",
     "editorAdd": "Dodaj",
     "editorRemove": "Usuń",
     "editorConfirmRemove": "Usunąć ten element razem z ustawieniami?",
@@ -4178,6 +4227,7 @@ const TRANSLATIONS = {
     "inHome": "em casa",
     "evCar": "carro",
     "evShort": "EV",
+    "heatPump": "Bomba de calor",
     "periodToday": "Hoje",
     "period3d": "Últimos 3 dias",
     "period7d": "Últimos 7 dias",
@@ -4272,6 +4322,8 @@ const TRANSLATIONS = {
     "stored": "Armazenado",
     "autonomy": "Autonomia até",
     "stateOfCharge": "Carga",
+    "pvSurplus": "Excedente FV",
+    "pvDeficit": "Défice FV",
     "autarkyToday": "Autossuficiência hoje",
     "statusNominal": "Estado: nominal",
     "statusWarn": "Estado: atenção",
@@ -4341,6 +4393,7 @@ const TRANSLATIONS = {
     "colYearAgoHint": "Os mesmos dias deste mês há um ano",
     "themeNames": {
       "diorama": "Diorama",
+      "schematic": "Esquema",
       "aurora": "Aurora",
       "paper": "Papel",
       "lcars": "LCARS",
@@ -4633,6 +4686,9 @@ const TRANSLATIONS = {
     "editorEvPower": "Potência de carregamento",
     "editorEvSoc": "Nível da bateria do carro (opcional)",
     "editorEvColor": "Cor da pintura",
+    "editorHeatPump": "Bomba de calor (Esquema)",
+    "editorHeatPumpHint": "A bomba de calor ao lado da casa no tema Esquema, com a sua potência e uma linha a partir da casa enquanto funciona.",
+    "editorHpPower": "Potência",
     "editorAdd": "Adicionar",
     "editorRemove": "Remover",
     "editorConfirmRemove": "Remover este item e as suas configurações?",
@@ -4959,6 +5015,7 @@ function statStart(value) {
 
 const THEME_FONTS = {
   diorama: "Nunito:wght@600;700;800",
+  schematic: "Nunito:wght@600;700;800",
   aurora: "Space+Grotesk:wght@400;500;700&family=JetBrains+Mono:wght@500;700",
   paper: "Fraunces:opsz,wght@9..144,400;9..144,600&family=Inter:wght@400;500;600",
   lcars: "Antonio:wght@400;600;700",
@@ -6159,6 +6216,22 @@ function evData(hass, config) {
     soc: isNum(soc) ? clamp(soc, 0, 100) : null,
     charging: isNum(power) && power > ACTIVE_W,
     entityId: (states[ev.power] && ev.power) || (states[ev.soc] && ev.soc) || null,
+  };
+}
+
+// A heat pump (`heat_pump: { power, name }`), drawn in the Schematic theme
+// beside the home (#173).
+function heatPumpData(hass, config) {
+  const hp = config.heat_pump;
+  if (!hp || typeof hp !== "object" || typeof hp.power !== "string") return null;
+  const stateObj = hass?.states?.[hp.power];
+  if (!stateObj) return null;
+  const power = wattsOf(stateObj);
+  return {
+    name: hp.name ? String(hp.name) : null,
+    power: isNum(power) ? Math.max(0, power) : null,
+    active: isNum(power) && power > ACTIVE_W,
+    entityId: hp.power,
   };
 }
 
@@ -9684,7 +9757,194 @@ function renderReactor(m) {
     <div class="sfc-sections">${standardSections(m)}</div>`;
 }
 
+// --------------------------------------------------------------------------
+// Schematic (#173): the flow as clear as an inverter maker's portal. The
+// Diorama's own drawings in a cross on small isometric tiles (solar on top,
+// the grid on the left, the battery on the right, the home below, the car
+// and a heat pump beside it), straight lines in each source's colour with an
+// arrow towards where the power goes, a large value under each element, and
+// today's key figures beside them.
+// --------------------------------------------------------------------------
+const SC_W = 400;
+const SC_H = 346;
+
+// The same isometric drawing as the classic Diorama, on a small scale: a
+// tile and the Diorama's own house, battery cabinet, pylon and solar panels.
+const SC_S = 13;
+const SC_T = 2.15;
+
+function scIso(cx, cy) {
+  const P = (x, y, z = 0) => [cx + (x - y) * SC_S * 0.866, cy + (x + y) * SC_S * 0.5 - z * SC_S];
+  const pts = (...ps) => ps.map((q) => P(...q).map((v) => v.toFixed(1)).join(",")).join(" ");
+  const poly = (fill, ...ps) => `<polygon points="${pts(...ps)}" ${fill.startsWith("class=") ? fill : `fill="${fill}"`}/>`;
+  const box = (x, y, w, d, h, top, left, right, z = 0) =>
+    poly(left, [x, y + d, z], [x + w, y + d, z], [x + w, y + d, z + h], [x, y + d, z + h])
+    + poly(right, [x + w, y, z], [x + w, y + d, z], [x + w, y + d, z + h], [x + w, y, z + h])
+    + poly(top, [x, y, z + h], [x + w, y, z + h], [x + w, y + d, z + h], [x, y + d, z + h]);
+  return { P, poly, box };
+}
+
+function scTile(x, y, cls) {
+  const { poly } = scIso(x, y);
+  const t = SC_T;
+  return `<g class="sc-tile ${cls}">${poly('class="side l"', [-t, t, 0], [t, t, 0], [t, t, -0.7], [-t, t, -0.7])}${poly('class="side r"', [t, -t, 0], [t, t, 0], [t, t, -0.7], [t, -t, -0.7])}${poly('class="top"', [-t, -t, 0], [t, -t, 0], [t, t, 0], [-t, t, 0])}</g>`;
+}
+
+const SC_ICONS = {
+  pv: (x, y) => {
+    const { poly, P } = scIso(x, y);
+    let g = "";
+    for (const [a, b] of [[-1.25, -1.2], [1.25, -1.2]]) {
+      const [l0, l1] = [P(a, b + 0.9, 0), P(a, b + 0.9, 0.55)];
+      g += `<path d="M${l0}L${l1}" stroke="#6e7f93" stroke-width="1.6"/>`;
+    }
+    for (let c = 0; c < 4; c++) {
+      const x0 = -1.75 + c * 0.88;
+      const x1 = x0 + 0.82;
+      g += poly("#1f3d6b", [x0, 1.0, 0.25], [x1, 1.0, 0.25], [x1, -0.9, 1.45], [x0, -0.9, 1.45]);
+      g += poly("#2c5591", [x0 + 0.06, 0.88, 0.33], [x1 - 0.06, 0.88, 0.33], [x1 - 0.06, -0.78, 1.37], [x0 + 0.06, -0.78, 1.37]);
+    }
+    return `<g class="sc-ic">${g}</g>`;
+  },
+  grid: (x, y) => {
+    const { P } = scIso(x, y);
+    const [bx, by] = P(0, 0);
+    const [tx, ty] = P(0, 0, 4.3);
+    return `<g class="sc-ic" stroke="#6e7f93" stroke-width="1.8" fill="none" stroke-linejoin="round">
+      <path d="M${bx - 11} ${by}L${tx} ${ty}L${bx + 11} ${by}"/>
+      <path d="M${tx - 17} ${ty + 12}H${tx + 17}M${tx - 12} ${ty + 30}H${tx + 12}M${bx - 7} ${by - 22}L${bx + 7} ${by - 44}M${bx + 7} ${by - 22}L${bx - 7} ${by - 44}"/></g>`;
+  },
+  battery: (x, y, soc) => {
+    const { poly, box } = scIso(x, y);
+    const level = isNum(soc) ? clamp(soc, 0, 100) / 100 : 0;
+    return `<g class="sc-ic">${box(-0.75, -0.55, 1.5, 1.1, 2.4, "#e6f6ef", "#d4efe3", "#b9e2d0")}
+      ${poly("#cfe7dc", [-0.5, 0.55, 0.45], [0.5, 0.55, 0.45], [0.5, 0.55, 1.95], [-0.5, 0.55, 1.95])}
+      ${poly(socColor(soc) || "#1fbf86", [-0.5, 0.55, 0.45], [0.5, 0.55, 0.45], [0.5, 0.55, 0.45 + 1.5 * level], [-0.5, 0.55, 0.45 + 1.5 * level])}</g>`;
+  },
+  home: (x, y, night) => {
+    const { poly, box } = scIso(x, y);
+    const windows = night ? "#ffd86b" : "#9fd3f5";
+    let g = box(-1.8, -1.35, 3.6, 2.7, 2.0, "#f4efe6", "#f8f4ec", "#e3dccd");
+    g += poly("#c7865a", [-0.45, 1.35, 0], [0.25, 1.35, 0], [0.25, 1.35, 1.2], [-0.45, 1.35, 1.2]);
+    g += poly(windows, [-1.45, 1.35, 0.8], [-0.8, 1.35, 0.8], [-0.8, 1.35, 1.45], [-1.45, 1.35, 1.45]);
+    g += poly(windows, [0.7, 1.35, 0.8], [1.4, 1.35, 0.8], [1.4, 1.35, 1.45], [0.7, 1.35, 1.45]);
+    g += poly(windows, [1.8, -0.8, 0.8], [1.8, -0.1, 0.8], [1.8, -0.1, 1.45], [1.8, -0.8, 1.45]);
+    g += poly("#d9573f", [-2.0, 1.55, 2.0], [2.0, 1.55, 2.0], [2.0, 0, 3.2], [-2.0, 0, 3.2]);
+    g += poly("#e8e0d2", [2.0, -1.55, 2.0], [2.0, 1.55, 2.0], [2.0, 0, 3.2]);
+    const slope = (t) => [1.4 - 1.25 * t, 2.1 + 0.96 * t];
+    for (let c = 0; c < 4; c++) {
+      const x0 = -1.75 + c * 0.88;
+      const x1 = x0 + 0.82;
+      const [ya, za] = slope(0.08);
+      const [yb, zb] = slope(0.9);
+      g += poly("#1f3d6b", [x0, ya, za], [x1, ya, za], [x1, yb, zb], [x0, yb, zb]);
+      const [yc, zc] = slope(0.14);
+      const [yd, zd] = slope(0.84);
+      g += poly("#2c5591", [x0 + 0.05, yc, zc], [x1 - 0.05, yc, zc], [x1 - 0.05, yd, zd], [x0 + 0.05, yd, zd]);
+    }
+    return `<g class="sc-ic">${g}</g>`;
+  },
+  heatPump: (x, y) => {
+    const { poly, box } = scIso(x, y);
+    const fan = Array.from({ length: 12 }, (_, i) => [Math.cos((i / 12) * Math.PI * 2) * 0.5 + 0.2, 0.7, 0.85 + Math.sin((i / 12) * Math.PI * 2) * 0.5]);
+    const hub = Array.from({ length: 8 }, (_, i) => [Math.cos((i / 8) * Math.PI * 2) * 0.14 + 0.2, 0.7, 0.85 + Math.sin((i / 8) * Math.PI * 2) * 0.14]);
+    return `<g class="sc-ic">${box(-1.3, -0.7, 2.6, 1.4, 1.75, "#f2f4f6", "#e1e6eb", "#c9d1da")}
+      ${poly("#3a4551", ...fan)}${poly("#8a97a6", ...hub)}
+      ${poly("#b9c3ce", [-1.05, 0.7, 0.35], [-0.55, 0.7, 0.35], [-0.55, 0.7, 1.35], [-1.05, 0.7, 1.35])}</g>`;
+  },
+  ev: (x, y, ev, night) => `<g class="sc-ic">${evCarSvg(night, ev.color, ev.charging, [x - 36, y - 38, 72, 50])}</g>`,
+};
+
+// An arrowhead at the end (x, y) of a line arriving from direction `dir`.
+function scArrow(x, y, dir, cls) {
+  const d = { down: `M${x - 5} ${y - 7}L${x} ${y}L${x + 5} ${y - 7}Z`, left: `M${x + 7} ${y - 5}L${x} ${y}L${x + 7} ${y + 5}Z`,
+    right: `M${x - 7} ${y - 5}L${x} ${y}L${x - 7} ${y + 5}Z`, up: `M${x - 5} ${y + 7}L${x} ${y}L${x + 5} ${y + 7}Z` }[dir];
+  return `<path class="sc-arrow ${cls}" d="${d}"/>`;
+}
+
+function schematicScene(m) {
+  const { t, locale, live, today } = m;
+  const showSolar = m.config.showSolar;
+  const showBattery = m.config.showBattery;
+  const P = { pv: [200, 58], grid: [80, 158], battery: [320, 158], home: [200, 274], ev: [322, 274], heatPump: [78, 274] };
+  const hp = m.heatPump;
+  const gridValue = live.importActive ? live.gridImport : live.exportActive ? live.gridExport : Math.abs(live.grid);
+  // Each route: its path from the source towards the home, whether it is
+  // live, whether the power runs the other way, the arrow at each end.
+  const routes = [
+    showSolar && { cls: "pv", d: "M200 128V210", on: live.solarActive, rev: false, to: [200, 210, "down"], from: [200, 128] },
+    { cls: "grid", d: "M128 158H182V214", on: live.importActive || live.exportActive, rev: live.exportActive, to: [182, 214, "down"], back: [128, 158, "left"], from: [128, 158], fromBack: [182, 214] },
+    showBattery && { cls: "battery", d: "M272 158H218V218", on: live.chargeActive || live.dischargeActive, rev: live.chargeActive, to: [218, 218, "down"], back: [272, 158, "right"], from: [272, 158], fromBack: [218, 218] },
+    m.ev && { cls: "load", d: "M234 278H272", on: m.ev.charging, rev: false, to: [272, 278, "right"], from: [234, 278] },
+    hp && { cls: "load", d: "M166 278H128", on: hp.active, rev: false, to: [128, 278, "left"], from: [166, 278] },
+  ].filter(Boolean);
+  const lines = routes.map((r) => {
+    if (!r.on) return `<path class="sc-idle" d="${r.d}"/>`;
+    const end = r.rev ? r.back : r.to;
+    const start = r.rev ? r.fromBack : r.from;
+    return `<path class="sc-line ${r.cls}" d="${r.d}"/>${flowPath(r.d, true, r.rev, r.cls).replace(/<path class="sfc-flow-base[^>]*>/, "")}`
+      + `${scArrow(...end, r.cls)}<circle class="sc-dot ${r.cls}" cx="${start[0]}" cy="${start[1]}" r="3.5"/>`;
+  }).join("");
+  const night = dioramaSky(m.now).phase === "night";
+  const tiles = [
+    showSolar && scTile(...P.pv, "pv") + SC_ICONS.pv(...P.pv),
+    scTile(...P.grid, "grid") + SC_ICONS.grid(...P.grid),
+    showBattery && scTile(...P.battery, "battery") + SC_ICONS.battery(...P.battery, live.soc),
+    scTile(...P.home, "load") + SC_ICONS.home(...P.home, night),
+    m.ev && scTile(...P.ev, "ev") + SC_ICONS.ev(...P.ev, m.ev, night || m.dark),
+    hp && scTile(...P.heatPump, "load") + SC_ICONS.heatPump(...P.heatPump),
+  ].filter(Boolean).join("");
+  const value = ([x, y], cls, text, note, entityId) => `
+    <button class="sc-val ${cls}" style="left:${((x / SC_W) * 100).toFixed(1)}%;top:${(((y + 38) / SC_H) * 100).toFixed(1)}%" ${entityAttr(entityId)}>
+      <b>${escapeHtml(text)}</b>${note ? `<small>${escapeHtml(note)}</small>` : ""}</button>`;
+  const values = [
+    showSolar && value(P.pv, "pv", formatPower(live.solar, locale), "", m.ids.live.solar),
+    value(P.grid, "grid", formatPower(gridValue, locale), gridStatus(m), gridEntityId(m)),
+    showBattery && value(P.battery, "battery", formatPower(live.dischargeActive ? live.discharge : live.charge, locale), formatPercent(live.soc, locale), batteryEntityId(m)),
+    value(P.home, "load", formatPower(live.load, locale), "", m.ids.live.load),
+    m.ev && value(P.ev, "load", m.ev.charging ? formatPower(m.ev.power, locale) : isNum(m.ev.soc) ? formatPercent(m.ev.soc, locale) : t.idle, t.evShort, m.ev.entityId),
+    hp && value(P.heatPump, "load", formatPower(hp.power, locale), hp.name || t.heatPump, hp.entityId),
+  ].filter(Boolean).join("");
+  // Today's key figures, as in an inverter maker's portal.
+  const own = todayOwnShare(m);
+  const selfUse = showSolar && isNum(today.solar) && today.solar > 0.05
+    ? clamp(((today.solar - (isNum(today.gridExport) ? today.gridExport : 0)) / today.solar) * 100, 0, 100) : null;
+  const balance = showSolar && isNum(live.solar) && isNum(live.load) ? live.solar - live.load : null;
+  const kpi = (cls, number, label, entityId) => `<button class="sc-kpi ${cls}" ${entityAttr(entityId)}><b>${escapeHtml(number)}</b><small>${escapeHtml(label)}</small></button>`;
+  const kpis = [
+    isNum(own) && kpi("", formatPercent(own, locale), t.autarky, null),
+    isNum(selfUse) && kpi("", formatPercent(selfUse, locale), t.selfUse, null),
+    showBattery && isNum(live.soc) && kpi("", formatPercent(live.soc, locale), t.stateOfCharge, m.ids.live.soc),
+    isNum(balance) && kpi(balance < 0 ? "bad" : "good", `${balance < 0 ? "−" : "+"}${formatPower(Math.abs(balance), locale)}`, balance < 0 ? t.pvDeficit : t.pvSurplus, m.ids.live.solar),
+  ].filter(Boolean).join("");
+  return {
+    stage: `<div class="sc-stage"><svg viewBox="0 0 ${SC_W} ${SC_H}" aria-hidden="true"><g class="sc-tiles">${tiles}</g><g fill="none">${lines}</g></svg>${values}</div>`,
+    kpis,
+  };
+}
+
+// The title and the clock sit above the drawing, so they never cover the
+// solar tile; today's figures beside it on a wide card, below on a narrow one.
+function renderSchematic(m) {
+  const { locale } = m;
+  const scene = schematicScene(m);
+  return `
+    <div class="sc-wrap">
+      <div class="sc-main">
+        <div class="sc-head">
+          <div class="sc-title"><h1>${escapeHtml(m.name)}</h1>${liveBadge(m)}</div>
+          <div class="sc-clock">${escapeHtml(clockText(m))}${isNum(m.weather?.temperature) ? ` <button class="sc-temp" ${entityAttr(m.weather.entityId)}>${escapeHtml(`${formatNumber(m.weather.temperature, locale, 0)}${m.weather.unit}`)}</button>` : ""}</div>
+        </div>
+        ${scene.stage}
+      </div>
+      ${scene.kpis ? `<div class="sc-kpis">${scene.kpis}</div>` : ""}
+    </div>
+    <div class="sfc-sections">${standardSections(m)}</div>`;
+}
+
+
 const THEME_RENDER = {
+  schematic: renderSchematic,
   diorama: renderDiorama,
   aurora: renderAurora,
   paper: renderPaper,
@@ -10163,6 +10423,61 @@ function colorCss(config) {
 }
 
 const THEME_CSS = {
+  // -------------------------------------------------------------- Schematic
+  schematic: `
+    .sfc {
+      --sfc-glass: rgba(255, 255, 255, .55);
+      --sfc-font: "Nunito", ui-rounded, "SF Pro Rounded", "Segoe UI", Roboto, "Helvetica Neue", system-ui, sans-serif;
+      --sfc-bg: #ffffff; --sfc-surface: #f5f8fb; --sfc-border: #e3eaf1; --sfc-text: #24364a; --sfc-muted: #6a7d92;
+      --sfc-pv: #f5a400; --sfc-load: #f26b5b; --sfc-battery: #1fbf86; --sfc-grid: #5b8def; --sfc-good: #1f9d55; --sfc-bad: #d64545;
+      --sfc-accent: #3b82f6; --sfc-accent-soft: #e3eefe; --sfc-tile-bg: #ffffff; --sfc-track: #e7eef4;
+      --sfc-tab-bg: #eaf0f6; --sfc-tab-on-bg: #ffffff; --sfc-tab-on: #24364a; --sfc-tab-shadow: 0 2px 8px rgba(30,60,90,.12);
+      --sfc-flow-base: rgba(0,0,0,0); --sfc-flow-w: 5; --sfc-dash: .1 11; --sfc-dash-time: 14s;
+      --sfc-radius: 28px; --sfc-shadow: 0 18px 50px rgba(30,70,110,.18); --sfc-frame: transparent;
+      --sc-base: #ffffff; --sc-shade: #7d8995;
+    }
+    .sfc.dark {
+      --sfc-glass: rgba(14, 22, 34, .6);
+      --sfc-bg: #141c27; --sfc-surface: #1b2532; --sfc-border: #2a3746; --sfc-text: #e6edf5; --sfc-muted: #93a4b8;
+      --sfc-pv: #ffb42e; --sfc-load: #ff7a69; --sfc-battery: #2fd39a; --sfc-grid: #7aa2ff; --sfc-good: #3fcf7f; --sfc-bad: #ff6b6b;
+      --sfc-accent: #6aa5ff; --sfc-accent-soft: rgba(106,165,255,.14); --sfc-tile-bg: #1b2532; --sfc-track: #2a3746;
+      --sfc-tab-bg: #1b2532; --sfc-tab-on-bg: #2a3746; --sfc-tab-on: #e6edf5; --sfc-tab-shadow: none;
+      --sfc-shadow: 0 18px 50px rgba(0,0,0,.45);
+      --sc-base: #233041; --sc-shade: #0a1017;
+    }
+    .sfc-section { border: 0; border-radius: 20px; }
+    .sc-wrap { display: grid; grid-template-columns: minmax(0, 1fr); }
+    @container (min-width: 560px) { .sc-wrap { grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); align-items: center; } }
+    .sc-main { min-width: 0; padding: 18px 16px 0; }
+    .sc-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-start; gap: 6px 10px; }
+    .sc-title h1 { margin: 0 0 4px; font-size: clamp(18px, 4.6cqw, 26px); font-weight: 800; }
+    .sc-clock { padding: 5px 10px; border-radius: 999px; background: color-mix(in srgb, var(--sfc-text) 8%, transparent); font-weight: 800; font-size: 12px; }
+    .sc-temp { margin-left: 4px; padding: 0 0 0 6px; border: 0; border-left: 1px solid color-mix(in srgb, var(--sfc-text) 25%, transparent); background: none; color: inherit; font: inherit; }
+    .sc-stage { position: relative; aspect-ratio: 400 / 346; }
+    .sc-stage > svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+    .sc-tile { --c: var(--sfc-load); } .sc-tile.pv { --c: var(--sfc-pv); } .sc-tile.grid { --c: var(--sfc-grid); } .sc-tile.battery { --c: var(--sfc-battery); }
+    .sc-tile .top { fill: color-mix(in srgb, var(--c) 34%, var(--sc-base)); }
+    .sc-tile .side.l { fill: color-mix(in srgb, var(--c) 55%, var(--sc-shade)); } .sc-tile .side.r { fill: color-mix(in srgb, var(--c) 35%, var(--sc-shade)); }
+    .sc-idle { fill: none; stroke: color-mix(in srgb, var(--sfc-text) 12%, transparent); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+    .sc-line { fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; opacity: .8; }
+    .sc-line.pv, .sc-arrow.pv, .sc-dot.pv { stroke: var(--sfc-pv); fill: var(--sfc-pv); }
+    .sc-line.grid, .sc-arrow.grid, .sc-dot.grid { stroke: var(--sfc-grid); fill: var(--sfc-grid); }
+    .sc-line.battery, .sc-arrow.battery, .sc-dot.battery { stroke: var(--sfc-battery); fill: var(--sfc-battery); }
+    .sc-line.load, .sc-arrow.load, .sc-dot.load { stroke: var(--sfc-load); fill: var(--sfc-load); }
+    .sc-line { fill: none !important; } .sc-arrow, .sc-dot { stroke: none !important; }
+    .sc-stage .sfc-flow { stroke-linejoin: round; }
+    .sc-val { position: absolute; transform: translateX(-50%); display: grid; justify-items: center; gap: 0; padding: 0 4px; border: 0; background: none;
+      color: var(--sfc-text); font: inherit; line-height: 1.15; white-space: nowrap; cursor: pointer; }
+    .sc-val b { font-size: clamp(14px, 4.4cqw, 21px); font-weight: 800; font-family: var(--sfc-num-font, inherit); }
+    .sc-val small { font-size: clamp(10px, 2.6cqw, 12px); font-weight: 700; color: var(--sfc-muted); }
+    .sc-kpis { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; padding: 4px 16px 12px; }
+    @container (min-width: 560px) { .sc-kpis { grid-template-columns: minmax(0, 1fr); padding: 54px 16px 12px 0; } }
+    .sc-kpi { display: grid; gap: 1px; min-width: 0; padding: 10px 12px; border: 0; border-radius: 14px; text-align: left; font: inherit;
+      color: var(--sfc-text); background: color-mix(in srgb, var(--sfc-text) 5%, transparent); }
+    .sc-kpi b { font-size: clamp(16px, 4cqw, 20px); font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .sc-kpi small { font-size: 12px; font-weight: 700; color: var(--sfc-muted); overflow-wrap: anywhere; }
+    .sc-kpi.bad b { color: var(--sfc-bad, #d64545); } .sc-kpi.good b { color: var(--sfc-good, #1f9d55); }
+  `,
   // ---------------------------------------------------------------- Diorama
   diorama: `
     .sfc {
@@ -11107,7 +11422,7 @@ function flowSeries(plus, minus) {
 }
 
 // dark_mode: true, or auto to follow Home Assistant's dark mode (Diorama).
-const DARK_THEMES = ["diorama"];
+const DARK_THEMES = ["diorama", "schematic"];
 function darkMode(config, hass) {
   if (!DARK_THEMES.includes(config.theme)) return false;
   if (config.dark_mode === true || config.dark_mode === "on") return true;
@@ -11597,14 +11912,15 @@ class SolarFlowCard extends HTMLElement {
       // The hourly PV forecast, for the cheapest hours' note.
       const pvHours = priceChart?.window && showSolar ? this._forecastHours(true).hours || null : null;
       const custom = customSections(this._hass, config);
-      const ev = theme === "diorama" ? evData(this._hass, config) : null;
+      const ev = theme === "diorama" || theme === "schematic" ? evData(this._hass, config) : null;
+      const heatPump = theme === "schematic" ? heatPumpData(this._hass, config) : null;
       const consumerSensors = consumerList(this._hass, config);
       const consumerStats = consumerSensors.some((item) => item.energy) && typeof this._hass.callWS === "function"
         ? this._fetch(`consumers|${consumerSensors.map((item) => item.energy || "").join("+")}|${new Date().toDateString()}`, 5 * 60000, () => loadConsumersToday(this._hass, consumerSensors)).data
         : null;
       const consumers = consumersData(this._hass, config, live, today, consumerStats);
       const insights = this._insights(resolved, today, forecast);
-      const weather = theme === "diorama" || theme === "reactor" ? weatherData(this._hass, config) : null;
+      const weather = ["diorama", "schematic", "reactor"].includes(theme) ? weatherData(this._hass, config) : null;
       // The wide layout has room for everything: inverter details stay open.
       const sections = sectionList(config);
       const flowShown = !sections || sections.includes("flow");
@@ -11698,6 +12014,7 @@ class SolarFlowCard extends HTMLElement {
         pvHours,
         custom,
         ev,
+        heatPump,
         consumers,
         gridGuard,
         inverter,
@@ -12291,6 +12608,7 @@ class SolarFlowCardEditor extends HTMLElement {
     else if (group === "list") return this._setItem(key, Number(index), path.split(".")[3], value);
     else if (group === "custom") return this._setCustomEntity(Number(key), Number(index), value);
     else if (group === "ev") this._setIn("ev", key, value);
+    else if (group === "heat_pump") this._setIn("heat_pump", key, value);
     else if (group === "wizard") {
       if (key === "priceSensor") this._wizard.priceSensor = value || "";
       else this._wizard.entities = { ...this._wizard.entities, [key]: value || undefined };
@@ -12737,6 +13055,17 @@ class SolarFlowCardEditor extends HTMLElement {
             ${this._picker("ev.soc", t.editorEvSoc, ev.soc, "sensor", { kind: "soc" })}
             <label><span>${escapeHtml(t.editorItemName)}</span><input type="text" data-ev-name value="${escapeHtml(ev.name ?? "")}" /></label>
             <label><span>${escapeHtml(t.editorEvColor)}</span><input type="color" data-ev-color value="${escapeHtml(/^#[0-9a-f]{6}$/i.test(ev.color || "") ? ev.color : "#e8ecf1")}" /></label>
+          </div>
+        </details>`;
+      })()}
+      ${(() => {
+        const hp = this._config.heat_pump && typeof this._config.heat_pump === "object" ? this._config.heat_pump : {};
+        return `<details class="box" data-box="heat_pump" ${this._boxOpen("heat_pump", Boolean(hp.power)) ? "open" : ""}>
+          <summary class="title">${escapeHtml(t.editorHeatPump)}</summary>
+          <p class="hint">${escapeHtml(t.editorHeatPumpHint)}</p>
+          <div class="pickers">
+            ${this._picker("heat_pump.power", t.editorHpPower, hp.power, "sensor", { kind: "power" })}
+            <label><span>${escapeHtml(t.editorItemName)}</span><input type="text" data-hp-name value="${escapeHtml(hp.name ?? "")}" /></label>
           </div>
         </details>`;
       })()}
@@ -13274,6 +13603,7 @@ class SolarFlowCardEditor extends HTMLElement {
       this._set("phase_names", names.length ? names : undefined);
     }));
     root.querySelector("[data-ev-name]")?.addEventListener("change", (e) => this._setIn("ev", "name", e.target.value.trim() || undefined));
+    root.querySelector("[data-hp-name]")?.addEventListener("change", (e) => this._setIn("heat_pump", "name", e.target.value.trim() || undefined));
     root.querySelector("[data-ev-color]")?.addEventListener("change", (e) => this._setIn("ev", "color", e.target.value.toLowerCase() === "#e8ecf1" ? undefined : e.target.value));
     root.querySelectorAll("[data-payback]").forEach((input) => input.addEventListener("change", (e) => {
       const number = Number.parseFloat(e.target.value);

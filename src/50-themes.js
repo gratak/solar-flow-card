@@ -1478,7 +1478,194 @@ function renderReactor(m) {
     <div class="sfc-sections">${standardSections(m)}</div>`;
 }
 
+// --------------------------------------------------------------------------
+// Schematic (#173): the flow as clear as an inverter maker's portal. The
+// Diorama's own drawings in a cross on small isometric tiles (solar on top,
+// the grid on the left, the battery on the right, the home below, the car
+// and a heat pump beside it), straight lines in each source's colour with an
+// arrow towards where the power goes, a large value under each element, and
+// today's key figures beside them.
+// --------------------------------------------------------------------------
+const SC_W = 400;
+const SC_H = 346;
+
+// The same isometric drawing as the classic Diorama, on a small scale: a
+// tile and the Diorama's own house, battery cabinet, pylon and solar panels.
+const SC_S = 13;
+const SC_T = 2.15;
+
+function scIso(cx, cy) {
+  const P = (x, y, z = 0) => [cx + (x - y) * SC_S * 0.866, cy + (x + y) * SC_S * 0.5 - z * SC_S];
+  const pts = (...ps) => ps.map((q) => P(...q).map((v) => v.toFixed(1)).join(",")).join(" ");
+  const poly = (fill, ...ps) => `<polygon points="${pts(...ps)}" ${fill.startsWith("class=") ? fill : `fill="${fill}"`}/>`;
+  const box = (x, y, w, d, h, top, left, right, z = 0) =>
+    poly(left, [x, y + d, z], [x + w, y + d, z], [x + w, y + d, z + h], [x, y + d, z + h])
+    + poly(right, [x + w, y, z], [x + w, y + d, z], [x + w, y + d, z + h], [x + w, y, z + h])
+    + poly(top, [x, y, z + h], [x + w, y, z + h], [x + w, y + d, z + h], [x, y + d, z + h]);
+  return { P, poly, box };
+}
+
+function scTile(x, y, cls) {
+  const { poly } = scIso(x, y);
+  const t = SC_T;
+  return `<g class="sc-tile ${cls}">${poly('class="side l"', [-t, t, 0], [t, t, 0], [t, t, -0.7], [-t, t, -0.7])}${poly('class="side r"', [t, -t, 0], [t, t, 0], [t, t, -0.7], [t, -t, -0.7])}${poly('class="top"', [-t, -t, 0], [t, -t, 0], [t, t, 0], [-t, t, 0])}</g>`;
+}
+
+const SC_ICONS = {
+  pv: (x, y) => {
+    const { poly, P } = scIso(x, y);
+    let g = "";
+    for (const [a, b] of [[-1.25, -1.2], [1.25, -1.2]]) {
+      const [l0, l1] = [P(a, b + 0.9, 0), P(a, b + 0.9, 0.55)];
+      g += `<path d="M${l0}L${l1}" stroke="#6e7f93" stroke-width="1.6"/>`;
+    }
+    for (let c = 0; c < 4; c++) {
+      const x0 = -1.75 + c * 0.88;
+      const x1 = x0 + 0.82;
+      g += poly("#1f3d6b", [x0, 1.0, 0.25], [x1, 1.0, 0.25], [x1, -0.9, 1.45], [x0, -0.9, 1.45]);
+      g += poly("#2c5591", [x0 + 0.06, 0.88, 0.33], [x1 - 0.06, 0.88, 0.33], [x1 - 0.06, -0.78, 1.37], [x0 + 0.06, -0.78, 1.37]);
+    }
+    return `<g class="sc-ic">${g}</g>`;
+  },
+  grid: (x, y) => {
+    const { P } = scIso(x, y);
+    const [bx, by] = P(0, 0);
+    const [tx, ty] = P(0, 0, 4.3);
+    return `<g class="sc-ic" stroke="#6e7f93" stroke-width="1.8" fill="none" stroke-linejoin="round">
+      <path d="M${bx - 11} ${by}L${tx} ${ty}L${bx + 11} ${by}"/>
+      <path d="M${tx - 17} ${ty + 12}H${tx + 17}M${tx - 12} ${ty + 30}H${tx + 12}M${bx - 7} ${by - 22}L${bx + 7} ${by - 44}M${bx + 7} ${by - 22}L${bx - 7} ${by - 44}"/></g>`;
+  },
+  battery: (x, y, soc) => {
+    const { poly, box } = scIso(x, y);
+    const level = isNum(soc) ? clamp(soc, 0, 100) / 100 : 0;
+    return `<g class="sc-ic">${box(-0.75, -0.55, 1.5, 1.1, 2.4, "#e6f6ef", "#d4efe3", "#b9e2d0")}
+      ${poly("#cfe7dc", [-0.5, 0.55, 0.45], [0.5, 0.55, 0.45], [0.5, 0.55, 1.95], [-0.5, 0.55, 1.95])}
+      ${poly(socColor(soc) || "#1fbf86", [-0.5, 0.55, 0.45], [0.5, 0.55, 0.45], [0.5, 0.55, 0.45 + 1.5 * level], [-0.5, 0.55, 0.45 + 1.5 * level])}</g>`;
+  },
+  home: (x, y, night) => {
+    const { poly, box } = scIso(x, y);
+    const windows = night ? "#ffd86b" : "#9fd3f5";
+    let g = box(-1.8, -1.35, 3.6, 2.7, 2.0, "#f4efe6", "#f8f4ec", "#e3dccd");
+    g += poly("#c7865a", [-0.45, 1.35, 0], [0.25, 1.35, 0], [0.25, 1.35, 1.2], [-0.45, 1.35, 1.2]);
+    g += poly(windows, [-1.45, 1.35, 0.8], [-0.8, 1.35, 0.8], [-0.8, 1.35, 1.45], [-1.45, 1.35, 1.45]);
+    g += poly(windows, [0.7, 1.35, 0.8], [1.4, 1.35, 0.8], [1.4, 1.35, 1.45], [0.7, 1.35, 1.45]);
+    g += poly(windows, [1.8, -0.8, 0.8], [1.8, -0.1, 0.8], [1.8, -0.1, 1.45], [1.8, -0.8, 1.45]);
+    g += poly("#d9573f", [-2.0, 1.55, 2.0], [2.0, 1.55, 2.0], [2.0, 0, 3.2], [-2.0, 0, 3.2]);
+    g += poly("#e8e0d2", [2.0, -1.55, 2.0], [2.0, 1.55, 2.0], [2.0, 0, 3.2]);
+    const slope = (t) => [1.4 - 1.25 * t, 2.1 + 0.96 * t];
+    for (let c = 0; c < 4; c++) {
+      const x0 = -1.75 + c * 0.88;
+      const x1 = x0 + 0.82;
+      const [ya, za] = slope(0.08);
+      const [yb, zb] = slope(0.9);
+      g += poly("#1f3d6b", [x0, ya, za], [x1, ya, za], [x1, yb, zb], [x0, yb, zb]);
+      const [yc, zc] = slope(0.14);
+      const [yd, zd] = slope(0.84);
+      g += poly("#2c5591", [x0 + 0.05, yc, zc], [x1 - 0.05, yc, zc], [x1 - 0.05, yd, zd], [x0 + 0.05, yd, zd]);
+    }
+    return `<g class="sc-ic">${g}</g>`;
+  },
+  heatPump: (x, y) => {
+    const { poly, box } = scIso(x, y);
+    const fan = Array.from({ length: 12 }, (_, i) => [Math.cos((i / 12) * Math.PI * 2) * 0.5 + 0.2, 0.7, 0.85 + Math.sin((i / 12) * Math.PI * 2) * 0.5]);
+    const hub = Array.from({ length: 8 }, (_, i) => [Math.cos((i / 8) * Math.PI * 2) * 0.14 + 0.2, 0.7, 0.85 + Math.sin((i / 8) * Math.PI * 2) * 0.14]);
+    return `<g class="sc-ic">${box(-1.3, -0.7, 2.6, 1.4, 1.75, "#f2f4f6", "#e1e6eb", "#c9d1da")}
+      ${poly("#3a4551", ...fan)}${poly("#8a97a6", ...hub)}
+      ${poly("#b9c3ce", [-1.05, 0.7, 0.35], [-0.55, 0.7, 0.35], [-0.55, 0.7, 1.35], [-1.05, 0.7, 1.35])}</g>`;
+  },
+  ev: (x, y, ev, night) => `<g class="sc-ic">${evCarSvg(night, ev.color, ev.charging, [x - 36, y - 38, 72, 50])}</g>`,
+};
+
+// An arrowhead at the end (x, y) of a line arriving from direction `dir`.
+function scArrow(x, y, dir, cls) {
+  const d = { down: `M${x - 5} ${y - 7}L${x} ${y}L${x + 5} ${y - 7}Z`, left: `M${x + 7} ${y - 5}L${x} ${y}L${x + 7} ${y + 5}Z`,
+    right: `M${x - 7} ${y - 5}L${x} ${y}L${x - 7} ${y + 5}Z`, up: `M${x - 5} ${y + 7}L${x} ${y}L${x + 5} ${y + 7}Z` }[dir];
+  return `<path class="sc-arrow ${cls}" d="${d}"/>`;
+}
+
+function schematicScene(m) {
+  const { t, locale, live, today } = m;
+  const showSolar = m.config.showSolar;
+  const showBattery = m.config.showBattery;
+  const P = { pv: [200, 58], grid: [80, 158], battery: [320, 158], home: [200, 274], ev: [322, 274], heatPump: [78, 274] };
+  const hp = m.heatPump;
+  const gridValue = live.importActive ? live.gridImport : live.exportActive ? live.gridExport : Math.abs(live.grid);
+  // Each route: its path from the source towards the home, whether it is
+  // live, whether the power runs the other way, the arrow at each end.
+  const routes = [
+    showSolar && { cls: "pv", d: "M200 128V210", on: live.solarActive, rev: false, to: [200, 210, "down"], from: [200, 128] },
+    { cls: "grid", d: "M128 158H182V214", on: live.importActive || live.exportActive, rev: live.exportActive, to: [182, 214, "down"], back: [128, 158, "left"], from: [128, 158], fromBack: [182, 214] },
+    showBattery && { cls: "battery", d: "M272 158H218V218", on: live.chargeActive || live.dischargeActive, rev: live.chargeActive, to: [218, 218, "down"], back: [272, 158, "right"], from: [272, 158], fromBack: [218, 218] },
+    m.ev && { cls: "load", d: "M234 278H272", on: m.ev.charging, rev: false, to: [272, 278, "right"], from: [234, 278] },
+    hp && { cls: "load", d: "M166 278H128", on: hp.active, rev: false, to: [128, 278, "left"], from: [166, 278] },
+  ].filter(Boolean);
+  const lines = routes.map((r) => {
+    if (!r.on) return `<path class="sc-idle" d="${r.d}"/>`;
+    const end = r.rev ? r.back : r.to;
+    const start = r.rev ? r.fromBack : r.from;
+    return `<path class="sc-line ${r.cls}" d="${r.d}"/>${flowPath(r.d, true, r.rev, r.cls).replace(/<path class="sfc-flow-base[^>]*>/, "")}`
+      + `${scArrow(...end, r.cls)}<circle class="sc-dot ${r.cls}" cx="${start[0]}" cy="${start[1]}" r="3.5"/>`;
+  }).join("");
+  const night = dioramaSky(m.now).phase === "night";
+  const tiles = [
+    showSolar && scTile(...P.pv, "pv") + SC_ICONS.pv(...P.pv),
+    scTile(...P.grid, "grid") + SC_ICONS.grid(...P.grid),
+    showBattery && scTile(...P.battery, "battery") + SC_ICONS.battery(...P.battery, live.soc),
+    scTile(...P.home, "load") + SC_ICONS.home(...P.home, night),
+    m.ev && scTile(...P.ev, "ev") + SC_ICONS.ev(...P.ev, m.ev, night || m.dark),
+    hp && scTile(...P.heatPump, "load") + SC_ICONS.heatPump(...P.heatPump),
+  ].filter(Boolean).join("");
+  const value = ([x, y], cls, text, note, entityId) => `
+    <button class="sc-val ${cls}" style="left:${((x / SC_W) * 100).toFixed(1)}%;top:${(((y + 38) / SC_H) * 100).toFixed(1)}%" ${entityAttr(entityId)}>
+      <b>${escapeHtml(text)}</b>${note ? `<small>${escapeHtml(note)}</small>` : ""}</button>`;
+  const values = [
+    showSolar && value(P.pv, "pv", formatPower(live.solar, locale), "", m.ids.live.solar),
+    value(P.grid, "grid", formatPower(gridValue, locale), gridStatus(m), gridEntityId(m)),
+    showBattery && value(P.battery, "battery", formatPower(live.dischargeActive ? live.discharge : live.charge, locale), formatPercent(live.soc, locale), batteryEntityId(m)),
+    value(P.home, "load", formatPower(live.load, locale), "", m.ids.live.load),
+    m.ev && value(P.ev, "load", m.ev.charging ? formatPower(m.ev.power, locale) : isNum(m.ev.soc) ? formatPercent(m.ev.soc, locale) : t.idle, t.evShort, m.ev.entityId),
+    hp && value(P.heatPump, "load", formatPower(hp.power, locale), hp.name || t.heatPump, hp.entityId),
+  ].filter(Boolean).join("");
+  // Today's key figures, as in an inverter maker's portal.
+  const own = todayOwnShare(m);
+  const selfUse = showSolar && isNum(today.solar) && today.solar > 0.05
+    ? clamp(((today.solar - (isNum(today.gridExport) ? today.gridExport : 0)) / today.solar) * 100, 0, 100) : null;
+  const balance = showSolar && isNum(live.solar) && isNum(live.load) ? live.solar - live.load : null;
+  const kpi = (cls, number, label, entityId) => `<button class="sc-kpi ${cls}" ${entityAttr(entityId)}><b>${escapeHtml(number)}</b><small>${escapeHtml(label)}</small></button>`;
+  const kpis = [
+    isNum(own) && kpi("", formatPercent(own, locale), t.autarky, null),
+    isNum(selfUse) && kpi("", formatPercent(selfUse, locale), t.selfUse, null),
+    showBattery && isNum(live.soc) && kpi("", formatPercent(live.soc, locale), t.stateOfCharge, m.ids.live.soc),
+    isNum(balance) && kpi(balance < 0 ? "bad" : "good", `${balance < 0 ? "−" : "+"}${formatPower(Math.abs(balance), locale)}`, balance < 0 ? t.pvDeficit : t.pvSurplus, m.ids.live.solar),
+  ].filter(Boolean).join("");
+  return {
+    stage: `<div class="sc-stage"><svg viewBox="0 0 ${SC_W} ${SC_H}" aria-hidden="true"><g class="sc-tiles">${tiles}</g><g fill="none">${lines}</g></svg>${values}</div>`,
+    kpis,
+  };
+}
+
+// The title and the clock sit above the drawing, so they never cover the
+// solar tile; today's figures beside it on a wide card, below on a narrow one.
+function renderSchematic(m) {
+  const { locale } = m;
+  const scene = schematicScene(m);
+  return `
+    <div class="sc-wrap">
+      <div class="sc-main">
+        <div class="sc-head">
+          <div class="sc-title"><h1>${escapeHtml(m.name)}</h1>${liveBadge(m)}</div>
+          <div class="sc-clock">${escapeHtml(clockText(m))}${isNum(m.weather?.temperature) ? ` <button class="sc-temp" ${entityAttr(m.weather.entityId)}>${escapeHtml(`${formatNumber(m.weather.temperature, locale, 0)}${m.weather.unit}`)}</button>` : ""}</div>
+        </div>
+        ${scene.stage}
+      </div>
+      ${scene.kpis ? `<div class="sc-kpis">${scene.kpis}</div>` : ""}
+    </div>
+    <div class="sfc-sections">${standardSections(m)}</div>`;
+}
+
+
 const THEME_RENDER = {
+  schematic: renderSchematic,
   diorama: renderDiorama,
   aurora: renderAurora,
   paper: renderPaper,
