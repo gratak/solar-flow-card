@@ -109,7 +109,11 @@ function evCarImage() {
 // The car in the scene: its shadow, the picture painted in `ev.color`
 // (multiplied, so the glass and wheels stay dark) and dimmed at night, and a
 // glow at the charging port while it charges.
-function evCarSvg(night, color, charging, box = [244, 274, 84, 58.2]) {
+// `ev` with its own picture (`ev.image`, #181): drawn in the same box with the
+// same shadow and charging light; at night its own night picture, or the
+// day one dimmed; `ev.mirror` flips a car facing the other way.
+function evCarSvg(night, color, charging, box = [244, 274, 84, 58.2], ev = null) {
+  if (ev?.image) return ownCarSvg(night, charging, box, ev);
   const paint = typeof color === "string" && /^#[0-9a-f]{6}$/i.test(color) ? color : "#ffffff";
   const rgb = [1, 3, 5].map((i) => parseInt(paint.slice(i, i + 2), 16) / 255);
   const k = night ? 0.55 : 1;
@@ -121,6 +125,18 @@ function evCarSvg(night, color, charging, box = [244, 274, 84, 58.2]) {
   }
   out += `<image href="${evCarImage()}" x="${x}" y="${y}" width="${w}" height="${h}" ${tint ? 'filter="url(#dio-ev-paint)"' : ""}/>`;
   if (charging) out += `<circle cx="${x + w * 0.935}" cy="${y + h * 0.3}" r="${(w * 0.026).toFixed(1)}" fill="#2fd39a"/><circle cx="${x + w * 0.935}" cy="${y + h * 0.3}" r="${(w * 0.055).toFixed(1)}" fill="#2fd39a" opacity=".3"/>`;
+  return out;
+}
+
+function ownCarSvg(night, charging, box, ev) {
+  const [x, y, w, h] = box;
+  const href = night && ev.imageNight ? ev.imageNight : ev.image;
+  const dim = night && !ev.imageNight;
+  let out = `<ellipse cx="${x + w * 0.5}" cy="${y + h * 0.83}" rx="${w * 0.44}" ry="${h * 0.2}" fill="rgba(0,0,0,.18)" transform="rotate(${ev.mirror ? 22 : -22} ${x + w * 0.5} ${y + h * 0.83})"/>`;
+  if (dim) out += '<filter id="dio-ev-dim" color-interpolation-filters="sRGB"><feColorMatrix type="matrix" values=".55 0 0 0 0  0 .55 0 0 0  0 0 .55 0 0  0 0 0 1 0"/></filter>';
+  out += `<image href="${escapeHtml(href)}" x="${x}" y="${y}" width="${w}" height="${h}" preserveAspectRatio="xMidYMid meet" ${dim ? 'filter="url(#dio-ev-dim)"' : ""} ${ev.mirror ? `transform="translate(${2 * x + w} 0) scale(-1 1)"` : ""}/>`;
+  const px = x + w * (ev.mirror ? 0.065 : 0.935);
+  if (charging) out += `<circle cx="${px}" cy="${y + h * 0.3}" r="${(w * 0.026).toFixed(1)}" fill="#2fd39a"/><circle cx="${px}" cy="${y + h * 0.3}" r="${(w * 0.055).toFixed(1)}" fill="#2fd39a" opacity=".3"/>`;
   return out;
 }
 
@@ -266,7 +282,7 @@ function dioramaScene(m) {
     g += `<g class="sfc-click" ${entityAttr(ev.entityId)}>`;
     g += poly("#3a4a5c", [4, 2.35, 0.45], [4, 2.85, 0.45], [4, 2.85, 1.15], [4, 2.35, 1.15]);
     g += poly(ev.charging ? "#2fd39a" : "#8a99aa", [4, 2.5, 0.85], [4, 2.7, 0.85], [4, 2.7, 0.95], [4, 2.5, 0.95]);
-    g += evCarSvg(night, ev.color, ev.charging);
+    g += evCarSvg(night, ev.color, ev.charging, undefined, ev);
     g += "</g>";
   }
   const tree = ev ? P(3, 5.6) : P(5.6, 4.6);
@@ -373,7 +389,7 @@ function showroomScene(m, night) {
     const value = m.ev.charging ? formatPower(m.ev.power, locale) : isNum(m.ev.soc) ? formatPercent(m.ev.soc, locale) : t.idle;
     // Always "EV" beside the others' kinds; a name of the car is its tooltip.
     items.push(["ev", SR_ICONS.car, t.evShort, value, m.ev.charging && isNum(m.ev.soc) ? formatPercent(m.ev.soc, locale) : "", m.ev.entityId, [1580, 1110], "d", m.ev.name]);
-    car = evCarSvg(night, m.ev.color, m.ev.charging, [1330, 805, 380, 264]);
+    car = evCarSvg(night, m.ev.color, m.ev.charging, [1330, 805, 380, 264], m.ev);
   }
   const tip = (name, extra) => escapeHtml(extra ? `${name} · ${extra}` : name);
   const tags = icons
@@ -1573,7 +1589,7 @@ const SC_ICONS = {
       ${poly("#3a4551", ...fan)}${poly("#8a97a6", ...hub)}
       ${poly("#b9c3ce", [-1.05, 0.7, 0.35], [-0.55, 0.7, 0.35], [-0.55, 0.7, 1.35], [-1.05, 0.7, 1.35])}</g>`;
   },
-  ev: (x, y, ev, night) => `<g class="sc-ic">${evCarSvg(night, ev.color, ev.charging, [x - 36, y - 38, 72, 50])}</g>`,
+  ev: (x, y, ev, night) => `<g class="sc-ic">${evCarSvg(night, ev.color, ev.charging, [x - 36, y - 38, 72, 50], ev)}</g>`,
 };
 
 // An arrowhead at the end (x, y) of a line arriving from direction `dir`.
