@@ -38,7 +38,7 @@
  * Built from src/*.js by scripts/build.mjs. Edit the sources, not this file.
  */
 (() => {
-const CARD_VERSION = "2.3.0-beta.1";
+const CARD_VERSION = "2.3.0-beta.2";
 // The card's type is custom:home-energy-hub since 2.0.0. The old name stays
 // registered so dashboards with custom:solar-flow-card keep working.
 const CARD_TAG = "home-energy-hub";
@@ -10699,7 +10699,7 @@ const THEME_CSS = {
   // -------------------------------------------------------------- Schematic
   schematic: `
     .sfc {
-      --sfc-glass: rgba(255, 255, 255, .55);
+      --sfc-glass: rgba(255, 255, 255, .85);
       --sfc-font: "Nunito", ui-rounded, "SF Pro Rounded", "Segoe UI", Roboto, "Helvetica Neue", system-ui, sans-serif;
       --sfc-bg: #ffffff; --sfc-surface: #f5f8fb; --sfc-border: #e3eaf1; --sfc-text: #24364a; --sfc-muted: #6a7d92;
       --sfc-pv: #f5a400; --sfc-load: #f26b5b; --sfc-battery: #1fbf86; --sfc-grid: #5b8def; --sfc-good: #1f9d55; --sfc-bad: #d64545;
@@ -10754,7 +10754,7 @@ const THEME_CSS = {
   // ---------------------------------------------------------------- Diorama
   diorama: `
     .sfc {
-      --sfc-glass: rgba(255, 255, 255, .55);
+      --sfc-glass: rgba(255, 255, 255, .85);
       --sfc-font: "Nunito", ui-rounded, "SF Pro Rounded", "Segoe UI", Roboto, "Helvetica Neue", system-ui, sans-serif;
       --sfc-bg: #ffffff; --sfc-surface: #f5f8fb; --sfc-border: #e3eaf1; --sfc-text: #24364a; --sfc-muted: #6a7d92;
       --sfc-pv: #f5a400; --sfc-load: #f26b5b; --sfc-battery: #1fbf86; --sfc-grid: #5b8def; --sfc-good: #1f9d55; --sfc-bad: #d64545;
@@ -10958,7 +10958,7 @@ const THEME_CSS = {
   // ------------------------------------------------------------------ Paper
   paper: `
     .sfc {
-      --sfc-glass: rgba(255, 255, 255, .55);
+      --sfc-glass: rgba(255, 255, 255, .85);
       --sfc-font: "Inter", "Segoe UI", Roboto, "Helvetica Neue", system-ui, sans-serif; --sfc-heading-font: "Fraunces", "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif; --sfc-num-font: "Fraunces", "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
       --sfc-heading-weight: 600;
       --sfc-bg: #f6f1e7; --sfc-surface: transparent; --sfc-border: #ddd3c2; --sfc-text: #2a2722; --sfc-muted: #8a8173;
