@@ -309,6 +309,7 @@
   "pvHourForecast": "{time} · previsione {kwh}",
   "pvHourProduced": "prodotti {kwh}",
   "pvClose": "Chiudi",
+  "pvHoldHint": "tieni premuto per aprire il sensore",
   "pvLegendForecast": "previsione",
   "pvLegendOver": "sopra la previsione",
   "pvLegendEven": "come previsto",

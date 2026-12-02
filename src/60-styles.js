@@ -106,7 +106,11 @@ const BASE_CSS = `
   .sfc-pvf-dhead span { color: var(--sfc-muted); font-size: 12px; }
   .sfc-pvf-close { margin-left: auto; padding: 0 4px; border: 0; background: none; color: var(--sfc-muted); font-size: 18px; line-height: 1; cursor: pointer; }
   .sfc-pvf-hours { position: relative; display: flex; align-items: stretch; gap: 3px; height: 92px; border-bottom: 1px solid var(--sfc-border); }
+  .sfc-pvf-hours { cursor: pointer; touch-action: manipulation; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
   .sfc-pvf-hours i { position: relative; flex: 1; min-width: 0; }
+  .sfc-pvf-hours i.sel { border-radius: 4px; background: color-mix(in srgb, var(--sfc-text) 7%, transparent); }
+  .sfc-pvf-hourinfo { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 10px; margin: 6px 0 0; font-size: 12px; font-weight: 600; }
+  .sfc-pvf-hourinfo small { color: var(--sfc-muted); font-size: 11px; font-weight: 400; }
   .sfc-pvf-hours i::before { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: var(--f); border-radius: 3px 3px 0 0;
     background: color-mix(in srgb, var(--sfc-pv) 30%, transparent); }
   .sfc-pvf-hours i.peak::before { box-shadow: inset 0 0 0 1.5px var(--sfc-pv); }

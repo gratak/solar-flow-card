@@ -135,6 +135,7 @@ class SolarFlowCard extends HTMLElement {
     this._offset = 0;
     this._inverterOpen = false;
     this._pvDay = null;
+    this._pvHourSel = null;
     this._hiddenSeries = loadHiddenSeries();
     this._collapsed = new Set();
     this._signature = "";
@@ -741,6 +742,7 @@ class SolarFlowCard extends HTMLElement {
         panels,
         pvForecast,
         pvDetail,
+        pvHourSel: this._pvHourSel,
         priceChart,
         pvHours,
         custom,
@@ -934,12 +936,44 @@ class SolarFlowCard extends HTMLElement {
         this._render();
       });
     });
+    // The hours of a day of the PV forecast: a tap (or the mouse) shows an
+    // hour's figures under them, a hold opens the forecast's sensor.
+    root.querySelectorAll(".sfc-pvf-hours").forEach((box) => {
+      const line = box.parentElement.querySelector(".sfc-pvf-hourinfo span");
+      const pick = (bar) => {
+        if (!bar?.dataset.hourInfo) return;
+        box.querySelectorAll("i.sel").forEach((i) => i.classList.remove("sel"));
+        bar.classList.add("sel");
+        if (line) line.textContent = bar.dataset.hourInfo;
+        this._pvHourSel = Number(bar.dataset.at);
+      };
+      let timer = null;
+      let held = false;
+      const cancel = () => { clearTimeout(timer); timer = null; };
+      box.addEventListener("pointerdown", () => {
+        held = false;
+        if (!box.dataset.pvfEntity) return;
+        timer = setTimeout(() => {
+          held = true;
+          this.dispatchEvent(new CustomEvent("hass-more-info", { bubbles: true, composed: true, detail: { entityId: box.dataset.pvfEntity } }));
+        }, 500);
+      });
+      for (const type of ["pointerup", "pointerleave", "pointercancel"]) box.addEventListener(type, cancel);
+      box.addEventListener("contextmenu", (event) => event.preventDefault());
+      box.addEventListener("click", (event) => {
+        event.stopPropagation();
+        if (held) { held = false; return; }
+        pick(event.target.closest("i"));
+      });
+      box.addEventListener("pointerover", (event) => { if (event.pointerType === "mouse") pick(event.target.closest("i")); });
+    });
     // A day of the PV forecast: open it hour by hour, or close it.
     root.querySelectorAll("[data-pvf-day]").forEach((element) => {
       element.addEventListener("click", (event) => {
         event.stopPropagation();
         const day = Number(element.dataset.pvfDay);
         this._pvDay = !day || this._pvDay === day ? null : day;
+        this._pvHourSel = null;
         this._signature = "";
         this._render();
       });
