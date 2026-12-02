@@ -939,12 +939,12 @@ function priceChartData(hass, config, now = new Date()) {
 // The hourly PV forecast as average watts per hour, keyed by the hour's
 // start (ms). Solcast keeps it in the forecast sensors' attributes:
 // detailedHourly, or detailedForecast by the half hour (pv_estimate in kW).
-function forecastHoursFromStates(hass, config) {
+function forecastHoursFromStates(hass, config, allDays = false) {
   const f = config.pv_forecast;
-  if (!f || typeof f !== "object" || Array.isArray(f) || f.hourly === false) return null;
+  if (!f || typeof f !== "object" || Array.isArray(f) || (f.hourly === false && !allDays)) return null;
   const hours = new Map();
   const counts = new Map();
-  for (const id of [f.today, ...(Array.isArray(f.days) ? f.days.slice(0, 1) : [])]) {
+  for (const id of [f.today, ...(Array.isArray(f.days) ? f.days.slice(0, allDays ? undefined : 1) : [])]) {
     const a = typeof id === "string" ? hass?.states?.[id]?.attributes : null;
     const list = Array.isArray(a?.detailedHourly) ? a.detailedHourly : Array.isArray(a?.detailedForecast) ? a.detailedForecast : null;
     for (const item of list || []) {
@@ -1029,6 +1029,50 @@ function pvForecastData(hass, config, today, now = new Date()) {
   }))].filter((d) => isNum(d.value));
   if (!days.length && !isNum(remaining)) return null;
   return { total, remaining, produced: isNum(today.solar) ? today.solar : null, days, entityId: f.remaining || f.today };
+}
+
+// One day's forecast hour by hour (#163), for the panel under the PV
+// forecast: each hour's expected energy (kWh) and, for today, what was
+// produced; the hours from the first to the last with sun, and the peak.
+function pvDayHours(date, forecast, actual, now = new Date()) {
+  if (!forecast?.size) return null;
+  const end = startOfDay(addDays(date, 1)).getTime();
+  const rows = [];
+  for (const at = new Date(startOfDay(date)); at.getTime() < end; at.setHours(at.getHours() + 1)) {
+    const ms = at.getTime();
+    const next = new Date(ms);
+    next.setHours(next.getHours() + 1);
+    const w = forecast.get(ms);
+    const kwh = actual?.get(ms);
+    rows.push({
+      at: ms,
+      forecast: isNum(w) ? Math.max(0, w) / 1000 : null,
+      actual: actual && ms <= now.getTime() && isNum(kwh) ? Math.max(0, kwh) : null,
+      done: next.getTime() <= now.getTime(),
+      current: ms <= now.getTime() && next.getTime() > now.getTime(),
+    });
+  }
+  const lit = (r) => (r.forecast || 0) > 0.005 || (r.actual || 0) > 0.005;
+  const first = rows.findIndex(lit);
+  if (first < 0 || !rows.some((r) => isNum(r.forecast))) return null;
+  let last = rows.length - 1;
+  while (last > first && !lit(rows[last])) last--;
+  const hours = rows.slice(first, last + 1);
+  const peak = hours.reduce((best, r) => ((r.forecast || 0) > (best?.forecast || 0) ? r : best), null);
+  // Today: what came so far against what the hours gone were expected to bring.
+  const gone = hours.filter((r) => r.done && isNum(r.forecast) && isNum(r.actual));
+  const expected = gone.reduce((sum, r) => sum + r.forecast, 0);
+  const produced = gone.reduce((sum, r) => sum + (r.actual || 0), 0);
+  return { hours, peak, expected: gone.length ? expected : null, produced: gone.length ? produced : null };
+}
+
+// How an hour did against its forecast: over, under or as expected (±10%).
+function pvHourState(r) {
+  if (!isNum(r.actual) || !r.done) return "";
+  const f = r.forecast || 0;
+  if (f < 0.02) return r.actual > 0.02 ? "over" : "";
+  const ratio = r.actual / f;
+  return ratio >= 1.1 ? "over" : ratio <= 0.9 ? "under" : "even";
 }
 
 // The short note at the solar reading: what is still expected today.

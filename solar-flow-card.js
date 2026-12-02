@@ -38,7 +38,7 @@
  * Built from src/*.js by scripts/build.mjs. Edit the sources, not this file.
  */
 (() => {
-const CARD_VERSION = "2.3.0-beta.2";
+const CARD_VERSION = "2.3.0-beta.3";
 // The card's type is custom:home-energy-hub since 2.0.0. The old name stays
 // registered so dashboards with custom:solar-flow-card keep working.
 const CARD_TAG = "home-energy-hub";
@@ -367,6 +367,16 @@ const TRANSLATIONS = {
     "pvForecastNote": "forecast {kwh}",
     "pvProducedOf": "{done} of {total} produced so far",
     "pvRange": "range {low}–{high}",
+    "pvHourly": "{day} hour by hour",
+    "pvPeak": "peak {time} · {power}",
+    "pvSoFar": "Produced so far {done} of the {expected} expected by now ({pct})",
+    "pvHourForecast": "{time} · forecast {kwh}",
+    "pvHourProduced": "produced {kwh}",
+    "pvClose": "Close",
+    "pvLegendForecast": "forecast",
+    "pvLegendOver": "above forecast",
+    "pvLegendEven": "as expected",
+    "pvLegendUnder": "below forecast",
     "customTitle": "My sensors",
     "consumersTitle": "Consumers",
     "consumersHint": "now · today",
@@ -940,6 +950,16 @@ const TRANSLATIONS = {
     "pvLeft": "noch ≈ {kwh}",
     "pvProducedOf": "{done} von {total} bisher erzeugt",
     "pvRange": "Spanne {low}–{high}",
+    "pvHourly": "{day} Stunde für Stunde",
+    "pvPeak": "Spitze {time} · {power}",
+    "pvSoFar": "Bisher {done} von {expected}, die bis jetzt erwartet wurden ({pct})",
+    "pvHourForecast": "{time} · Prognose {kwh}",
+    "pvHourProduced": "erzeugt {kwh}",
+    "pvClose": "Schließen",
+    "pvLegendForecast": "Prognose",
+    "pvLegendOver": "über der Prognose",
+    "pvLegendEven": "wie erwartet",
+    "pvLegendUnder": "unter der Prognose",
     "customTitle": "Meine Sensoren",
     "consumersTitle": "Verbraucher",
     "consumersHint": "jetzt · heute",
@@ -1579,6 +1599,16 @@ const TRANSLATIONS = {
     "pvForecastNote": "previsión {kwh}",
     "pvProducedOf": "{done} de {total} producidos hasta ahora",
     "pvRange": "rango {low}–{high}",
+    "pvHourly": "{day} hora a hora",
+    "pvPeak": "pico {time} · {power}",
+    "pvSoFar": "Producido hasta ahora {done} de los {expected} previstos a esta hora ({pct})",
+    "pvHourForecast": "{time} · previsión {kwh}",
+    "pvHourProduced": "producido {kwh}",
+    "pvClose": "Cerrar",
+    "pvLegendForecast": "previsión",
+    "pvLegendOver": "por encima de la previsión",
+    "pvLegendEven": "según lo previsto",
+    "pvLegendUnder": "por debajo de la previsión",
     "customTitle": "Mis sensores",
     "consumersTitle": "Consumidores",
     "consumersHint": "ahora · hoy",
@@ -2185,6 +2215,16 @@ const TRANSLATIONS = {
     "pvForecastNote": "prévision {kwh}",
     "pvProducedOf": "{done} sur {total} produits jusqu'ici",
     "pvRange": "plage {low}–{high}",
+    "pvHourly": "{day} heure par heure",
+    "pvPeak": "pic {time} · {power}",
+    "pvSoFar": "Produit jusqu’ici {done} sur les {expected} prévus à cette heure ({pct})",
+    "pvHourForecast": "{time} · prévision {kwh}",
+    "pvHourProduced": "produit {kwh}",
+    "pvClose": "Fermer",
+    "pvLegendForecast": "prévision",
+    "pvLegendOver": "au-dessus de la prévision",
+    "pvLegendEven": "comme prévu",
+    "pvLegendUnder": "en dessous de la prévision",
     "customTitle": "Mes capteurs",
     "consumersTitle": "Consommateurs",
     "consumersHint": "maintenant · aujourd'hui",
@@ -2791,6 +2831,16 @@ const TRANSLATIONS = {
     "pvForecastNote": "previsione {kwh}",
     "pvProducedOf": "{done} di {total} prodotti finora",
     "pvRange": "intervallo {low}–{high}",
+    "pvHourly": "{day} ora per ora",
+    "pvPeak": "picco {time} · {power}",
+    "pvSoFar": "Prodotti finora {done} dei {expected} previsti a quest’ora ({pct})",
+    "pvHourForecast": "{time} · previsione {kwh}",
+    "pvHourProduced": "prodotti {kwh}",
+    "pvClose": "Chiudi",
+    "pvLegendForecast": "previsione",
+    "pvLegendOver": "sopra la previsione",
+    "pvLegendEven": "come previsto",
+    "pvLegendUnder": "sotto la previsione",
     "customTitle": "I miei sensori",
     "consumersTitle": "Utenze",
     "consumersHint": "ora · oggi",
@@ -3397,6 +3447,16 @@ const TRANSLATIONS = {
     "pvForecastNote": "prognose {kwh}",
     "pvProducedOf": "{done} van {total} opgewekt",
     "pvRange": "bereik {low}–{high}",
+    "pvHourly": "{day} per uur",
+    "pvPeak": "piek {time} · {power}",
+    "pvSoFar": "Tot nu toe {done} van de {expected} die tot nu verwacht werd ({pct})",
+    "pvHourForecast": "{time} · verwachting {kwh}",
+    "pvHourProduced": "opgewekt {kwh}",
+    "pvClose": "Sluiten",
+    "pvLegendForecast": "verwachting",
+    "pvLegendOver": "boven verwachting",
+    "pvLegendEven": "zoals verwacht",
+    "pvLegendUnder": "onder verwachting",
     "customTitle": "Mijn sensoren",
     "consumersTitle": "Verbruikers",
     "consumersHint": "nu · vandaag",
@@ -4003,6 +4063,16 @@ const TRANSLATIONS = {
     "pvForecastNote": "prognoza {kwh}",
     "pvProducedOf": "wyprodukowano {done} z {total}",
     "pvRange": "zakres {low}–{high}",
+    "pvHourly": "{day} godzina po godzinie",
+    "pvPeak": "szczyt {time} · {power}",
+    "pvSoFar": "Do tej pory {done} z {expected} prognozowanych na tę porę ({pct})",
+    "pvHourForecast": "{time} · prognoza {kwh}",
+    "pvHourProduced": "wyprodukowano {kwh}",
+    "pvClose": "Zamknij",
+    "pvLegendForecast": "prognoza",
+    "pvLegendOver": "powyżej prognozy",
+    "pvLegendEven": "zgodnie z prognozą",
+    "pvLegendUnder": "poniżej prognozy",
     "customTitle": "Moje czujniki",
     "consumersTitle": "Odbiorniki",
     "consumersHint": "teraz · dziś",
@@ -4609,6 +4679,16 @@ const TRANSLATIONS = {
     "pvForecastNote": "previsão {kwh}",
     "pvProducedOf": "{done} de {total} produzidos até agora",
     "pvRange": "intervalo {low}–{high}",
+    "pvHourly": "{day} hora a hora",
+    "pvPeak": "pico {time} · {power}",
+    "pvSoFar": "Produzido até agora {done} dos {expected} previstos até esta hora ({pct})",
+    "pvHourForecast": "{time} · previsão {kwh}",
+    "pvHourProduced": "produzido {kwh}",
+    "pvClose": "Fechar",
+    "pvLegendForecast": "previsão",
+    "pvLegendOver": "acima da previsão",
+    "pvLegendEven": "como previsto",
+    "pvLegendUnder": "abaixo da previsão",
     "customTitle": "Os meus sensores",
     "consumersTitle": "Consumidores",
     "consumersHint": "agora · hoje",
@@ -6268,12 +6348,12 @@ function priceChartData(hass, config, now = new Date()) {
 // The hourly PV forecast as average watts per hour, keyed by the hour's
 // start (ms). Solcast keeps it in the forecast sensors' attributes:
 // detailedHourly, or detailedForecast by the half hour (pv_estimate in kW).
-function forecastHoursFromStates(hass, config) {
+function forecastHoursFromStates(hass, config, allDays = false) {
   const f = config.pv_forecast;
-  if (!f || typeof f !== "object" || Array.isArray(f) || f.hourly === false) return null;
+  if (!f || typeof f !== "object" || Array.isArray(f) || (f.hourly === false && !allDays)) return null;
   const hours = new Map();
   const counts = new Map();
-  for (const id of [f.today, ...(Array.isArray(f.days) ? f.days.slice(0, 1) : [])]) {
+  for (const id of [f.today, ...(Array.isArray(f.days) ? f.days.slice(0, allDays ? undefined : 1) : [])]) {
     const a = typeof id === "string" ? hass?.states?.[id]?.attributes : null;
     const list = Array.isArray(a?.detailedHourly) ? a.detailedHourly : Array.isArray(a?.detailedForecast) ? a.detailedForecast : null;
     for (const item of list || []) {
@@ -6358,6 +6438,50 @@ function pvForecastData(hass, config, today, now = new Date()) {
   }))].filter((d) => isNum(d.value));
   if (!days.length && !isNum(remaining)) return null;
   return { total, remaining, produced: isNum(today.solar) ? today.solar : null, days, entityId: f.remaining || f.today };
+}
+
+// One day's forecast hour by hour (#163), for the panel under the PV
+// forecast: each hour's expected energy (kWh) and, for today, what was
+// produced; the hours from the first to the last with sun, and the peak.
+function pvDayHours(date, forecast, actual, now = new Date()) {
+  if (!forecast?.size) return null;
+  const end = startOfDay(addDays(date, 1)).getTime();
+  const rows = [];
+  for (const at = new Date(startOfDay(date)); at.getTime() < end; at.setHours(at.getHours() + 1)) {
+    const ms = at.getTime();
+    const next = new Date(ms);
+    next.setHours(next.getHours() + 1);
+    const w = forecast.get(ms);
+    const kwh = actual?.get(ms);
+    rows.push({
+      at: ms,
+      forecast: isNum(w) ? Math.max(0, w) / 1000 : null,
+      actual: actual && ms <= now.getTime() && isNum(kwh) ? Math.max(0, kwh) : null,
+      done: next.getTime() <= now.getTime(),
+      current: ms <= now.getTime() && next.getTime() > now.getTime(),
+    });
+  }
+  const lit = (r) => (r.forecast || 0) > 0.005 || (r.actual || 0) > 0.005;
+  const first = rows.findIndex(lit);
+  if (first < 0 || !rows.some((r) => isNum(r.forecast))) return null;
+  let last = rows.length - 1;
+  while (last > first && !lit(rows[last])) last--;
+  const hours = rows.slice(first, last + 1);
+  const peak = hours.reduce((best, r) => ((r.forecast || 0) > (best?.forecast || 0) ? r : best), null);
+  // Today: what came so far against what the hours gone were expected to bring.
+  const gone = hours.filter((r) => r.done && isNum(r.forecast) && isNum(r.actual));
+  const expected = gone.reduce((sum, r) => sum + r.forecast, 0);
+  const produced = gone.reduce((sum, r) => sum + (r.actual || 0), 0);
+  return { hours, peak, expected: gone.length ? expected : null, produced: gone.length ? produced : null };
+}
+
+// How an hour did against its forecast: over, under or as expected (±10%).
+function pvHourState(r) {
+  if (!isNum(r.actual) || !r.done) return "";
+  const f = r.forecast || 0;
+  if (f < 0.02) return r.actual > 0.02 ? "over" : "";
+  const ratio = r.actual / f;
+  return ratio >= 1.1 ? "over" : ratio <= 0.9 ? "under" : "even";
 }
 
 // The short note at the solar reading: what is still expected today.
@@ -7772,6 +7896,7 @@ function pvForecastHtml(m) {
   const max = Math.max(0.1, ...f.days.map((d) => Math.max(d.value, isNum(d.high) ? d.high : 0)), isNum(f.produced) ? f.produced : 0);
   const pct = (v) => clamp((v / max) * 100, 0, 100).toFixed(1);
   const hint = pvForecastNote(m);
+  const open = m.pvDetail ? m.pvDetail.date.getTime() : null;
   return `
     <section class="sfc-section sfc-pvf">
       <div class="sfc-head">
@@ -7785,7 +7910,7 @@ function pvForecastHtml(m) {
           const range = ranged ? fill(t.pvRange, { low: formatEnergy(d.low, locale), high: formatEnergy(d.high, locale) }) : "";
           const title = d.today && isNum(f.produced) ? fill(t.pvProducedOf, { done: formatEnergy(f.produced, locale), total: formatEnergy(d.value, locale) }) : formatEnergy(d.value, locale);
           return `
-          <button class="sfc-pvf-day ${d.today ? "today" : ""}" ${d.entityId ? `data-entity="${escapeHtml(d.entityId)}"` : ""}
+          <button class="sfc-pvf-day ${d.today ? "today" : ""} ${d.hourly ? "hourly" : ""} ${open === d.date.getTime() ? "open" : ""}" ${d.hourly ? `data-pvf-day="${d.date.getTime()}" aria-expanded="${open === d.date.getTime()}"` : d.entityId ? `data-entity="${escapeHtml(d.entityId)}"` : ""}
             title="${escapeHtml(range ? `${title} · ${range}` : title)}">
             <small>${escapeHtml(d.today ? t.periodToday : d.date.toLocaleDateString(locale, { weekday: "short", day: "numeric" }))}</small>
             <span class="sfc-pvf-bar"><i style="width:${pct(d.value)}%"></i>${done ? `<b style="width:${done.toFixed(1)}%"></b>` : ""}${ranged ? `<u style="left:${pct(d.low)}%;width:${(pct(d.high) - pct(d.low)).toFixed(1)}%"></u>` : ""}</span>
@@ -7793,8 +7918,49 @@ function pvForecastHtml(m) {
           </button>`;
         }).join("")}
       </div>
+      ${pvHoursHtml(m)}
       ${isNum(f.produced) && isNum(f.total) ? `<p class="sfc-panels-note">${escapeHtml(fill(t.pvProducedOf, { done: formatEnergy(f.produced, locale), total: formatEnergy(f.total, locale) }))}</p>` : ""}
     </section>`;
+}
+
+// The day opened hour by hour (#163): each hour's forecast as a pale bar,
+// the peak marked; today also what each hour produced, green above the
+// forecast, red below it, in the solar colour when about as expected.
+function pvHoursHtml(m) {
+  const d = m.pvDetail;
+  if (!d) return "";
+  const { t, locale } = m;
+  const max = Math.max(0.01, ...d.hours.map((r) => Math.max(r.forecast || 0, r.actual || 0)));
+  const pct = (v) => clamp(((v || 0) / max) * 100, 0, 100).toFixed(1);
+  const n = d.hours.length;
+  const kwh = (v) => formatEnergy(v, locale);
+  const bars = d.hours.map((r) => {
+    const state = pvHourState(r);
+    const time = formatClock(new Date(r.at), locale);
+    const title = [fill(t.pvHourForecast, { time, kwh: isNum(r.forecast) ? kwh(r.forecast) : "—" }),
+      isNum(r.actual) ? fill(t.pvHourProduced, { kwh: kwh(r.actual) }) + (r.forecast > 0.02 && r.done ? ` (${formatPercent((r.actual / r.forecast) * 100, locale)})` : "") : ""].filter(Boolean).join(" · ");
+    const cls = [state, r === d.peak && "peak", r.current && "now", !r.done && d.today && "ahead"].filter(Boolean).join(" ");
+    return `<i class="${cls}" style="--f:${pct(r.forecast)}%;--a:${pct(r.actual)}%" title="${escapeHtml(title)}">${isNum(r.actual) ? "<b></b>" : ""}</i>`;
+  }).join("");
+  const labels = d.hours.map((r, i) => {
+    const hour = new Date(r.at).getHours();
+    return hour % 3 ? "" : axisLabel(i / n, formatClock(new Date(r.at), locale), "");
+  }).join("");
+  const day = d.today ? t.periodToday : d.date.toLocaleDateString(locale, { weekday: "long", day: "numeric", month: "long" });
+  const peak = d.peak ? fill(t.pvPeak, { time: formatClock(new Date(d.peak.at), locale), power: formatPower(d.peak.forecast * 1000, locale) }) : "";
+  const soFar = isNum(d.expected) && d.expected > 0.05 ? fill(t.pvSoFar, { done: kwh(d.produced), expected: kwh(d.expected), pct: formatPercent((d.produced / d.expected) * 100, locale) }) : "";
+  return `
+      <div class="sfc-pvf-detail">
+        <div class="sfc-pvf-dhead">
+          <b>${escapeHtml(fill(t.pvHourly, { day }))}</b>
+          ${peak ? `<span>${escapeHtml(peak)}</span>` : ""}
+          <button type="button" class="sfc-pvf-close" data-pvf-day="0" title="${escapeHtml(t.pvClose)}" aria-label="${escapeHtml(t.pvClose)}">×</button>
+        </div>
+        <div class="sfc-pvf-hours ${d.today ? "today" : ""}" ${d.entityId ? `data-entity="${escapeHtml(d.entityId)}"` : ""}>${bars}</div>
+        <div class="sfc-prices-axis">${labels}</div>
+        ${soFar ? `<p class="sfc-panels-note">${escapeHtml(soFar)}</p>` : ""}
+        ${d.today && isNum(d.produced) ? `<div class="sfc-pvf-legend"><span class="fc">${escapeHtml(t.pvLegendForecast)}</span><span class="over">${escapeHtml(t.pvLegendOver)}</span><span class="even">${escapeHtml(t.pvLegendEven)}</span><span class="under">${escapeHtml(t.pvLegendUnder)}</span></div>` : ""}
+      </div>`;
 }
 
 // Consumers: each device's power now as a bar against the home's load, its
@@ -10530,6 +10696,29 @@ const BASE_CSS = `
   .sfc-cons .sfc-pvf-bar i { background: var(--sfc-load); }
   .sfc-cons.other .sfc-pvf-bar i { background: color-mix(in srgb, var(--sfc-muted) 60%, transparent); }
   .sfc-cons.other small { font-style: italic; }
+  .sfc-pvf-day.hourly { cursor: pointer; }
+  .sfc-pvf-day.hourly small::after { content: " ›"; color: var(--sfc-muted); }
+  .sfc-pvf-day.open small::after { content: " ⌄"; }
+  .sfc-pvf-detail { margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--sfc-border); }
+  .sfc-pvf-dhead { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 10px; margin-bottom: 8px; font-size: 13px; }
+  .sfc-pvf-dhead span { color: var(--sfc-muted); font-size: 12px; }
+  .sfc-pvf-close { margin-left: auto; padding: 0 4px; border: 0; background: none; color: var(--sfc-muted); font-size: 18px; line-height: 1; cursor: pointer; }
+  .sfc-pvf-hours { position: relative; display: flex; align-items: stretch; gap: 3px; height: 92px; border-bottom: 1px solid var(--sfc-border); }
+  .sfc-pvf-hours i { position: relative; flex: 1; min-width: 0; }
+  .sfc-pvf-hours i::before { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: var(--f); border-radius: 3px 3px 0 0;
+    background: color-mix(in srgb, var(--sfc-pv) 30%, transparent); }
+  .sfc-pvf-hours i.peak::before { box-shadow: inset 0 0 0 1.5px var(--sfc-pv); }
+  .sfc-pvf-hours i.peak::after { content: ""; position: absolute; left: 50%; bottom: calc(var(--f) + 3px); width: 5px; height: 5px; margin-left: -2.5px; border-radius: 50%; background: var(--sfc-pv); }
+  .sfc-pvf-hours i b { position: absolute; left: 22%; right: 22%; bottom: 0; height: max(var(--a), 1px); border-radius: 2px 2px 0 0; background: var(--sfc-pv); }
+  .sfc-pvf-hours i.over b { background: var(--sfc-good, #1f9d55); }
+  .sfc-pvf-hours i.under b { background: var(--sfc-bad, #d64545); }
+  .sfc-pvf-hours i.now b { opacity: .55; }
+  .sfc-pvf-hours.today i.ahead::before { opacity: .7; background: repeating-linear-gradient(135deg, color-mix(in srgb, var(--sfc-pv) 30%, transparent) 0 3px, transparent 3px 6px); }
+  .sfc-pvf-legend { display: flex; flex-wrap: wrap; gap: 2px 12px; margin-top: 6px; color: var(--sfc-muted); font-size: 11px; }
+  .sfc-pvf-legend span::before { content: ""; display: inline-block; width: 8px; height: 8px; margin-right: 5px; border-radius: 2px; background: var(--sfc-pv); }
+  .sfc-pvf-legend .fc::before { background: color-mix(in srgb, var(--sfc-pv) 30%, transparent); }
+  .sfc-pvf-legend .over::before { background: var(--sfc-good, #1f9d55); }
+  .sfc-pvf-legend .under::before { background: var(--sfc-bad, #d64545); }
   .sfc-pvf-bar { position: relative; height: 10px; border-radius: 999px; background: var(--sfc-track); overflow: hidden; }
   .sfc-pvf-bar i { position: absolute; inset: 0 auto 0 0; border-radius: inherit; background: color-mix(in srgb, var(--sfc-pv) 45%, transparent); }
   .sfc-pvf-bar b { position: absolute; inset: 0 auto 0 0; border-radius: inherit; background: var(--sfc-pv); }
@@ -11936,6 +12125,7 @@ class SolarFlowCard extends HTMLElement {
     // Browsing with the arrows: how many periods back (0 = the current one).
     this._offset = 0;
     this._inverterOpen = false;
+    this._pvDay = null;
     this._hiddenSeries = loadHiddenSeries();
     this._collapsed = new Set();
     this._signature = "";
@@ -12412,6 +12602,29 @@ class SolarFlowCard extends HTMLElement {
       const readings = inverterReadings(resolved, this._hass, config);
       const panels = showSolar ? panelData(this._hass, resolved, config) || estimatePanels(readings, config, today) : null;
       const pvForecast = showSolar ? pvForecastData(this._hass, config, today) : null;
+      // A day of the PV forecast opened hour by hour (#163), with today's
+      // production per hour from the energy statistics.
+      let pvDetail = null;
+      if (pvForecast) {
+        const all = forecastHoursFromStates(this._hass, config, true) || this._forecastHours(true).hours || null;
+        for (const d of pvForecast.days) {
+          const from = d.date.getTime();
+          const to = startOfDay(addDays(d.date, 1)).getTime();
+          d.hourly = Boolean(all) && [...all.keys()].some((ms) => ms >= from && ms < to);
+        }
+        const day = pvForecast.days.find((d) => d.hourly && d.date.getTime() === this._pvDay);
+        if (day) {
+          let actual = null;
+          const sources = day.today ? sourcesKey(resolved.energy) : null;
+          if (sources && typeof this._hass.callWS === "function") {
+            const start = startOfDay(new Date());
+            const hourly = this._fetch(`hourly-energy|${sources}|${start.getTime()}|hour`, 5 * 60000, () => loadHourlyEnergy(this._hass, resolved.energy, start, "hour"));
+            actual = hourly.data ? hourly.data.solar || null : null;
+          }
+          const detail = pvDayHours(day.date, all, actual);
+          if (detail) pvDetail = { ...detail, date: day.date, today: Boolean(day.today), entityId: day.entityId };
+        }
+      }
       const priceChart = priceChartData(this._hass, config);
       // The hourly PV forecast, for the cheapest hours' note.
       const pvHours = priceChart?.window && showSolar ? this._forecastHours(true).hours || null : null;
@@ -12465,7 +12678,8 @@ class SolarFlowCard extends HTMLElement {
         [...this._collapsed],
         payback && [Math.round(payback.saved), payback.at && payback.at.getMonth()],
         money && [money.kind, isNum(money.value) ? Math.round(money.value * 100) : null, isNum(money.cost) ? Math.round(money.cost * 100) : null],
-        pvForecast && [pvForecast.total, pvForecast.remaining, pvForecast.days.map((d) => d.value)],
+        pvForecast && [pvForecast.total, pvForecast.remaining, pvForecast.days.map((d) => [d.value, d.hourly])],
+        pvDetail && [pvDetail.date.getTime(), pvDetail.hours.map((r) => [r.forecast, r.actual])],
         priceChart && [priceChart.nowAt, priceChart.current, priceChart.hours.length, priceChart.step, priceChart.line?.length, priceChart.window?.from, pvHours?.size],
         custom.map((c) => c.items.map((item) => item.state)),
         ev && [Math.round(ev.power || 0), ev.soc],
@@ -12517,6 +12731,7 @@ class SolarFlowCard extends HTMLElement {
         forecast,
         panels,
         pvForecast,
+        pvDetail,
         priceChart,
         pvHours,
         custom,
@@ -12706,6 +12921,16 @@ class SolarFlowCard extends HTMLElement {
           return;
         }
         this._inverterOpen = !this._inverterOpen;
+        this._signature = "";
+        this._render();
+      });
+    });
+    // A day of the PV forecast: open it hour by hour, or close it.
+    root.querySelectorAll("[data-pvf-day]").forEach((element) => {
+      element.addEventListener("click", (event) => {
+        event.stopPropagation();
+        const day = Number(element.dataset.pvfDay);
+        this._pvDay = !day || this._pvDay === day ? null : day;
         this._signature = "";
         this._render();
       });

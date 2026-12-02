@@ -1,5 +1,9 @@
 # Changelog
 
+## 2.3.0-beta.3
+
+- **The PV forecast hour by hour** ([#163](https://github.com/gratak/solar-flow-card/issues/163)): a click on a day in the PV forecast section opens its forecast for each hour, with the peak hour marked. For today it also shows what each hour produced, green above the forecast, red below it and in the solar colour when about as expected (±10%), and how much has come so far against what was expected by now. It works with Solcast's hourly attributes and with Home Assistant's own energy forecast (Forecast.Solar and others); days without an hourly forecast open their sensor as before.
+
 ## 2.3.0-beta.2
 
 - **Quarter-hour electricity prices** ([#187](https://github.com/gratak/solar-flow-card/issues/187)):
