@@ -221,7 +221,7 @@ A font installed on your device is used too, with neither option.
 | `inverter` | Inverter details (opened from the inverter in the main view) |
 | `forecast` | Battery forecast |
 | `pv_forecast` | PV production forecast |
-| `prices` | Energy prices by the hour, from a price sensor |
+| `prices` | Energy prices by the hour, half hour or quarter hour, from a price sensor |
 | `virtual_storage` | Virtual storage |
 | `system` | Installation |
 | `consumers` | Consumers: where the home's power goes |
@@ -332,12 +332,14 @@ price_import: 1.12                      # fixed tariff, e.g. G11
 price_export: sensor.ems_cena_rce       # hourly RCE price, PLN/kWh
 ```
 
-With a price sensor the card also shows an **Energy prices** section (`prices` in `sections:`), as long as the sensor lists its hourly prices in its attributes (the RCE sensors of ProfitEMS and PSE, Nord Pool, Tibber and similar do):
-- today's prices by the hour, and tomorrow's once they are published, from green (cheap) to red (dear);
-- the hour now marked, negative prices below the line;
-- the cheapest and the dearest of the coming hours.
+With a price sensor the card also shows an **Energy prices** section (`prices` in `sections:`), as long as the sensor lists its prices in its attributes (the RCE sensors of ProfitEMS and PSE, Nord Pool, Tibber, OTE and similar do):
+- today's prices, and tomorrow's once they are published, from green (cheap) to red (dear), in the sensor's own intervals: by the hour, the half hour or the quarter hour, found on their own, also mixed (e.g. quarter hours today and hours tomorrow);
+- the interval now marked, negative prices below the line;
+- the cheapest and the dearest of the coming intervals, and the cheapest hours in a row.
 
-The chart uses the export price's sensor, else the import price's. Without an import price, the summary shows the value of the energy sold instead of the savings.
+The chart uses the export price's sensor, else the import price's. With both prices set, the export price shows as bars and the import price (from its sensor or its periods) as a line over them, so you can see when buying and selling pay off.
+
+**Quarter-hour prices** (#187): with a price sensor in 15- or 30-minute intervals, the savings, the cost of the energy bought and the value of the energy sold are worked out **every 5 minutes**, each at its own price, from Home Assistant's 5-minute statistics. Home Assistant keeps those for about ten days, so this applies to today, yesterday and the last week; longer periods are still worked out hour by hour. Without an import price, the summary shows the value of the energy sold instead of the savings.
 
 ### Sensors
 

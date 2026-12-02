@@ -541,6 +541,8 @@
   "editorPriceUnit": "Unità {unit}: è richiesto un prezzo per kWh o MWh (ad es. PLN/kWh).",
   "editorPriceNoStats": "Nessuna state_class: Home Assistant non conserva lo storico orario di questo prezzo, quindi il prezzo attuale viene usato per ogni ora.",
   "pricesTitle": "Prezzi dell'energia",
+  "pricesBuy": "Acquisto",
+  "pricesSell": "Vendita",
   "priceNow": "ora {price}",
   "pricesAhead": "In arrivo – più basso: {cheap} ({cheapPrice}) · più alto: {dear} ({dearPrice})",
   "pricesWindow": "Le {n} h consecutive più economiche: {from}–{to} (media {price})",

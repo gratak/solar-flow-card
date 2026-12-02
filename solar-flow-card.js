@@ -605,6 +605,8 @@ const TRANSLATIONS = {
     "editorPriceUnit": "Unit {unit}: expected a price per kWh or MWh (e.g. PLN/kWh).",
     "editorPriceNoStats": "No state_class: Home Assistant keeps no hourly history of this price, so the current price is used for every hour.",
     "pricesTitle": "Energy prices",
+    "pricesBuy": "Buy",
+    "pricesSell": "Sell",
     "priceNow": "now {price}",
     "pricesAhead": "Coming up – cheapest: {cheap} ({cheapPrice}) · dearest: {dear} ({dearPrice})",
     "pricesWindow": "Cheapest {n} h in a row: {from}–{to} (average {price})",
@@ -1202,6 +1204,8 @@ const TRANSLATIONS = {
     "editorPriceUnit": "Einheit {unit}: erwartet wird ein Preis pro kWh oder MWh (z. B. EUR/kWh).",
     "editorPriceNoStats": "Keine state_class: Home Assistant speichert keinen Stundenverlauf dieses Preises, daher wird für jede Stunde der aktuelle Preis verwendet.",
     "pricesTitle": "Energiepreise",
+    "pricesBuy": "Bezug",
+    "pricesSell": "Einspeisung",
     "priceNow": "jetzt {price}",
     "pricesAhead": "Nächste Stunden – am günstigsten: {cheap} ({cheapPrice}) · am teuersten: {dear} ({dearPrice})",
     "pricesWindow": "Günstigste {n} h am Stück: {from}–{to} (im Schnitt {price})",
@@ -1799,6 +1803,8 @@ const TRANSLATIONS = {
     "editorPriceUnit": "Unidad {unit}: se esperaba un precio por kWh o MWh (p. ej., PLN/kWh).",
     "editorPriceNoStats": "Sin state_class: Home Assistant no guarda un historial horario de este precio, así que se usa el precio actual para todas las horas.",
     "pricesTitle": "Precios de la energía",
+    "pricesBuy": "Compra",
+    "pricesSell": "Venta",
     "priceNow": "ahora {price}",
     "pricesAhead": "Próximas horas – más barata: {cheap} ({cheapPrice}) · más cara: {dear} ({dearPrice})",
     "pricesWindow": "Las {n} h seguidas más baratas: {from}–{to} (media {price})",
@@ -2396,6 +2402,8 @@ const TRANSLATIONS = {
     "editorPriceUnit": "Unité {unit} : un prix par kWh ou MWh est attendu (par ex. EUR/kWh).",
     "editorPriceNoStats": "Pas de state_class : Home Assistant ne conserve pas d'historique horaire de ce prix, le prix actuel est donc utilisé pour chaque heure.",
     "pricesTitle": "Prix de l'énergie",
+    "pricesBuy": "Achat",
+    "pricesSell": "Vente",
     "priceNow": "maintenant {price}",
     "pricesAhead": "À venir – le moins cher : {cheap} ({cheapPrice}) · le plus cher : {dear} ({dearPrice})",
     "pricesWindow": "Les {n} h consécutives les moins chères : {from}–{to} (en moyenne {price})",
@@ -2993,6 +3001,8 @@ const TRANSLATIONS = {
     "editorPriceUnit": "Unità {unit}: è richiesto un prezzo per kWh o MWh (ad es. PLN/kWh).",
     "editorPriceNoStats": "Nessuna state_class: Home Assistant non conserva lo storico orario di questo prezzo, quindi il prezzo attuale viene usato per ogni ora.",
     "pricesTitle": "Prezzi dell'energia",
+    "pricesBuy": "Acquisto",
+    "pricesSell": "Vendita",
     "priceNow": "ora {price}",
     "pricesAhead": "In arrivo – più basso: {cheap} ({cheapPrice}) · più alto: {dear} ({dearPrice})",
     "pricesWindow": "Le {n} h consecutive più economiche: {from}–{to} (media {price})",
@@ -3590,6 +3600,8 @@ const TRANSLATIONS = {
     "editorPriceUnit": "Eenheid {unit}: verwacht een prijs per kWh of MWh (bijv. EUR/kWh).",
     "editorPriceNoStats": "Geen state_class: Home Assistant bewaart geen uurhistorie van deze prijs, dus voor elk uur wordt de huidige prijs gebruikt.",
     "pricesTitle": "Energieprijzen",
+    "pricesBuy": "Inkoop",
+    "pricesSell": "Verkoop",
     "priceNow": "nu {price}",
     "pricesAhead": "Komende uren – goedkoopst: {cheap} ({cheapPrice}) · duurst: {dear} ({dearPrice})",
     "pricesWindow": "Goedkoopste {n} u op rij: {from}–{to} (gemiddeld {price})",
@@ -4187,6 +4199,8 @@ const TRANSLATIONS = {
     "editorPriceUnit": "Jednostka {unit}: oczekiwana cena za kWh lub MWh (np. PLN/kWh).",
     "editorPriceNoStats": "Brak state_class: Home Assistant nie zapisuje godzinowej historii tej ceny, więc dla każdej godziny użyta będzie cena bieżąca.",
     "pricesTitle": "Ceny energii",
+    "pricesBuy": "Zakup",
+    "pricesSell": "Sprzedaż",
     "priceNow": "teraz {price}",
     "pricesAhead": "Kolejne godziny – najtaniej: {cheap} ({cheapPrice}) · najdrożej: {dear} ({dearPrice})",
     "pricesWindow": "Najtańsze {n} h pod rząd: {from}–{to} (średnio {price})",
@@ -4784,6 +4798,8 @@ const TRANSLATIONS = {
     "editorPriceUnit": "Unidade {unit}: esperava um preço por kWh ou MWh (p.ex. EUR/kWh).",
     "editorPriceNoStats": "Sem state_class: o Home Assistant não guarda histórico horário deste preço, pelo que o preço atual é usado para cada hora.",
     "pricesTitle": "Preços de energia",
+    "pricesBuy": "Compra",
+    "pricesSell": "Venda",
     "priceNow": "agora {price}",
     "pricesAhead": "A seguir – mais barato: {cheap} ({cheapPrice}) · mais caro: {dear} ({dearPrice})",
     "pricesWindow": "As {n} h seguidas mais baratas: {from}–{to} (média {price})",
@@ -6045,83 +6061,146 @@ function effectivePrices(hass, config) {
   return prices;
 }
 
-// Hourly prices for the price chart, from the attributes of the price
-// sensor (the export price's, else the import price's). Reads the common
-// formats: lists of { start, price } items (ProfitEMS "prices", Nord Pool
-// "raw_today", Tibber, PSE RCE…) and lists of plain numbers per day
-// ("today", "tomorrow"). Quarter-hour prices are averaged per hour.
+// Prices for the price chart, from the attributes of the price sensors.
+// Reads the common formats: lists of { start, price } items (ProfitEMS
+// "prices", Nord Pool "raw_today", Tibber, PSE RCE, OTE…) and lists of plain
+// numbers per day ("today", "tomorrow"). Each price keeps its own interval:
+// an hour, half an hour or a quarter of an hour (#187), also mixed (hourly
+// tomorrow, quarter-hourly today).
 const PRICE_START_KEYS = ["start", "start_time", "starts_at", "startsAt", "period_start", "time", "datetime", "from"];
+const PRICE_END_KEYS = ["end", "end_time", "ends_at", "endsAt", "period_end", "till"];
 const PRICE_VALUE_KEYS = ["price", "value", "price_per_kwh", "total"];
+const PRICE_STEPS = [15, 30, 60];
+// How far back Home Assistant's 5-minute statistics reach (kept 10 days).
+const FINE_STATS_DAYS = 9;
 
-function priceChartData(hass, config, now = new Date()) {
-  const effective = effectivePrices(hass, config);
-  const setting = [effective.export, effective.import].find((p) => p?.entity);
-  const stateObj = setting && hass?.states?.[setting.entity];
-  if (!stateObj) return null;
-  const scale = priceScale(stateObj);
-  const attrs = stateObj.attributes || {};
-  const byHour = new Map();
-  const put = (ms, value) => {
-    if (!Number.isFinite(ms) || !isNum(value)) return;
-    const hour = new Date(ms);
-    hour.setMinutes(0, 0, 0);
-    const slot = byHour.get(hour.getTime()) || { sum: 0, n: 0 };
-    slot.sum += value * scale;
-    slot.n += 1;
-    byHour.set(hour.getTime(), slot);
-  };
+// Each listed price with the instant it starts and ends.
+function priceItems(stateObj, now = new Date()) {
+  const attrs = stateObj?.attributes || {};
+  const items = [];
   for (const value of Object.values(attrs)) {
     if (!Array.isArray(value) || !value.length || typeof value[0] !== "object" || value[0] === null) continue;
+    const list = [];
     for (const item of value) {
       const startKey = PRICE_START_KEYS.find((k) => item?.[k] !== undefined);
       const valueKey = PRICE_VALUE_KEYS.find((k) => isNum(Number.parseFloat(item?.[k])));
-      if (startKey && valueKey) put(Date.parse(item[startKey]), Number.parseFloat(item[valueKey]));
+      const start = startKey ? Date.parse(item[startKey]) : NaN;
+      if (!valueKey || !Number.isFinite(start)) continue;
+      const endKey = PRICE_END_KEYS.find((k) => item?.[k] !== undefined);
+      list.push({ start, end: endKey ? Date.parse(item[endKey]) : NaN, value: Number.parseFloat(item[valueKey]) });
     }
+    list.sort((a, b) => a.start - b.start);
+    // Without an end, a price lasts until the next one, the last one as long
+    // as the shortest gap in its list (at most an hour).
+    const gaps = list.slice(1).map((it, k) => it.start - list[k].start).filter((g) => g > 0);
+    const gap = Math.min(3600000, ...gaps);
+    list.forEach((it, k) => {
+      if (Number.isFinite(it.end) && it.end > it.start) return;
+      const next = list[k + 1];
+      it.end = next && next.start > it.start && next.start - it.start <= 3600000 ? next.start : it.start + gap;
+    });
+    items.push(...list);
   }
-  if (!byHour.size) {
+  if (!items.length) {
     for (const [key, offset] of [["today", 0], ["tomorrow", 1]]) {
       const list = attrs[key];
       if (!Array.isArray(list) || !list.length || !list.every((v) => v === null || isNum(Number.parseFloat(v)))) continue;
+      // The day's real length: 23 or 25 hours when the clocks change.
       const base = startOfDay(addDays(now, offset)).getTime();
-      const step = (24 * 3600000) / list.length;
-      list.forEach((v, i) => v !== null && put(base + i * step, Number.parseFloat(v)));
+      const step = (startOfDay(addDays(now, offset + 1)).getTime() - base) / list.length;
+      list.forEach((v, k) => v !== null && items.push({ start: base + k * step, end: base + (k + 1) * step, value: Number.parseFloat(v) }));
     }
   }
+  return items;
+}
+
+// The interval of a sensor's prices in minutes: 15, 30 or 60.
+function priceStep(items) {
+  const shortest = Math.min(Infinity, ...items.map((it) => it.end - it.start).filter((d) => d > 0));
+  return PRICE_STEPS.find((s) => shortest <= s * 60000 + 1000) || 60;
+}
+
+// The start of the interval (`step` minutes) an instant falls in.
+function slotStart(ms, step) {
+  const date = new Date(ms);
+  date.setMinutes(Math.floor(date.getMinutes() / step) * step, 0, 0);
+  return date.getTime();
+}
+
+// The mean price of each interval of `step` minutes, as a Map.
+function priceSlots(items, step, scale) {
+  const slots = new Map();
+  for (const it of items) {
+    if (!isNum(it.value)) continue;
+    for (let at = slotStart(it.start, step); at < it.end; at += step * 60000) {
+      const slot = slots.get(at) || { sum: 0, n: 0 };
+      slot.sum += it.value * scale;
+      slot.n += 1;
+      slots.set(at, slot);
+    }
+  }
+  return slots;
+}
+
+function priceChartData(hass, config, now = new Date()) {
+  const effective = effectivePrices(hass, config);
+  const listed = [effective.export, effective.import].filter((p) => p?.entity && hass?.states?.[p.entity])
+    .map((setting) => ({ setting, stateObj: hass.states[setting.entity], items: priceItems(hass.states[setting.entity], now) }))
+    .filter((p) => p.items.length);
+  if (!listed.length) return null;
+  const main = listed[0];
+  // The other price as a line over the bars (#187): the import price when the
+  // bars are the export's, from its sensor or its periods.
+  const other = effective.export && effective.import && main.setting === effective.export
+    ? (listed.find((p) => p.setting === effective.import) || (effective.import.schedule ? { setting: effective.import } : null)) : null;
+  const step = Math.min(priceStep(main.items), other?.items ? priceStep(other.items) : 60);
+  const stepMs = step * 60000;
   const from = startOfDay(now).getTime();
   const to = startOfDay(addDays(now, 2)).getTime();
-  const hours = [...byHour.entries()].filter(([at]) => at >= from && at < to).sort((a, b) => a[0] - b[0])
-    .map(([at, slot]) => ({ at, price: adjustPrice(setting, slot.sum / slot.n) }));
+  const series = (p) => [...priceSlots(p.items, step, priceScale(p.stateObj)).entries()].filter(([at]) => at >= from && at < to).sort((a, b) => a[0] - b[0])
+    .map(([at, slot]) => ({ at, price: adjustPrice(p.setting, slot.sum / slot.n) }));
+  const hours = series(main);
   if (hours.length < 2) return null;
-  const hourNow = new Date(now);
-  hourNow.setMinutes(0, 0, 0);
-  const ahead = hours.filter((h) => h.at >= hourNow.getTime());
+  let line = null;
+  if (other) {
+    const values = other.items ? new Map(series(other).map((h) => [h.at, h.price])) : null;
+    line = hours.map((h) => (values ? values.get(h.at) : periodPrice(other.setting, h.at)));
+    if (line.filter(isNum).length < 2) line = null;
+  }
+  const nowAt = slotStart(now.getTime(), step);
+  const ahead = hours.filter((h) => h.at >= nowAt);
   const pick = (better) => ahead.reduce((best, h) => (!best || better(h.price, best.price) ? h : best), null);
   // The cheapest hours in a row among the coming ones (`price_window`,
-  // 3 hours unless set; false turns it off), and the coming hours with a
+  // 3 hours unless set; false turns it off), and the coming intervals with a
   // negative price as ranges.
   const span = config.price_window === false ? 0 : clamp(Math.round(positiveNumber(config.price_window) || 3), 1, 12);
+  const perHour = 60 / step;
+  const slots = span * perHour;
   let best = null;
-  for (let i = 0; span && i + span <= ahead.length; i++) {
-    const run = ahead.slice(i, i + span);
-    if (run[span - 1].at - run[0].at !== (span - 1) * 3600000) continue;
-    const mean = run.reduce((sum, h) => sum + h.price, 0) / span;
-    if (!best || mean < best.price - 1e-9) best = { from: run[0].at, to: run[span - 1].at + 3600000, price: mean, hours: span };
+  for (let i = 0; slots && i + slots <= ahead.length; i++) {
+    const run = ahead.slice(i, i + slots);
+    if (run[slots - 1].at - run[0].at !== (slots - 1) * stepMs) continue;
+    const mean = run.reduce((sum, h) => sum + h.price, 0) / slots;
+    if (!best || mean < best.price - 1e-9) best = { from: run[0].at, to: run[slots - 1].at + stepMs, price: mean, hours: span };
   }
   const negative = [];
   for (const h of ahead) {
     if (h.price >= 0) continue;
     const last = negative[negative.length - 1];
-    if (last && last.to === h.at) last.to = h.at + 3600000;
-    else negative.push({ from: h.at, to: h.at + 3600000 });
+    if (last && last.to === h.at) last.to = h.at + stepMs;
+    else negative.push({ from: h.at, to: h.at + stepMs });
   }
   return {
-    entityId: setting.entity,
+    entityId: main.setting.entity,
     hours,
+    step,
+    line,
+    lineIs: line ? "import" : null,
     // Not worth a line when every coming hour costs the same.
-    window: best && ahead.some((h) => Math.abs(h.price - ahead[0].price) > 1e-9) && ahead.length > span ? best : null,
+    window: best && ahead.some((h) => Math.abs(h.price - ahead[0].price) > 1e-9) && ahead.length > slots ? best : null,
     negative,
-    nowAt: hourNow.getTime(),
-    current: currentPrice(hass.states, setting),
+    nowAt,
+    current: currentPrice(hass.states, main.setting),
     cheapest: pick((a, b) => a < b),
     priciest: pick((a, b) => a > b),
   };
@@ -7665,16 +7744,17 @@ function consumersHtml(m) {
     </section>`;
 }
 
-// Energy prices by the hour: today (and tomorrow once published) as bars
-// from green (cheap) to red (dear), the hour now marked, the hours gone
-// dimmed, negative prices below the line.
+// Energy prices by the hour, half hour or quarter hour (#187): today (and
+// tomorrow once published) as bars from green (cheap) to red (dear), the
+// interval now marked, the ones gone dimmed, negative prices below the line;
+// with both prices from the market, the import price as a line over them.
 function pricesHtml(m) {
   const c = m.priceChart;
   if (!c) return "";
   const { t, locale } = m;
   const unit = `${m.config.currency ?? t.currency}/kWh`;
   const money = (v) => `${formatNumber(v, locale, 2)} ${unit}`;
-  const values = c.hours.map((h) => h.price);
+  const values = [...c.hours.map((h) => h.price), ...(c.line || []).filter(isNum)];
   const low = Math.min(...values);
   const high = Math.max(...values);
   const top = Math.max(high, 0);
@@ -7686,7 +7766,7 @@ function pricesHtml(m) {
   const n = c.hours.length;
   const labels = c.hours.map((h, i) => {
     const hour = new Date(h.at).getHours();
-    if (hour % 6) return "";
+    if (hour % 6 || new Date(h.at).getMinutes()) return "";
     const day = startOfDay(new Date(h.at)).getTime() !== first && hour === 0 ? t.tomorrow : formatClock(new Date(h.at), locale);
     return axisLabel(i / n, day, hour % 12 ? "minor" : "");
   }).join("");
@@ -7699,10 +7779,25 @@ function pricesHtml(m) {
   let windowNote = "";
   if (c.window) {
     const pv = [];
-    for (let at = c.window.from; at < c.window.to; at += 3600000) if (isNum(m.pvHours?.get(at))) pv.push(m.pvHours.get(at));
+    const hour = new Date(c.window.from);
+    hour.setMinutes(0, 0, 0);
+    for (let at = hour.getTime(); at < c.window.to; at += 3600000) if (isNum(m.pvHours?.get(at))) pv.push(m.pvHours.get(at));
     const solar = pv.length === c.window.hours ? pv.reduce((a, b) => a + b, 0) / pv.length : null;
     windowNote = `<p class="sfc-panels-note sfc-prices-window">${escapeHtml(fill(t.pricesWindow, { n: c.window.hours, from: clock(c.window.from), to: clock(c.window.to, false), price: money(c.window.price) }))}${
       isNum(solar) && solar > ACTIVE_W ? escapeHtml(` · ${fill(t.pricesWindowPv, { power: formatPower(solar, locale) })}`) : ""}</p>`;
+  }
+  // The import price as a line in steps, one per bar.
+  let line = "";
+  if (c.line) {
+    const y = (v) => (100 - ((v - bottom) / range) * 100).toFixed(2);
+    const runs = [];
+    let run = [];
+    c.line.forEach((v, i) => {
+      if (!isNum(v)) { if (run.length) runs.push(run); run = []; return; }
+      run.push(`${i},${y(v)} ${i + 1},${y(v)}`);
+    });
+    if (run.length) runs.push(run);
+    line = `<svg class="sfc-prices-line" viewBox="0 0 ${n} 100" preserveAspectRatio="none" aria-hidden="true">${runs.map((r) => `<polyline points="${r.join(" ")}"/>`).join("")}</svg>`;
   }
   return `
     <section class="sfc-section sfc-prices" data-entity="${escapeHtml(c.entityId)}">
@@ -7710,16 +7805,19 @@ function pricesHtml(m) {
         <div><span class="sfc-kicker">${escapeHtml(unit)}</span><h3>${escapeHtml(t.pricesTitle)}</h3></div>
         ${isNum(c.current) ? `<span class="sfc-hint">${escapeHtml(fill(t.priceNow, { price: money(c.current) }))}</span>` : ""}
       </div>
-      <div class="sfc-prices-chart" style="--zero:${zero.toFixed(1)}%">
+      <div class="sfc-prices-chart ${c.step < 60 ? "fine" : ""} ${c.line ? "lined" : ""}" style="--zero:${zero.toFixed(1)}%">
         ${c.hours.map((h, i) => {
           const share = high > low ? ((h.price - low) / (high - low)) * 100 : 50;
-          const newDay = i > 0 && days.size > 1 && new Date(h.at).getHours() === 0;
+          const newDay = i > 0 && days.size > 1 && new Date(h.at).getHours() === 0 && !new Date(h.at).getMinutes();
           const cls = [h.at < c.nowAt && "past", h.at === c.nowAt && "now", h.price < 0 && "neg", newDay && "day", c.window && h.at >= c.window.from && h.at < c.window.to && "win"].filter(Boolean).join(" ");
           // Green (cheap) through yellow to red (dear).
-          return `<i class="${cls}" style="--h:${((Math.abs(h.price) / range) * 100).toFixed(1)}%;--c:hsl(${(120 - share * 1.2).toFixed(0)} 68% 47%)" title="${escapeHtml(`${at(h)} · ${money(h.price)}`)}"><b></b></i>`;
+          const buy = c.line && isNum(c.line[i]) ? ` · ${t.pricesBuy} ${money(c.line[i])}` : "";
+          return `<i class="${cls}" style="--h:${((Math.abs(h.price) / range) * 100).toFixed(1)}%;--c:hsl(${(120 - share * 1.2).toFixed(0)} 68% 47%)" title="${escapeHtml(`${at(h)} · ${c.line ? `${t.pricesSell} ` : ""}${money(h.price)}${buy}`)}"><b></b></i>`;
         }).join("")}
+        ${line}
       </div>
       <div class="sfc-prices-axis">${labels}</div>
+      ${c.line ? `<div class="sfc-prices-legend"><span class="sell">${escapeHtml(t.pricesSell)}</span><span class="buy">${escapeHtml(t.pricesBuy)}</span></div>` : ""}
       ${c.cheapest && c.priciest ? `<p class="sfc-panels-note">${escapeHtml(fill(t.pricesAhead, { cheap: at(c.cheapest), cheapPrice: money(c.cheapest.price), dear: at(c.priciest), dearPrice: money(c.priciest.price) }))}</p>` : ""}
       ${windowNote}
       ${c.negative.length ? `<p class="sfc-panels-note warn">${escapeHtml(fill(t.pricesNegative, { ranges: c.negative.map((r) => `${clock(r.from)}–${clock(r.to, false)}`).join(", ") }))}</p>` : ""}
@@ -8456,15 +8554,16 @@ async function loadPowerHistory(hass, spec, live) {
 }
 
 // Hourly energy statistics since `start` (kWh per hour), for drawing the
-// power chart when the power sensors have no history.
-async function loadHourlyEnergy(hass, energy, start) {
+// power chart when the power sensors have no history; or per 5 minutes, for
+// prices by the quarter hour (#187).
+async function loadHourlyEnergy(hass, energy, start, period = "hour") {
   const sources = energySources(energy);
   const response = await hass.callWS({
     type: "recorder/statistics_during_period",
     start_time: start.toISOString(),
     end_time: new Date().toISOString(),
     statistic_ids: [...new Set(Object.values(sources).flat())],
-    period: "hour",
+    period,
     types: ["change"],
     units: { energy: "kWh" },
   });
@@ -10348,6 +10447,17 @@ const BASE_CSS = `
   .sfc-prices-chart i.win::after { content: ""; position: absolute; left: -1px; right: -1px; bottom: -4px; height: 2px; background: var(--sfc-text); }
   .sfc-prices-window { color: var(--sfc-text); font-weight: 600; }
   .sfc-prices-chart i.day { margin-left: 5px; }
+  .sfc-prices-chart.fine { gap: 0; }
+  .sfc-prices-chart.fine i b { left: .5px; right: .5px; border-radius: 1px 1px 0 0; }
+  .sfc-prices-chart.fine i.neg b { border-radius: 0 0 1px 1px; }
+  .sfc-prices-chart.fine i.day, .sfc-prices-chart.lined i.day { margin-left: 0; }
+  .sfc-prices-chart.fine i.day::before, .sfc-prices-chart.lined i.day::before { left: 0; }
+  .sfc-prices-line { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
+  .sfc-prices-line polyline { fill: none; stroke: var(--sfc-text); stroke-width: 2; stroke-linejoin: round; vector-effect: non-scaling-stroke; opacity: .8; }
+  .sfc-prices-legend { display: flex; gap: 12px; margin-top: 4px; color: var(--sfc-muted); font-size: 11px; }
+  .sfc-prices-legend span::before { content: ""; display: inline-block; width: 10px; height: 8px; margin-right: 5px; border-radius: 2px; vertical-align: 0;
+    background: linear-gradient(90deg, hsl(120 68% 47%), hsl(60 68% 47%), hsl(0 68% 47%)); }
+  .sfc-prices-legend .buy::before { height: 2px; vertical-align: 3px; background: var(--sfc-text); }
   .sfc-prices-chart i.day::before { content: ""; position: absolute; left: -4px; top: 0; bottom: 0; border-left: 1px dashed var(--sfc-border); }
   .sfc-prices-axis { position: relative; height: 15px; margin-top: 3px; color: var(--sfc-muted); font-size: 10px; }
   .sfc-prices-axis span { position: absolute; top: 0; white-space: nowrap; }
@@ -11887,6 +11997,7 @@ class SolarFlowCard extends HTMLElement {
     if (!sources) return undefined;
     const states = this._hass.states;
     const now = { import: currentPrice(states, prices.import), export: prices.export?.ratio ? null : currentPrice(states, prices.export) ?? 0 };
+    const ids = Object.fromEntries(["import", "export"].filter((name) => prices[name]?.entity && !prices[name].ratio).map((name) => [name, prices[name].entity]));
     let rows;
     let start;
     let statPeriod = "hour";
@@ -11906,7 +12017,13 @@ class SolarFlowCard extends HTMLElement {
       statPeriod = "month";
     } else {
       start = since || (period === "today" && !offset ? startOfDay(new Date()) : statsSpec(period, offset).start);
-      const hourly = this._fetch(`hourly-energy|${sources}|${start.getTime()}`, since ? 60 * 60000 : 15 * 60000, () => loadHourlyEnergy(this._hass, resolved.energy, start));
+      // Prices by the quarter or half hour (#187): Home Assistant keeps
+      // 5-minute statistics for about ten days, so within them each 5 minutes'
+      // energy counts at its own price.
+      const fine = Object.values(ids).some((id) => priceStep(priceItems(states[id])) < 60) && start.getTime() >= Date.now() - FINE_STATS_DAYS * 86400000;
+      if (fine) statPeriod = "5minute";
+      const hourly = this._fetch(`hourly-energy|${sources}|${start.getTime()}|${statPeriod}`, since ? 60 * 60000 : fine ? 5 * 60000 : 15 * 60000,
+        () => loadHourlyEnergy(this._hass, resolved.energy, start, statPeriod));
       if (!hourly.data) return { kind, value: null };
       const hours = new Map();
       for (const [name, map] of Object.entries(hourly.data)) {
@@ -11915,8 +12032,7 @@ class SolarFlowCard extends HTMLElement {
       // Each hour with its consumption worked out, as in the totals.
       rows = [...hours.values()].map((row) => ({ ...deriveLoadEnergy(row), at: row.at }));
     }
-    const ids = Object.fromEntries(["import", "export"].filter((name) => prices[name]?.entity && !prices[name].ratio).map((name) => [name, prices[name].entity]));
-    const stats = this._fetch(`prices|${JSON.stringify(ids)}|${start.getTime()}|${statPeriod}`, 15 * 60000, () => loadPriceStats(this._hass, ids, start, statPeriod));
+    const stats = this._fetch(`prices|${JSON.stringify(ids)}|${start.getTime()}|${statPeriod}`, statPeriod === "5minute" ? 5 * 60000 : 15 * 60000, () => loadPriceStats(this._hass, ids, start, statPeriod));
     if (!stats.data) return { kind, value: null };
     const price = (kind, at) => (kind === "export" ? prices.factor : 1) * basePrice(kind, at);
     const basePrice = (kind, at) => {
@@ -12235,7 +12351,7 @@ class SolarFlowCard extends HTMLElement {
         payback && [Math.round(payback.saved), payback.at && payback.at.getMonth()],
         money && [money.kind, isNum(money.value) ? Math.round(money.value * 100) : null, isNum(money.cost) ? Math.round(money.cost * 100) : null],
         pvForecast && [pvForecast.total, pvForecast.remaining, pvForecast.days.map((d) => d.value)],
-        priceChart && [priceChart.nowAt, priceChart.current, priceChart.hours.length, priceChart.window?.from, pvHours?.size],
+        priceChart && [priceChart.nowAt, priceChart.current, priceChart.hours.length, priceChart.step, priceChart.line?.length, priceChart.window?.from, pvHours?.size],
         custom.map((c) => c.items.map((item) => item.state)),
         ev && [Math.round(ev.power || 0), ev.soc],
         gridGuard && [Math.round(gridGuard.max * 10), Math.round(gridGuard.minutes)],

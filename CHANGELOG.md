@@ -2,6 +2,11 @@
 
 ## 2.3.0-beta.2
 
+- **Quarter-hour electricity prices** ([#187](https://github.com/gratak/solar-flow-card/issues/187)):
+  - the Energy prices chart shows each price in its own interval, by the hour, the half hour or the quarter hour (found on its own, also mixed, e.g. quarter hours today and hours tomorrow), instead of averaging them per hour;
+  - with both prices set, the import price (from its sensor or its periods) shows as a line over the export price's bars, with a legend, and both in each bar's tooltip;
+  - with prices in 15- or 30-minute intervals, the savings, the cost and the value sold are worked out every 5 minutes at each one's own price, from Home Assistant's 5-minute statistics (kept for about ten days: today, yesterday and the last week);
+  - lists of plain prices per day (`today`, `tomorrow`) now follow the day's real length when the clocks change.
 - **Glass on a dark dashboard** ([#173](https://github.com/gratak/solar-flow-card/issues/173)): with `background: glass`, the light Schematic, Diorama and Paper themes turned a muddy grey on a dark dashboard, and their small labels lost their contrast. Their glass is now a nearly solid frosted white, so they keep their light look and stay readable over any background. With `dark_mode`, the glass is dark as before.
 
 ## 2.3.0-beta.1

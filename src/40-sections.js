@@ -255,16 +255,17 @@ function consumersHtml(m) {
     </section>`;
 }
 
-// Energy prices by the hour: today (and tomorrow once published) as bars
-// from green (cheap) to red (dear), the hour now marked, the hours gone
-// dimmed, negative prices below the line.
+// Energy prices by the hour, half hour or quarter hour (#187): today (and
+// tomorrow once published) as bars from green (cheap) to red (dear), the
+// interval now marked, the ones gone dimmed, negative prices below the line;
+// with both prices from the market, the import price as a line over them.
 function pricesHtml(m) {
   const c = m.priceChart;
   if (!c) return "";
   const { t, locale } = m;
   const unit = `${m.config.currency ?? t.currency}/kWh`;
   const money = (v) => `${formatNumber(v, locale, 2)} ${unit}`;
-  const values = c.hours.map((h) => h.price);
+  const values = [...c.hours.map((h) => h.price), ...(c.line || []).filter(isNum)];
   const low = Math.min(...values);
   const high = Math.max(...values);
   const top = Math.max(high, 0);
@@ -276,7 +277,7 @@ function pricesHtml(m) {
   const n = c.hours.length;
   const labels = c.hours.map((h, i) => {
     const hour = new Date(h.at).getHours();
-    if (hour % 6) return "";
+    if (hour % 6 || new Date(h.at).getMinutes()) return "";
     const day = startOfDay(new Date(h.at)).getTime() !== first && hour === 0 ? t.tomorrow : formatClock(new Date(h.at), locale);
     return axisLabel(i / n, day, hour % 12 ? "minor" : "");
   }).join("");
@@ -289,10 +290,25 @@ function pricesHtml(m) {
   let windowNote = "";
   if (c.window) {
     const pv = [];
-    for (let at = c.window.from; at < c.window.to; at += 3600000) if (isNum(m.pvHours?.get(at))) pv.push(m.pvHours.get(at));
+    const hour = new Date(c.window.from);
+    hour.setMinutes(0, 0, 0);
+    for (let at = hour.getTime(); at < c.window.to; at += 3600000) if (isNum(m.pvHours?.get(at))) pv.push(m.pvHours.get(at));
     const solar = pv.length === c.window.hours ? pv.reduce((a, b) => a + b, 0) / pv.length : null;
     windowNote = `<p class="sfc-panels-note sfc-prices-window">${escapeHtml(fill(t.pricesWindow, { n: c.window.hours, from: clock(c.window.from), to: clock(c.window.to, false), price: money(c.window.price) }))}${
       isNum(solar) && solar > ACTIVE_W ? escapeHtml(` · ${fill(t.pricesWindowPv, { power: formatPower(solar, locale) })}`) : ""}</p>`;
+  }
+  // The import price as a line in steps, one per bar.
+  let line = "";
+  if (c.line) {
+    const y = (v) => (100 - ((v - bottom) / range) * 100).toFixed(2);
+    const runs = [];
+    let run = [];
+    c.line.forEach((v, i) => {
+      if (!isNum(v)) { if (run.length) runs.push(run); run = []; return; }
+      run.push(`${i},${y(v)} ${i + 1},${y(v)}`);
+    });
+    if (run.length) runs.push(run);
+    line = `<svg class="sfc-prices-line" viewBox="0 0 ${n} 100" preserveAspectRatio="none" aria-hidden="true">${runs.map((r) => `<polyline points="${r.join(" ")}"/>`).join("")}</svg>`;
   }
   return `
     <section class="sfc-section sfc-prices" data-entity="${escapeHtml(c.entityId)}">
@@ -300,16 +316,19 @@ function pricesHtml(m) {
         <div><span class="sfc-kicker">${escapeHtml(unit)}</span><h3>${escapeHtml(t.pricesTitle)}</h3></div>
         ${isNum(c.current) ? `<span class="sfc-hint">${escapeHtml(fill(t.priceNow, { price: money(c.current) }))}</span>` : ""}
       </div>
-      <div class="sfc-prices-chart" style="--zero:${zero.toFixed(1)}%">
+      <div class="sfc-prices-chart ${c.step < 60 ? "fine" : ""} ${c.line ? "lined" : ""}" style="--zero:${zero.toFixed(1)}%">
         ${c.hours.map((h, i) => {
           const share = high > low ? ((h.price - low) / (high - low)) * 100 : 50;
-          const newDay = i > 0 && days.size > 1 && new Date(h.at).getHours() === 0;
+          const newDay = i > 0 && days.size > 1 && new Date(h.at).getHours() === 0 && !new Date(h.at).getMinutes();
           const cls = [h.at < c.nowAt && "past", h.at === c.nowAt && "now", h.price < 0 && "neg", newDay && "day", c.window && h.at >= c.window.from && h.at < c.window.to && "win"].filter(Boolean).join(" ");
           // Green (cheap) through yellow to red (dear).
-          return `<i class="${cls}" style="--h:${((Math.abs(h.price) / range) * 100).toFixed(1)}%;--c:hsl(${(120 - share * 1.2).toFixed(0)} 68% 47%)" title="${escapeHtml(`${at(h)} · ${money(h.price)}`)}"><b></b></i>`;
+          const buy = c.line && isNum(c.line[i]) ? ` · ${t.pricesBuy} ${money(c.line[i])}` : "";
+          return `<i class="${cls}" style="--h:${((Math.abs(h.price) / range) * 100).toFixed(1)}%;--c:hsl(${(120 - share * 1.2).toFixed(0)} 68% 47%)" title="${escapeHtml(`${at(h)} · ${c.line ? `${t.pricesSell} ` : ""}${money(h.price)}${buy}`)}"><b></b></i>`;
         }).join("")}
+        ${line}
       </div>
       <div class="sfc-prices-axis">${labels}</div>
+      ${c.line ? `<div class="sfc-prices-legend"><span class="sell">${escapeHtml(t.pricesSell)}</span><span class="buy">${escapeHtml(t.pricesBuy)}</span></div>` : ""}
       ${c.cheapest && c.priciest ? `<p class="sfc-panels-note">${escapeHtml(fill(t.pricesAhead, { cheap: at(c.cheapest), cheapPrice: money(c.cheapest.price), dear: at(c.priciest), dearPrice: money(c.priciest.price) }))}</p>` : ""}
       ${windowNote}
       ${c.negative.length ? `<p class="sfc-panels-note warn">${escapeHtml(fill(t.pricesNegative, { ranges: c.negative.map((r) => `${clock(r.from)}–${clock(r.to, false)}`).join(", ") }))}</p>` : ""}
@@ -1046,15 +1065,16 @@ async function loadPowerHistory(hass, spec, live) {
 }
 
 // Hourly energy statistics since `start` (kWh per hour), for drawing the
-// power chart when the power sensors have no history.
-async function loadHourlyEnergy(hass, energy, start) {
+// power chart when the power sensors have no history; or per 5 minutes, for
+// prices by the quarter hour (#187).
+async function loadHourlyEnergy(hass, energy, start, period = "hour") {
   const sources = energySources(energy);
   const response = await hass.callWS({
     type: "recorder/statistics_during_period",
     start_time: start.toISOString(),
     end_time: new Date().toISOString(),
     statistic_ids: [...new Set(Object.values(sources).flat())],
-    period: "hour",
+    period,
     types: ["change"],
     units: { energy: "kWh" },
   });

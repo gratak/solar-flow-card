@@ -309,6 +309,7 @@ class SolarFlowCard extends HTMLElement {
     if (!sources) return undefined;
     const states = this._hass.states;
     const now = { import: currentPrice(states, prices.import), export: prices.export?.ratio ? null : currentPrice(states, prices.export) ?? 0 };
+    const ids = Object.fromEntries(["import", "export"].filter((name) => prices[name]?.entity && !prices[name].ratio).map((name) => [name, prices[name].entity]));
     let rows;
     let start;
     let statPeriod = "hour";
@@ -328,7 +329,13 @@ class SolarFlowCard extends HTMLElement {
       statPeriod = "month";
     } else {
       start = since || (period === "today" && !offset ? startOfDay(new Date()) : statsSpec(period, offset).start);
-      const hourly = this._fetch(`hourly-energy|${sources}|${start.getTime()}`, since ? 60 * 60000 : 15 * 60000, () => loadHourlyEnergy(this._hass, resolved.energy, start));
+      // Prices by the quarter or half hour (#187): Home Assistant keeps
+      // 5-minute statistics for about ten days, so within them each 5 minutes'
+      // energy counts at its own price.
+      const fine = Object.values(ids).some((id) => priceStep(priceItems(states[id])) < 60) && start.getTime() >= Date.now() - FINE_STATS_DAYS * 86400000;
+      if (fine) statPeriod = "5minute";
+      const hourly = this._fetch(`hourly-energy|${sources}|${start.getTime()}|${statPeriod}`, since ? 60 * 60000 : fine ? 5 * 60000 : 15 * 60000,
+        () => loadHourlyEnergy(this._hass, resolved.energy, start, statPeriod));
       if (!hourly.data) return { kind, value: null };
       const hours = new Map();
       for (const [name, map] of Object.entries(hourly.data)) {
@@ -337,8 +344,7 @@ class SolarFlowCard extends HTMLElement {
       // Each hour with its consumption worked out, as in the totals.
       rows = [...hours.values()].map((row) => ({ ...deriveLoadEnergy(row), at: row.at }));
     }
-    const ids = Object.fromEntries(["import", "export"].filter((name) => prices[name]?.entity && !prices[name].ratio).map((name) => [name, prices[name].entity]));
-    const stats = this._fetch(`prices|${JSON.stringify(ids)}|${start.getTime()}|${statPeriod}`, 15 * 60000, () => loadPriceStats(this._hass, ids, start, statPeriod));
+    const stats = this._fetch(`prices|${JSON.stringify(ids)}|${start.getTime()}|${statPeriod}`, statPeriod === "5minute" ? 5 * 60000 : 15 * 60000, () => loadPriceStats(this._hass, ids, start, statPeriod));
     if (!stats.data) return { kind, value: null };
     const price = (kind, at) => (kind === "export" ? prices.factor : 1) * basePrice(kind, at);
     const basePrice = (kind, at) => {
@@ -657,7 +663,7 @@ class SolarFlowCard extends HTMLElement {
         payback && [Math.round(payback.saved), payback.at && payback.at.getMonth()],
         money && [money.kind, isNum(money.value) ? Math.round(money.value * 100) : null, isNum(money.cost) ? Math.round(money.cost * 100) : null],
         pvForecast && [pvForecast.total, pvForecast.remaining, pvForecast.days.map((d) => d.value)],
-        priceChart && [priceChart.nowAt, priceChart.current, priceChart.hours.length, priceChart.window?.from, pvHours?.size],
+        priceChart && [priceChart.nowAt, priceChart.current, priceChart.hours.length, priceChart.step, priceChart.line?.length, priceChart.window?.from, pvHours?.size],
         custom.map((c) => c.items.map((item) => item.state)),
         ev && [Math.round(ev.power || 0), ev.soc],
         gridGuard && [Math.round(gridGuard.max * 10), Math.round(gridGuard.minutes)],
