@@ -9,6 +9,14 @@ import { fileURLToPath } from "node:url";
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const { chromium } = await import(process.env.PLAYWRIGHT_MODULE || "playwright");
 const [scenario = "afternoon", language = "pl", period = "today"] = process.argv.slice(2);
+// Allowlist the CLI args before they are interpolated into the demo page URL:
+// values like "__proto__" or "&foo=bar" must not reach SCENARIOS lookups or query params.
+const SCENARIO_NAMES = ["noon", "afternoon", "evening", "losses", "night"];
+const LANGUAGE_CODES = ["en", "de", "es", "fr", "it", "nl", "pl", "pt"];
+const PERIOD_NAMES = ["today", "3d", "7d", "month", "last_month", "year", "all"];
+for (const [name, value, allowed] of [["scenario", scenario, SCENARIO_NAMES], ["language", language, LANGUAGE_CODES], ["period", period, PERIOD_NAMES]]) {
+  if (!allowed.includes(value)) throw new Error(`Invalid ${name} "${value}": expected one of ${allowed.join(", ")}`);
+}
 const types = { ".js": "text/javascript; charset=utf-8", ".html": "text/html; charset=utf-8" };
 const server = http.createServer((req, res) => {
   if (req.url === "/favicon.ico") { res.writeHead(204); return res.end(); }
