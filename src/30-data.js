@@ -1265,6 +1265,29 @@ function heatPumpData(hass, config) {
   };
 }
 
+// More devices to charge (`devices: [{ name, power, soc, image, icon }]`,
+// up to three), each with its own picture or icon, in a row under the home in
+// the Schematic theme (#173): e-bikes, a scooter, a second car, a mower.
+const MAX_DEVICES = 3;
+function devicesData(hass, config) {
+  if (!Array.isArray(config.devices)) return [];
+  const states = hass?.states || {};
+  return config.devices.filter((d) => d && typeof d === "object").slice(0, MAX_DEVICES).map((d) => {
+    const power = typeof d.power === "string" && states[d.power] ? wattsOf(states[d.power]) : null;
+    const soc = typeof d.soc === "string" && states[d.soc] ? stateNumber(states[d.soc]) : null;
+    if (!isNum(power) && !isNum(soc)) return null;
+    return {
+      name: d.name ? String(d.name) : null,
+      power: isNum(power) ? Math.max(0, power) : null,
+      soc: isNum(soc) ? clamp(soc, 0, 100) : null,
+      charging: isNum(power) && power > ACTIVE_W,
+      entityId: (states[d.power] && d.power) || (states[d.soc] && d.soc) || null,
+      image: imageUrl(d.image),
+      icon: iconName(d.icon) || "mdi:power-plug-battery",
+    };
+  }).filter(Boolean);
+}
+
 // Payback (`payback: { cost, saved_before }` or `payback: <cost>`): the
 // all-time savings against what the system cost, and when it is paid back
 // at the average rate so far.

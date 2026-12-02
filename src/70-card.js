@@ -616,6 +616,7 @@ class SolarFlowCard extends HTMLElement {
       const custom = customSections(this._hass, config);
       const ev = theme === "diorama" || theme === "schematic" ? evData(this._hass, config) : null;
       const heatPump = theme === "schematic" || theme === "diorama" ? heatPumpData(this._hass, config) : null;
+      const devices = theme === "schematic" ? devicesData(this._hass, config) : [];
       const consumerSensors = consumerList(this._hass, config);
       const consumerStats = consumerSensors.some((item) => item.energy) && typeof this._hass.callWS === "function"
         ? this._fetch(`consumers|${consumerSensors.map((item) => item.energy || "").join("+")}|${new Date().toDateString()}`, 5 * 60000, () => loadConsumersToday(this._hass, consumerSensors)).data
@@ -666,6 +667,8 @@ class SolarFlowCard extends HTMLElement {
         priceChart && [priceChart.nowAt, priceChart.current, priceChart.hours.length, priceChart.step, priceChart.line?.length, priceChart.window?.from, pvHours?.size],
         custom.map((c) => c.items.map((item) => item.state)),
         ev && [Math.round(ev.power || 0), ev.soc],
+        heatPump && Math.round(heatPump.power || 0),
+        devices.map((d) => [Math.round(d.power || 0), d.soc]),
         gridGuard && [Math.round(gridGuard.max * 10), Math.round(gridGuard.minutes)],
         batteryDay && [Math.round(batteryDay.low.soc), batteryDay.fullAt && Math.round(batteryDay.fullAt / 300000), batteryDay.reserveAt && Math.round(batteryDay.reserveAt / 300000)],
         consumers && [consumers.items.map((item) => [item.power, isNum(item.today) ? Math.round(item.today * 100) : null]), consumers.other],
@@ -717,6 +720,7 @@ class SolarFlowCard extends HTMLElement {
         custom,
         ev,
         heatPump,
+        devices,
         consumers,
         gridGuard,
         inverter,

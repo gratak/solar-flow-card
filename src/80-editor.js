@@ -756,7 +756,7 @@ class SolarFlowCardEditor extends HTMLElement {
       <div class="sections">${rows.map(({ id, on }, i) => `
         <div class="section ${on ? "" : "off"}">
           <input type="checkbox" data-section="${id}" ${on ? "checked" : ""} aria-label="${escapeHtml(this._sectionName(t, id))}" />
-          <span>${escapeHtml(this._sectionName(t, id))}${["today", "sources", "production"].includes(id) ? ` <small>(Diorama, Aurora)</small>` : ""}</span>
+          <span>${escapeHtml(this._sectionName(t, id))}${["today", "sources", "production"].includes(id) ? ` <small>(Diorama, Aurora, Schematic)</small>` : ""}</span>
           ${collapsible && on && (SECTION_HTML[id] || isCustomId(id)) && id !== "inverter" ? `<label class="fold"><input type="checkbox" data-fold="${id}" ${collapsed.includes(id) ? "checked" : ""} /> ${escapeHtml(t.editorFolded)}</label>` : ""}
           ${on ? `<button type="button" data-move="${i}" data-dir="-1" title="${escapeHtml(t.editorUp)}" ${i === 0 ? "disabled" : ""}>↑</button>
           <button type="button" data-move="${i}" data-dir="1" title="${escapeHtml(t.editorDown)}" ${!rows[i + 1]?.on ? "disabled" : ""}>↓</button>` : ""}
@@ -815,6 +815,10 @@ class SolarFlowCardEditor extends HTMLElement {
           </div>
         </details>`;
       })()}
+      ${this._listHtml(t, "devices", t.editorDevices, t.editorDevicesHint, [
+        ["name", "text", t.editorItemName], ["power", "power", t.editorDevPower], ["soc", "soc", t.editorDevSoc],
+        ["image", "text", t.editorDevImage], ["icon", "text", t.editorDevIcon],
+      ])}
       ${this._listHtml(t, "consumers", t.editorConsumers, t.editorConsumersHint, [["name", "text", t.editorItemName], ["power", "power", t.editorConsPower], ["energy", "energy", t.editorConsEnergy]])}
       ${this._listHtml(t, "panels", t.editorPanels, t.editorPanelsHint, [["entity", "energy", t.editorPanelEnergy], ["power", "power", t.editorPanelPower], ["name", "text", t.editorItemName]])}`;
   }
@@ -837,7 +841,7 @@ class SolarFlowCardEditor extends HTMLElement {
             }).join("")}</div>
             <button type="button" class="link danger" data-remove="${group}.${i}">${escapeHtml(t.editorRemove)}</button>
           </div>`).join("")}
-        <button type="button" class="link" data-add="${group}">+ ${escapeHtml(t.editorAdd)}</button>
+        ${group === "devices" && items.length >= MAX_DEVICES ? "" : `<button type="button" class="link" data-add="${group}">+ ${escapeHtml(t.editorAdd)}</button>`}
       </details>`;
   }
 
