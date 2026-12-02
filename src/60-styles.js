@@ -554,6 +554,8 @@ const THEME_CSS = {
     .sfc-section { border: 0; border-radius: 20px; }
     .sc-wrap { display: grid; grid-template-columns: minmax(0, 1fr); }
     @container (min-width: 560px) { .sc-wrap { grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); align-items: center; } }
+    .sc-wrap.solo { grid-template-columns: minmax(0, 1fr); }
+    .sc-wrap.solo .sc-stage { max-width: 640px; margin: 0 auto; }
     .sc-main { min-width: 0; padding: 18px 16px 0; }
     .sc-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-start; gap: 6px 10px; }
     .sc-title h1 { margin: 0 0 4px; font-size: clamp(18px, 4.6cqw, 26px); font-weight: 800; }

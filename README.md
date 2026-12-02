@@ -198,6 +198,7 @@ A font installed on your device is used too, with neither option.
 |---|---|---|
 | `show_energy` | `true` | Energy section: period tabs, chart, tiles and summary. |
 | `show_chart` | `true` | Chart in the energy section. |
+| `show_key_figures` | `true` | Schematic: today's self-sufficiency and self-consumption, the battery level and the PV surplus or deficit beside (or below) the drawing. `false` shows only the drawing. Also in the editor. |
 | `show_forecast` | `true` | Battery forecast (needs `battery_capacity`). |
 | `show_system` | `true` | Installation: phases, inverter load, battery temperature/voltage/current, generator (shown when the data exists). |
 | `show_panels` | `true` | Optimizer / panel tiles (shown only when panel data exists). |

@@ -1719,8 +1719,11 @@ function schematicScene(m) {
 function renderSchematic(m) {
   const { locale } = m;
   const scene = schematicScene(m);
+  // The key figures beside the drawing; `show_key_figures: false` leaves
+  // only the drawing (#195).
+  const kpis = m.config.show_key_figures !== false ? scene.kpis : "";
   return `
-    <div class="sc-wrap">
+    <div class="sc-wrap ${kpis ? "" : "solo"}">
       <div class="sc-main">
         <div class="sc-head">
           <div class="sc-title"><h1>${escapeHtml(m.name)}</h1>${liveBadge(m)}</div>
@@ -1728,7 +1731,7 @@ function renderSchematic(m) {
         </div>
         ${scene.stage}
       </div>
-      ${scene.kpis ? `<div class="sc-kpis">${scene.kpis}</div>` : ""}
+      ${kpis ? `<div class="sc-kpis">${kpis}</div>` : ""}
     </div>
     ${todayOverview(m)}
     <div class="sfc-sections">${standardSections(m)}</div>`;

@@ -227,6 +227,7 @@
   "editorPriceWindow": "Horas seguidas más baratas que destacar (por defecto 3)",
   "editorShowEnergy": "Mostrar energía",
   "editorShowChart": "Mostrar gráfico",
+  "editorShowKeyFigures": "Esquema: cifras clave junto al dibujo (autosuficiencia, autoconsumo, batería, excedente FV)",
   "editorShowForecast": "Mostrar previsión de batería",
   "editorShowSystem": "Instalación (fases, carga del inversor, batería)",
   "editorShowPanels": "Mostrar paneles (optimizadores)",

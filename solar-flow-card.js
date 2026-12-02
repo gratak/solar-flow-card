@@ -38,7 +38,7 @@
  * Built from src/*.js by scripts/build.mjs. Edit the sources, not this file.
  */
 (() => {
-const CARD_VERSION = "2.3.0-beta.4";
+const CARD_VERSION = "2.3.0-beta.5";
 // The card's type is custom:home-energy-hub since 2.0.0. The old name stays
 // registered so dashboards with custom:solar-flow-card keep working.
 const CARD_TAG = "home-energy-hub";
@@ -291,6 +291,7 @@ const TRANSLATIONS = {
     "editorPriceWindow": "Cheapest hours in a row to point out (default 3)",
     "editorShowEnergy": "Show energy",
     "editorShowChart": "Show chart",
+    "editorShowKeyFigures": "Schematic: key figures beside the drawing (self-sufficiency, self-consumption, battery, PV surplus)",
     "editorShowForecast": "Show battery forecast",
     "editorShowSystem": "Installation (phases, inverter load, battery)",
     "editorShowPanels": "Show panels (optimizers)",
@@ -908,6 +909,7 @@ const TRANSLATIONS = {
     "editorPriceWindow": "Günstigste Stunden am Stück anzeigen (Standard 3)",
     "editorShowEnergy": "Energie anzeigen",
     "editorShowChart": "Diagramm anzeigen",
+    "editorShowKeyFigures": "Schema: Kennzahlen neben der Zeichnung (Autarkie, Eigenverbrauch, Akku, PV-Überschuss)",
     "editorShowForecast": "Batterieprognose anzeigen",
     "editorShowSystem": "Anlage (Phasen, Wechselrichter-Last, Batterie)",
     "editorShowPanels": "Module anzeigen (Optimierer)",
@@ -1525,6 +1527,7 @@ const TRANSLATIONS = {
     "editorPriceWindow": "Horas seguidas más baratas que destacar (por defecto 3)",
     "editorShowEnergy": "Mostrar energía",
     "editorShowChart": "Mostrar gráfico",
+    "editorShowKeyFigures": "Esquema: cifras clave junto al dibujo (autosuficiencia, autoconsumo, batería, excedente FV)",
     "editorShowForecast": "Mostrar previsión de batería",
     "editorShowSystem": "Instalación (fases, carga del inversor, batería)",
     "editorShowPanels": "Mostrar paneles (optimizadores)",
@@ -2142,6 +2145,7 @@ const TRANSLATIONS = {
     "editorPriceWindow": "Heures consécutives les moins chères à signaler (3 par défaut)",
     "editorShowEnergy": "Afficher l'énergie",
     "editorShowChart": "Afficher le graphique",
+    "editorShowKeyFigures": "Schéma : chiffres clés à côté du dessin (autonomie, autoconsommation, batterie, surplus PV)",
     "editorShowForecast": "Afficher la prévision de batterie",
     "editorShowSystem": "Installation (phases, charge onduleur, batterie)",
     "editorShowPanels": "Afficher les panneaux (optimiseurs)",
@@ -2759,6 +2763,7 @@ const TRANSLATIONS = {
     "editorPriceWindow": "Ore consecutive più economiche da segnalare (predefinito 3)",
     "editorShowEnergy": "Mostra energia",
     "editorShowChart": "Mostra grafico",
+    "editorShowKeyFigures": "Schema: valori chiave accanto al disegno (autosufficienza, autoconsumo, batteria, surplus FV)",
     "editorShowForecast": "Mostra previsione della batteria",
     "editorShowSystem": "Impianto (fasi, carico inverter, batteria)",
     "editorShowPanels": "Mostra pannelli (ottimizzatori)",
@@ -3376,6 +3381,7 @@ const TRANSLATIONS = {
     "editorPriceWindow": "Goedkoopste uren op rij om aan te wijzen (standaard 3)",
     "editorShowEnergy": "Toon energie",
     "editorShowChart": "Toon grafiek",
+    "editorShowKeyFigures": "Schema: kerncijfers naast de tekening (zelfvoorziening, eigen verbruik, batterij, PV-overschot)",
     "editorShowForecast": "Toon batterijvoorspelling",
     "editorShowSystem": "Installatie (fasen, omvormerbelasting, batterij)",
     "editorShowPanels": "Toon panelen (optimizers)",
@@ -3993,6 +3999,7 @@ const TRANSLATIONS = {
     "editorPriceWindow": "Ile najtańszych godzin pod rząd wskazać (domyślnie 3)",
     "editorShowEnergy": "Pokaż energię",
     "editorShowChart": "Pokaż wykres",
+    "editorShowKeyFigures": "Schemat: kluczowe wskaźniki obok rysunku (samowystarczalność, autokonsumpcja, magazyn, nadwyżka PV)",
     "editorShowForecast": "Pokaż prognozę magazynu",
     "editorShowSystem": "Instalacja (fazy, obciążenie falownika, bateria)",
     "editorShowPanels": "Pokaż panele (optymalizatory)",
@@ -4610,6 +4617,7 @@ const TRANSLATIONS = {
     "editorPriceWindow": "Horas seguidas mais baratas a assinalar (3 por omissão)",
     "editorShowEnergy": "Mostrar energia",
     "editorShowChart": "Mostrar gráfico",
+    "editorShowKeyFigures": "Esquema: valores-chave ao lado do desenho (autossuficiência, autoconsumo, bateria, excedente FV)",
     "editorShowForecast": "Mostrar previsão da bateria",
     "editorShowSystem": "Instalação (fases, carga do inversor, bateria)",
     "editorShowPanels": "Mostrar painéis (otimizadores)",
@@ -10583,8 +10591,11 @@ function schematicScene(m) {
 function renderSchematic(m) {
   const { locale } = m;
   const scene = schematicScene(m);
+  // The key figures beside the drawing; `show_key_figures: false` leaves
+  // only the drawing (#195).
+  const kpis = m.config.show_key_figures !== false ? scene.kpis : "";
   return `
-    <div class="sc-wrap">
+    <div class="sc-wrap ${kpis ? "" : "solo"}">
       <div class="sc-main">
         <div class="sc-head">
           <div class="sc-title"><h1>${escapeHtml(m.name)}</h1>${liveBadge(m)}</div>
@@ -10592,7 +10603,7 @@ function renderSchematic(m) {
         </div>
         ${scene.stage}
       </div>
-      ${scene.kpis ? `<div class="sc-kpis">${scene.kpis}</div>` : ""}
+      ${kpis ? `<div class="sc-kpis">${kpis}</div>` : ""}
     </div>
     ${todayOverview(m)}
     <div class="sfc-sections">${standardSections(m)}</div>`;
@@ -11169,6 +11180,8 @@ const THEME_CSS = {
     .sfc-section { border: 0; border-radius: 20px; }
     .sc-wrap { display: grid; grid-template-columns: minmax(0, 1fr); }
     @container (min-width: 560px) { .sc-wrap { grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); align-items: center; } }
+    .sc-wrap.solo { grid-template-columns: minmax(0, 1fr); }
+    .sc-wrap.solo .sc-stage { max-width: 640px; margin: 0 auto; }
     .sc-main { min-width: 0; padding: 18px 16px 0; }
     .sc-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-start; gap: 6px 10px; }
     .sc-title h1 { margin: 0 0 4px; font-size: clamp(18px, 4.6cqw, 26px); font-weight: 800; }
@@ -13080,9 +13093,9 @@ function editorStrings(hass, config) {
 
 // Switches: [config key, label key, value when on]; on unless set to false
 // (EDITOR_DEFAULT_ON) or off unless set (the rest).
-const EDITOR_DEFAULT_ON = ["show_solar", "show_battery", "battery_day", "show_chart", "show_weather", "show_self_sufficiency", "show_self_use", "show_savings", "show_co2", "show_yield", "animation"];
+const EDITOR_DEFAULT_ON = ["show_key_figures", "show_solar", "show_battery", "battery_day", "show_chart", "show_weather", "show_self_sufficiency", "show_self_use", "show_savings", "show_co2", "show_yield", "animation"];
 const EDITOR_SWITCH_GROUPS = {
-  look: [["clear_flow", "editorClearFlow"], ["wide", "editorWide"], ["background", "editorGlass", "glass"], ["animation", "editorAnimation"], ["load_fonts", "editorFonts"], ["collapsible", "editorCollapsible"], ["show_chart", "editorShowChart"], ["show_weather", "editorShowWeather"]],
+  look: [["clear_flow", "editorClearFlow"], ["show_key_figures", "editorShowKeyFigures"], ["wide", "editorWide"], ["background", "editorGlass", "glass"], ["animation", "editorAnimation"], ["load_fonts", "editorFonts"], ["collapsible", "editorCollapsible"], ["show_chart", "editorShowChart"], ["show_weather", "editorShowWeather"]],
   install: [["show_solar", "editorSolar"], ["show_battery", "editorBattery"], ["battery_day", "editorBatteryDay"], ["panels_average", "editorPanelsAverage", "per_string"]],
   summary: [["show_self_sufficiency", "editorShowSelfSufficiency"], ["show_self_use", "editorShowSelfUse"], ["show_savings", "editorShowSavings"], ["show_costs", "editorShowCosts"], ["show_co2", "editorShowCo2"], ["show_yield", "editorShowYield"], ["show_insights", "editorInsights"]],
   sensors: [["invert_grid", "editorInvertGrid"], ["invert_battery", "editorInvertBattery"]],

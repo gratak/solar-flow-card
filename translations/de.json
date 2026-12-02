@@ -227,6 +227,7 @@
   "editorPriceWindow": "Günstigste Stunden am Stück anzeigen (Standard 3)",
   "editorShowEnergy": "Energie anzeigen",
   "editorShowChart": "Diagramm anzeigen",
+  "editorShowKeyFigures": "Schema: Kennzahlen neben der Zeichnung (Autarkie, Eigenverbrauch, Akku, PV-Überschuss)",
   "editorShowForecast": "Batterieprognose anzeigen",
   "editorShowSystem": "Anlage (Phasen, Wechselrichter-Last, Batterie)",
   "editorShowPanels": "Module anzeigen (Optimierer)",

@@ -227,6 +227,7 @@
   "editorPriceWindow": "Goedkoopste uren op rij om aan te wijzen (standaard 3)",
   "editorShowEnergy": "Toon energie",
   "editorShowChart": "Toon grafiek",
+  "editorShowKeyFigures": "Schema: kerncijfers naast de tekening (zelfvoorziening, eigen verbruik, batterij, PV-overschot)",
   "editorShowForecast": "Toon batterijvoorspelling",
   "editorShowSystem": "Installatie (fasen, omvormerbelasting, batterij)",
   "editorShowPanels": "Toon panelen (optimizers)",
