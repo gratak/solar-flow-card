@@ -91,6 +91,7 @@ const TRANSLATIONS = {
     "evCar": "car",
     "evShort": "EV",
     "heatPump": "Heat pump",
+    "device": "Device",
     "periodToday": "Today",
     "period3d": "Last 3 days",
     "period7d": "Last 7 days",
@@ -557,6 +558,12 @@ const TRANSLATIONS = {
     "editorEvMirror": "Mirror the picture (a car facing the other way)",
     "editorHeatPump": "Heat pump (Diorama, Schematic)",
     "editorHeatPumpHint": "The heat pump beside the house in the Diorama and Schematic, with its power and a line from the house while it runs.",
+    "editorDevices": "More devices (Schematic)",
+    "editorDevicesHint": "Up to three more things you charge, such as e-bikes or a scooter, in a row under the home in the Schematic theme, each with its power, its battery level and your own picture (for example /local/bike.webp, with a transparent background) or an icon.",
+    "editorDevPower": "Charging power",
+    "editorDevSoc": "Battery level",
+    "editorDevImage": "Picture",
+    "editorDevIcon": "Icon (without a picture)",
     "editorHpPower": "Power",
     "editorAdd": "Add",
     "editorRemove": "Remove",
@@ -688,6 +695,7 @@ const TRANSLATIONS = {
     "evCar": "Auto",
     "evShort": "EV",
     "heatPump": "Wärmepumpe",
+    "device": "Gerät",
     "periodToday": "Heute",
     "period3d": "Letzte 3 Tage",
     "period7d": "Letzte 7 Tage",
@@ -1154,6 +1162,12 @@ const TRANSLATIONS = {
     "editorEvMirror": "Bild spiegeln (Auto in die andere Richtung)",
     "editorHeatPump": "Wärmepumpe (Diorama, Schema)",
     "editorHeatPumpHint": "Die Wärmepumpe neben dem Haus in Diorama und Schema, mit ihrer Leistung und einer Linie vom Haus, solange sie läuft.",
+    "editorDevices": "Weitere Geräte (Schema)",
+    "editorDevicesHint": "Bis zu drei weitere Geräte, die geladen werden, etwa E-Bikes oder ein Roller, in einer Reihe unter dem Haus im Thema Schema, jedes mit seiner Leistung, seinem Akkustand und einem eigenen Bild (zum Beispiel /local/bike.webp, mit transparentem Hintergrund) oder einem Symbol.",
+    "editorDevPower": "Ladeleistung",
+    "editorDevSoc": "Akkustand",
+    "editorDevImage": "Bild",
+    "editorDevIcon": "Symbol (ohne Bild)",
     "editorHpPower": "Leistung",
     "editorAdd": "Hinzufügen",
     "editorRemove": "Entfernen",
@@ -1285,6 +1299,7 @@ const TRANSLATIONS = {
     "evCar": "coche",
     "evShort": "EV",
     "heatPump": "Bomba de calor",
+    "device": "Dispositivo",
     "periodToday": "Hoy",
     "period3d": "Últimos 3 días",
     "period7d": "Últimos 7 días",
@@ -1751,6 +1766,12 @@ const TRANSLATIONS = {
     "editorEvMirror": "Reflejar la imagen (coche mirando al otro lado)",
     "editorHeatPump": "Bomba de calor (Diorama, Esquema)",
     "editorHeatPumpHint": "La bomba de calor junto a la casa en Diorama y Esquema, con su potencia y una línea desde la casa mientras funciona.",
+    "editorDevices": "Más dispositivos (Esquema)",
+    "editorDevicesHint": "Hasta tres cosas más que cargas, como bicicletas eléctricas o un patinete, en una fila bajo la casa en el tema Esquema, cada una con su potencia, su nivel de batería y tu propia imagen (por ejemplo /local/bici.webp, con fondo transparente) o un icono.",
+    "editorDevPower": "Potencia de carga",
+    "editorDevSoc": "Nivel de batería",
+    "editorDevImage": "Imagen",
+    "editorDevIcon": "Icono (sin imagen)",
     "editorHpPower": "Potencia",
     "editorAdd": "Añadir",
     "editorRemove": "Quitar",
@@ -1882,6 +1903,7 @@ const TRANSLATIONS = {
     "evCar": "voiture",
     "evShort": "EV",
     "heatPump": "Pompe à chaleur",
+    "device": "Appareil",
     "periodToday": "Aujourd'hui",
     "period3d": "3 derniers jours",
     "period7d": "7 derniers jours",
@@ -2348,6 +2370,12 @@ const TRANSLATIONS = {
     "editorEvMirror": "Retourner l'image (voiture tournée dans l'autre sens)",
     "editorHeatPump": "Pompe à chaleur (Diorama, Schéma)",
     "editorHeatPumpHint": "La pompe à chaleur à côté de la maison dans Diorama et Schéma, avec sa puissance et une ligne depuis la maison quand elle fonctionne.",
+    "editorDevices": "Autres appareils (Schéma)",
+    "editorDevicesHint": "Jusqu’à trois autres appareils que vous rechargez, comme des vélos électriques ou une trottinette, sur une rangée sous la maison dans le thème Schéma, chacun avec sa puissance, son niveau de batterie et votre propre image (par exemple /local/velo.webp, sur fond transparent) ou une icône.",
+    "editorDevPower": "Puissance de charge",
+    "editorDevSoc": "Niveau de batterie",
+    "editorDevImage": "Image",
+    "editorDevIcon": "Icône (sans image)",
     "editorHpPower": "Puissance",
     "editorAdd": "Ajouter",
     "editorRemove": "Supprimer",
@@ -2479,6 +2507,7 @@ const TRANSLATIONS = {
     "evCar": "auto",
     "evShort": "EV",
     "heatPump": "Pompa di calore",
+    "device": "Dispositivo",
     "periodToday": "Oggi",
     "period3d": "Ultimi 3 giorni",
     "period7d": "Ultimi 7 giorni",
@@ -2945,6 +2974,12 @@ const TRANSLATIONS = {
     "editorEvMirror": "Rifletti l'immagine (auto rivolta dall'altra parte)",
     "editorHeatPump": "Pompa di calore (Diorama, Schema)",
     "editorHeatPumpHint": "La pompa di calore accanto alla casa in Diorama e Schema, con la sua potenza e una linea dalla casa mentre è in funzione.",
+    "editorDevices": "Altri dispositivi (Schema)",
+    "editorDevicesHint": "Fino a tre altre cose che ricarichi, come e-bike o un monopattino, in una fila sotto la casa nel tema Schema, ognuna con la sua potenza, il livello della batteria e la tua immagine (per esempio /local/bici.webp, con sfondo trasparente) o un’icona.",
+    "editorDevPower": "Potenza di ricarica",
+    "editorDevSoc": "Livello batteria",
+    "editorDevImage": "Immagine",
+    "editorDevIcon": "Icona (senza immagine)",
     "editorHpPower": "Potenza",
     "editorAdd": "Aggiungi",
     "editorRemove": "Rimuovi",
@@ -3076,6 +3111,7 @@ const TRANSLATIONS = {
     "evCar": "auto",
     "evShort": "EV",
     "heatPump": "Warmtepomp",
+    "device": "Apparaat",
     "periodToday": "Vandaag",
     "period3d": "Afgelopen 3 dagen",
     "period7d": "Afgelopen 7 dagen",
@@ -3542,6 +3578,12 @@ const TRANSLATIONS = {
     "editorEvMirror": "Afbeelding spiegelen (auto de andere kant op)",
     "editorHeatPump": "Warmtepomp (Diorama, Schema)",
     "editorHeatPumpHint": "De warmtepomp naast het huis in Diorama en Schema, met haar vermogen en een lijn vanaf het huis zolang ze draait.",
+    "editorDevices": "Meer apparaten (Schema)",
+    "editorDevicesHint": "Tot drie andere dingen die je oplaadt, zoals e-bikes of een scooter, in een rij onder het huis in het thema Schema, elk met zijn vermogen, zijn batterijniveau en je eigen afbeelding (bijvoorbeeld /local/fiets.webp, met een transparante achtergrond) of een pictogram.",
+    "editorDevPower": "Laadvermogen",
+    "editorDevSoc": "Batterijniveau",
+    "editorDevImage": "Afbeelding",
+    "editorDevIcon": "Pictogram (zonder afbeelding)",
     "editorHpPower": "Vermogen",
     "editorAdd": "Toevoegen",
     "editorRemove": "Verwijderen",
@@ -3673,6 +3715,7 @@ const TRANSLATIONS = {
     "evCar": "auto",
     "evShort": "EV",
     "heatPump": "Pompa ciepła",
+    "device": "Urządzenie",
     "periodToday": "Dziś",
     "period3d": "Ostatnie 3 dni",
     "period7d": "Ostatnie 7 dni",
@@ -4139,6 +4182,12 @@ const TRANSLATIONS = {
     "editorEvMirror": "Odbij obrazek (auto zwrócone w drugą stronę)",
     "editorHeatPump": "Pompa ciepła (Diorama, Schemat)",
     "editorHeatPumpHint": "Pompa ciepła obok domu w Dioramie i Schemacie, z jej mocą i linią od domu, gdy pracuje.",
+    "editorDevices": "Więcej urządzeń (Schemat)",
+    "editorDevicesHint": "Do trzech kolejnych ładowanych urządzeń, np. rowery elektryczne lub hulajnoga, w rzędzie pod domem w motywie Schemat, każde z mocą, poziomem baterii i własnym obrazkiem (np. /local/rower.webp, z przezroczystym tłem) lub ikoną.",
+    "editorDevPower": "Moc ładowania",
+    "editorDevSoc": "Poziom baterii",
+    "editorDevImage": "Obrazek",
+    "editorDevIcon": "Ikona (bez obrazka)",
     "editorHpPower": "Moc",
     "editorAdd": "Dodaj",
     "editorRemove": "Usuń",
@@ -4270,6 +4319,7 @@ const TRANSLATIONS = {
     "evCar": "carro",
     "evShort": "EV",
     "heatPump": "Bomba de calor",
+    "device": "Dispositivo",
     "periodToday": "Hoje",
     "period3d": "Últimos 3 dias",
     "period7d": "Últimos 7 dias",
@@ -4736,6 +4786,12 @@ const TRANSLATIONS = {
     "editorEvMirror": "Espelhar a imagem (carro virado para o outro lado)",
     "editorHeatPump": "Bomba de calor (Diorama, Esquema)",
     "editorHeatPumpHint": "A bomba de calor ao lado da casa no Diorama e no Esquema, com a sua potência e uma linha a partir da casa enquanto funciona.",
+    "editorDevices": "Mais dispositivos (Esquema)",
+    "editorDevicesHint": "Até três outras coisas que carrega, como bicicletas elétricas ou uma trotinete, numa fila por baixo da casa no tema Esquema, cada uma com a sua potência, o nível da bateria e a sua própria imagem (por exemplo /local/bicicleta.webp, com fundo transparente) ou um ícone.",
+    "editorDevPower": "Potência de carga",
+    "editorDevSoc": "Nível da bateria",
+    "editorDevImage": "Imagem",
+    "editorDevIcon": "Ícone (sem imagem)",
     "editorHpPower": "Potência",
     "editorAdd": "Adicionar",
     "editorRemove": "Remover",
@@ -6457,6 +6513,29 @@ function heatPumpData(hass, config) {
     active: isNum(power) && power > ACTIVE_W,
     entityId: hp.power,
   };
+}
+
+// More devices to charge (`devices: [{ name, power, soc, image, icon }]`,
+// up to three), each with its own picture or icon, in a row under the home in
+// the Schematic theme (#173): e-bikes, a scooter, a second car, a mower.
+const MAX_DEVICES = 3;
+function devicesData(hass, config) {
+  if (!Array.isArray(config.devices)) return [];
+  const states = hass?.states || {};
+  return config.devices.filter((d) => d && typeof d === "object").slice(0, MAX_DEVICES).map((d) => {
+    const power = typeof d.power === "string" && states[d.power] ? wattsOf(states[d.power]) : null;
+    const soc = typeof d.soc === "string" && states[d.soc] ? stateNumber(states[d.soc]) : null;
+    if (!isNum(power) && !isNum(soc)) return null;
+    return {
+      name: d.name ? String(d.name) : null,
+      power: isNum(power) ? Math.max(0, power) : null,
+      soc: isNum(soc) ? clamp(soc, 0, 100) : null,
+      charging: isNum(power) && power > ACTIVE_W,
+      entityId: (states[d.power] && d.power) || (states[d.soc] && d.soc) || null,
+      image: imageUrl(d.image),
+      icon: iconName(d.icon) || "mdi:power-plug-battery",
+    };
+  }).filter(Boolean);
 }
 
 // Payback (`payback: { cost, saved_before }` or `payback: <cost>`): the
@@ -10040,6 +10119,11 @@ function renderReactor(m) {
 // --------------------------------------------------------------------------
 const SC_W = 400;
 const SC_H = 346;
+// More devices (`devices:`) in a row under the home: the row's centre and
+// where each sits by how many there are.
+const SC_DEV_Y = 424;
+const SC_H_DEV = 496;
+const SC_DEV_X = { 1: [200], 2: [130, 270], 3: [80, 200, 320] };
 
 // The same isometric drawing as the classic Diorama, on a small scale: a
 // tile and the Diorama's own house, battery cabinet, pylon and solar panels.
@@ -10141,6 +10225,9 @@ function schematicScene(m) {
   const showBattery = m.config.showBattery;
   const P = { pv: [200, 58], grid: [80, 158], battery: [320, 158], home: [200, 274], ev: [322, 274], heatPump: [78, 274] };
   const hp = m.heatPump;
+  const devices = m.devices || [];
+  const devX = SC_DEV_X[devices.length] || [];
+  const H = devices.length ? SC_H_DEV : SC_H;
   const gridValue = live.importActive ? live.gridImport : live.exportActive ? live.gridExport : Math.abs(live.grid);
   // Each route: its path from the source towards the home, whether it is
   // live, whether the power runs the other way, the arrow at each end.
@@ -10150,6 +10237,9 @@ function schematicScene(m) {
     showBattery && { cls: "battery", d: "M272 158H218V218", on: live.chargeActive || live.dischargeActive, rev: live.chargeActive, to: [218, 218, "down"], back: [272, 158, "right"], from: [272, 158], fromBack: [218, 218] },
     m.ev && { cls: "load", d: "M234 278H272", on: m.ev.charging, rev: false, to: [272, 278, "right"], from: [234, 278] },
     hp && { cls: "load", d: "M166 278H128", on: hp.active, rev: false, to: [128, 278, "left"], from: [166, 278] },
+    // More devices in a row under the home, fed from a line below its value.
+    ...devices.map((d, i) => ({ cls: "load", d: `M200 346V362H${devX[i]}V${SC_DEV_Y - 50}`, on: d.charging, rev: false,
+      to: [devX[i], SC_DEV_Y - 50, "down"], from: [200, 346] })),
   ].filter(Boolean);
   const lines = routes.map((r) => {
     if (!r.on) return `<path class="sc-idle" d="${r.d}"/>`;
@@ -10166,9 +10256,16 @@ function schematicScene(m) {
     scTile(...P.home, "load") + SC_ICONS.home(...P.home, night),
     m.ev && scTile(...P.ev, "ev") + SC_ICONS.ev(...P.ev, m.ev, night || m.dark),
     hp && scTile(...P.heatPump, "load") + SC_ICONS.heatPump(...P.heatPump),
+    ...devices.map((d, i) => scTile(devX[i], SC_DEV_Y, "load")
+      + (d.image ? `<g class="sc-ic"><ellipse cx="${devX[i]}" cy="${SC_DEV_Y + 2}" rx="24" ry="7" fill="rgba(0,0,0,.16)"/>`
+        + `<image href="${escapeHtml(d.image)}" x="${devX[i] - 30}" y="${SC_DEV_Y - 44}" width="60" height="48" preserveAspectRatio="xMidYMax meet" ${night || m.dark ? 'opacity=".85"' : ""}/></g>` : "")),
   ].filter(Boolean).join("");
+  // A device without a picture shows its icon on the tile.
+  const pct = (v) => (v * 100).toFixed(1);
+  const icons = devices.map((d, i) => d.image ? "" : `
+    <span class="sc-dev-icon${d.charging ? " on" : ""}" style="left:${pct(devX[i] / SC_W)}%;top:${pct((SC_DEV_Y - 8) / H)}%"><ha-icon icon="${escapeHtml(d.icon)}"></ha-icon></span>`).join("");
   const value = ([x, y], cls, text, note, entityId) => `
-    <button class="sc-val ${cls}" style="left:${((x / SC_W) * 100).toFixed(1)}%;top:${(((y + 38) / SC_H) * 100).toFixed(1)}%" ${entityAttr(entityId)}>
+    <button class="sc-val ${cls}" style="left:${((x / SC_W) * 100).toFixed(1)}%;top:${(((y + 38) / H) * 100).toFixed(1)}%" ${entityAttr(entityId)}>
       <b>${escapeHtml(text)}</b>${note ? `<small>${escapeHtml(note)}</small>` : ""}</button>`;
   const values = [
     showSolar && value(P.pv, "pv", formatPower(live.solar, locale), "", m.ids.live.solar),
@@ -10177,6 +10274,9 @@ function schematicScene(m) {
     value(P.home, "load", formatPower(live.load, locale), "", m.ids.live.load),
     m.ev && value(P.ev, "load", m.ev.charging ? formatPower(m.ev.power, locale) : isNum(m.ev.soc) ? formatPercent(m.ev.soc, locale) : t.idle, t.evShort, m.ev.entityId),
     hp && value(P.heatPump, "load", formatPower(hp.power, locale), hp.name || t.heatPump, hp.entityId),
+    ...devices.map((d, i) => value([devX[i], SC_DEV_Y], "load",
+      d.charging ? formatPower(d.power, locale) : isNum(d.soc) ? formatPercent(d.soc, locale) : t.idle,
+      [d.name || t.device, d.charging && isNum(d.soc) ? formatPercent(d.soc, locale) : ""].filter(Boolean).join(" · "), d.entityId)),
   ].filter(Boolean).join("");
   // Today's key figures, as in an inverter maker's portal.
   const own = todayOwnShare(m);
@@ -10191,7 +10291,7 @@ function schematicScene(m) {
     isNum(balance) && kpi(balance < 0 ? "bad" : "good", `${balance < 0 ? "−" : "+"}${formatPower(Math.abs(balance), locale)}`, balance < 0 ? t.pvDeficit : t.pvSurplus, m.ids.live.solar),
   ].filter(Boolean).join("");
   return {
-    stage: `<div class="sc-stage"><svg viewBox="0 0 ${SC_W} ${SC_H}" aria-hidden="true"><g class="sc-tiles">${tiles}</g><g fill="none">${lines}</g></svg>${values}</div>`,
+    stage: `<div class="sc-stage" style="aspect-ratio:${SC_W} / ${H}"><svg viewBox="0 0 ${SC_W} ${H}" aria-hidden="true"><g class="sc-tiles">${tiles}</g><g fill="none">${lines}</g></svg>${icons}${values}</div>`,
     kpis,
   };
 }
@@ -10727,6 +10827,10 @@ const THEME_CSS = {
     .sc-clock { padding: 5px 10px; border-radius: 999px; background: color-mix(in srgb, var(--sfc-text) 8%, transparent); font-weight: 800; font-size: 12px; }
     .sc-temp { margin-left: 4px; padding: 0 0 0 6px; border: 0; border-left: 1px solid color-mix(in srgb, var(--sfc-text) 25%, transparent); background: none; color: inherit; font: inherit; }
     .sc-stage { position: relative; aspect-ratio: 400 / 346; }
+    .sc-dev-icon { position: absolute; transform: translate(-50%, -50%); display: grid; place-items: center; width: 11%; aspect-ratio: 1; border-radius: 50%;
+      background: var(--sfc-tile-bg); color: var(--sfc-muted); box-shadow: 0 2px 6px rgba(30,60,90,.18); pointer-events: none; }
+    .sc-dev-icon.on { color: var(--sfc-load); }
+    .sc-dev-icon ha-icon { --mdc-icon-size: 62%; display: flex; width: 62%; height: 62%; }
     .sc-stage > svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
     .sc-tile { --c: var(--sfc-load); } .sc-tile.pv { --c: var(--sfc-pv); } .sc-tile.grid { --c: var(--sfc-grid); } .sc-tile.battery { --c: var(--sfc-battery); }
     .sc-tile .top { fill: color-mix(in srgb, var(--c) 34%, var(--sc-base)); }
@@ -12188,6 +12292,7 @@ class SolarFlowCard extends HTMLElement {
       const custom = customSections(this._hass, config);
       const ev = theme === "diorama" || theme === "schematic" ? evData(this._hass, config) : null;
       const heatPump = theme === "schematic" || theme === "diorama" ? heatPumpData(this._hass, config) : null;
+      const devices = theme === "schematic" ? devicesData(this._hass, config) : [];
       const consumerSensors = consumerList(this._hass, config);
       const consumerStats = consumerSensors.some((item) => item.energy) && typeof this._hass.callWS === "function"
         ? this._fetch(`consumers|${consumerSensors.map((item) => item.energy || "").join("+")}|${new Date().toDateString()}`, 5 * 60000, () => loadConsumersToday(this._hass, consumerSensors)).data
@@ -12238,6 +12343,8 @@ class SolarFlowCard extends HTMLElement {
         priceChart && [priceChart.nowAt, priceChart.current, priceChart.hours.length, priceChart.window?.from, pvHours?.size],
         custom.map((c) => c.items.map((item) => item.state)),
         ev && [Math.round(ev.power || 0), ev.soc],
+        heatPump && Math.round(heatPump.power || 0),
+        devices.map((d) => [Math.round(d.power || 0), d.soc]),
         gridGuard && [Math.round(gridGuard.max * 10), Math.round(gridGuard.minutes)],
         batteryDay && [Math.round(batteryDay.low.soc), batteryDay.fullAt && Math.round(batteryDay.fullAt / 300000), batteryDay.reserveAt && Math.round(batteryDay.reserveAt / 300000)],
         consumers && [consumers.items.map((item) => [item.power, isNum(item.today) ? Math.round(item.today * 100) : null]), consumers.other],
@@ -12289,6 +12396,7 @@ class SolarFlowCard extends HTMLElement {
         custom,
         ev,
         heatPump,
+        devices,
         consumers,
         gridGuard,
         inverter,
@@ -13347,6 +13455,10 @@ class SolarFlowCardEditor extends HTMLElement {
           </div>
         </details>`;
       })()}
+      ${this._listHtml(t, "devices", t.editorDevices, t.editorDevicesHint, [
+        ["name", "text", t.editorItemName], ["power", "power", t.editorDevPower], ["soc", "soc", t.editorDevSoc],
+        ["image", "text", t.editorDevImage], ["icon", "text", t.editorDevIcon],
+      ])}
       ${this._listHtml(t, "consumers", t.editorConsumers, t.editorConsumersHint, [["name", "text", t.editorItemName], ["power", "power", t.editorConsPower], ["energy", "energy", t.editorConsEnergy]])}
       ${this._listHtml(t, "panels", t.editorPanels, t.editorPanelsHint, [["entity", "energy", t.editorPanelEnergy], ["power", "power", t.editorPanelPower], ["name", "text", t.editorItemName]])}`;
   }
@@ -13369,7 +13481,7 @@ class SolarFlowCardEditor extends HTMLElement {
             }).join("")}</div>
             <button type="button" class="link danger" data-remove="${group}.${i}">${escapeHtml(t.editorRemove)}</button>
           </div>`).join("")}
-        <button type="button" class="link" data-add="${group}">+ ${escapeHtml(t.editorAdd)}</button>
+        ${group === "devices" && items.length >= MAX_DEVICES ? "" : `<button type="button" class="link" data-add="${group}">+ ${escapeHtml(t.editorAdd)}</button>`}
       </details>`;
   }
 

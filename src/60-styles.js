@@ -495,6 +495,10 @@ const THEME_CSS = {
     .sc-clock { padding: 5px 10px; border-radius: 999px; background: color-mix(in srgb, var(--sfc-text) 8%, transparent); font-weight: 800; font-size: 12px; }
     .sc-temp { margin-left: 4px; padding: 0 0 0 6px; border: 0; border-left: 1px solid color-mix(in srgb, var(--sfc-text) 25%, transparent); background: none; color: inherit; font: inherit; }
     .sc-stage { position: relative; aspect-ratio: 400 / 346; }
+    .sc-dev-icon { position: absolute; transform: translate(-50%, -50%); display: grid; place-items: center; width: 11%; aspect-ratio: 1; border-radius: 50%;
+      background: var(--sfc-tile-bg); color: var(--sfc-muted); box-shadow: 0 2px 6px rgba(30,60,90,.18); pointer-events: none; }
+    .sc-dev-icon.on { color: var(--sfc-load); }
+    .sc-dev-icon ha-icon { --mdc-icon-size: 62%; display: flex; width: 62%; height: 62%; }
     .sc-stage > svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
     .sc-tile { --c: var(--sfc-load); } .sc-tile.pv { --c: var(--sfc-pv); } .sc-tile.grid { --c: var(--sfc-grid); } .sc-tile.battery { --c: var(--sfc-battery); }
     .sc-tile .top { fill: color-mix(in srgb, var(--c) 34%, var(--sc-base)); }
