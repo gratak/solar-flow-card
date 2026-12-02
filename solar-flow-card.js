@@ -8004,7 +8004,7 @@ function comparisonHtml(m) {
 
 // The sections below a theme's main view, and the `sections:` option that
 // picks and orders them. `flow`, `today`, `sources` and `production` are
-// parts of the themes' main view (the last three in Diorama and Aurora).
+// parts of the themes' main view (the last three in Diorama, Aurora and Schematic).
 const SECTION_HTML = {
   inverter: inverterHtml,
   forecast: forecastHtml,
@@ -8942,7 +8942,7 @@ function showroomScene(m, night) {
 
 // The day so far below the scene: today's tiles (`today`) and where the
 // home's power came from (`sources`) and where today's solar went
-// (`production`). Diorama and Aurora (#163).
+// (`production`). Diorama, Aurora and Schematic (#163, #173).
 function todayOverview(m) {
   const { t, locale } = m;
   const when = batteryWhen(m);
@@ -10212,6 +10212,7 @@ function renderSchematic(m) {
       </div>
       ${scene.kpis ? `<div class="sc-kpis">${scene.kpis}</div>` : ""}
     </div>
+    ${todayOverview(m)}
     <div class="sfc-sections">${standardSections(m)}</div>`;
 }
 
@@ -10695,6 +10696,33 @@ function colorCss(config) {
   return rules.length ? `\n  ha-card.sfc.sfc.sfc { ${rules.join(" ")} }\n` : "";
 }
 
+// Today's tiles and the where-from and where-to bars under the scene, in
+// the Diorama and Schematic themes (#163, #173).
+const DIO_TODAY_CSS = `
+    .dio-bottom { padding: 16px; }
+    .dio-chips { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+    .dio-chip { min-width: 0; padding: 12px; border: 0; border-radius: 18px; text-align: left; background: #f3f7fb; }
+    .dio-chip.sun { background: #fff6dc; } .dio-chip.grid { background: #e6eefc; } .dio-chip.bat { background: #e3f7ee; } .dio-chip.home { background: #fde9e4; }
+    .dio-chip small { display: block; font-size: 11px; font-weight: 700; color: #6a7d92; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .dio-chip b { display: block; margin-top: 2px; font-size: clamp(15px, 3.8cqw, 20px); font-weight: 800; }
+    .dio-chip em { display: block; margin-top: 1px; font-size: 11px; font-style: normal; font-weight: 700; color: #b07a12; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .dio-share { margin-top: 14px; }
+    .dio-share header { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 8px; font-size: 12px; font-weight: 800; }
+    .dio-share header span { color: #6a7d92; font-weight: 700; white-space: nowrap; }
+    .dio-track { height: 14px; margin-top: 7px; display: flex; overflow: hidden; border-radius: 999px; background: #eef2f6; }
+    .dio-track .pv { background: var(--sfc-pv); } .dio-track .battery { background: var(--sfc-battery); } .dio-track .grid { background: var(--sfc-grid); } .dio-track .vstore { background: #3cc5d6; }
+    .dio-track .load { background: var(--sfc-load); } .dio-legend .load::before { background: var(--sfc-load); }
+    .dio-legend { display: flex; flex-wrap: wrap; gap: 2px 12px; margin-top: 6px; font-size: 11px; font-weight: 700; color: #6a7d92; }
+    .dio-legend span::before { content: ""; display: inline-block; width: 8px; height: 8px; margin-right: 5px; border-radius: 50%; background: currentColor; }
+    .dio-legend .pv::before { background: var(--sfc-pv); } .dio-legend .battery::before { background: var(--sfc-battery); } .dio-legend .vstore::before { background: #3cc5d6; } .dio-legend .grid::before { background: var(--sfc-grid); }
+    .sfc.dark .dio-chip small, .sfc.dark .dio-share header span, .sfc.dark .dio-legend { color: #93a4b8; }
+    .sfc.dark .dio-chip { background: #1b2532; color: #e6edf5; }
+    .sfc.dark .dio-chip.sun { background: #2e2716; } .sfc.dark .dio-chip.grid { background: #1a2540; }
+    .sfc.dark .dio-chip.bat { background: #15302a; } .sfc.dark .dio-chip.home { background: #33201f; }
+    .sfc.dark .dio-chip em { color: #f0b84a; }
+    .sfc.dark .dio-track { background: #2a3746; }
+`;
+
 const THEME_CSS = {
   // -------------------------------------------------------------- Schematic
   schematic: `
@@ -10750,6 +10778,8 @@ const THEME_CSS = {
     .sc-kpi b { font-size: clamp(16px, 4cqw, 20px); font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .sc-kpi small { font-size: 12px; font-weight: 700; color: var(--sfc-muted); overflow-wrap: anywhere; }
     .sc-kpi.bad b { color: var(--sfc-bad, #d64545); } .sc-kpi.good b { color: var(--sfc-good, #1f9d55); }
+    ${DIO_TODAY_CSS}
+    .dio-bottom { padding: 4px 16px 16px; }
   `,
   // ---------------------------------------------------------------- Diorama
   diorama: `
@@ -10846,22 +10876,6 @@ const THEME_CSS = {
     .dio-pill i.pv { background: var(--sfc-pv); } .dio-pill i.battery { background: var(--sfc-battery); }
     .dio-pill i.grid { background: var(--sfc-grid); } .dio-pill i.load { background: var(--sfc-load); }
     .dio-pill small { font-weight: 700; color: #6a7d92; }
-    .dio-bottom { padding: 16px; }
-    .dio-chips { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
-    .dio-chip { min-width: 0; padding: 12px; border: 0; border-radius: 18px; text-align: left; background: #f3f7fb; }
-    .dio-chip.sun { background: #fff6dc; } .dio-chip.grid { background: #e6eefc; } .dio-chip.bat { background: #e3f7ee; } .dio-chip.home { background: #fde9e4; }
-    .dio-chip small { display: block; font-size: 11px; font-weight: 700; color: #6a7d92; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .dio-chip b { display: block; margin-top: 2px; font-size: clamp(15px, 3.8cqw, 20px); font-weight: 800; }
-    .dio-chip em { display: block; margin-top: 1px; font-size: 11px; font-style: normal; font-weight: 700; color: #b07a12; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .dio-share { margin-top: 14px; }
-    .dio-share header { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 8px; font-size: 12px; font-weight: 800; }
-    .dio-share header span { color: #6a7d92; font-weight: 700; white-space: nowrap; }
-    .dio-track { height: 14px; margin-top: 7px; display: flex; overflow: hidden; border-radius: 999px; background: #eef2f6; }
-    .dio-track .pv { background: var(--sfc-pv); } .dio-track .battery { background: var(--sfc-battery); } .dio-track .grid { background: var(--sfc-grid); } .dio-track .vstore { background: #3cc5d6; }
-    .dio-track .load { background: var(--sfc-load); } .dio-legend .load::before { background: var(--sfc-load); }
-    .dio-legend { display: flex; flex-wrap: wrap; gap: 2px 12px; margin-top: 6px; font-size: 11px; font-weight: 700; color: #6a7d92; }
-    .dio-legend span::before { content: ""; display: inline-block; width: 8px; height: 8px; margin-right: 5px; border-radius: 50%; background: currentColor; }
-    .dio-legend .pv::before { background: var(--sfc-pv); } .dio-legend .battery::before { background: var(--sfc-battery); } .dio-legend .vstore::before { background: #3cc5d6; } .dio-legend .grid::before { background: var(--sfc-grid); }
     .sfc-section { border: 0; border-radius: 20px; }
     .sfc-flow { --sfc-dash: 1 9; }
     /* dark_mode: the same scene with the card around it in night colours. */
@@ -10874,13 +10888,9 @@ const THEME_CSS = {
       --sfc-shadow: 0 18px 50px rgba(0,0,0,.45);
     }
     .sfc.dark .dio-pill { background: rgba(20, 28, 39, .9); color: #e6edf5; box-shadow: 0 6px 16px rgba(0,0,0,.35); }
-    .sfc.dark .dio-pill small, .sfc.dark .dio-chip small, .sfc.dark .dio-share header span, .sfc.dark .dio-legend { color: #93a4b8; }
-    .sfc.dark .dio-chip { background: #1b2532; color: #e6edf5; }
-    .sfc.dark .dio-chip.sun { background: #2e2716; } .sfc.dark .dio-chip.grid { background: #1a2540; }
-    .sfc.dark .dio-chip.bat { background: #15302a; } .sfc.dark .dio-chip.home { background: #33201f; }
-    .sfc.dark .dio-chip em { color: #f0b84a; }
-    .sfc.dark .dio-track { background: #2a3746; }
+    .sfc.dark .dio-pill small { color: #93a4b8; }
     .sfc.dark .dio-clock, .sfc.dark .dio-title .sfc-badge { background: rgba(10, 16, 26, .45); }
+    ${DIO_TODAY_CSS}
   `,
   // ----------------------------------------------------------------- Aurora
   aurora: `
@@ -13288,7 +13298,7 @@ class SolarFlowCardEditor extends HTMLElement {
       <div class="sections">${rows.map(({ id, on }, i) => `
         <div class="section ${on ? "" : "off"}">
           <input type="checkbox" data-section="${id}" ${on ? "checked" : ""} aria-label="${escapeHtml(this._sectionName(t, id))}" />
-          <span>${escapeHtml(this._sectionName(t, id))}${["today", "sources", "production"].includes(id) ? ` <small>(Diorama, Aurora)</small>` : ""}</span>
+          <span>${escapeHtml(this._sectionName(t, id))}${["today", "sources", "production"].includes(id) ? ` <small>(Diorama, Aurora, Schematic)</small>` : ""}</span>
           ${collapsible && on && (SECTION_HTML[id] || isCustomId(id)) && id !== "inverter" ? `<label class="fold"><input type="checkbox" data-fold="${id}" ${collapsed.includes(id) ? "checked" : ""} /> ${escapeHtml(t.editorFolded)}</label>` : ""}
           ${on ? `<button type="button" data-move="${i}" data-dir="-1" title="${escapeHtml(t.editorUp)}" ${i === 0 ? "disabled" : ""}>↑</button>
           <button type="button" data-move="${i}" data-dir="1" title="${escapeHtml(t.editorDown)}" ${!rows[i + 1]?.on ? "disabled" : ""}>↓</button>` : ""}

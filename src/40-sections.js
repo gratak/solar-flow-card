@@ -594,7 +594,7 @@ function comparisonHtml(m) {
 
 // The sections below a theme's main view, and the `sections:` option that
 // picks and orders them. `flow`, `today`, `sources` and `production` are
-// parts of the themes' main view (the last three in Diorama and Aurora).
+// parts of the themes' main view (the last three in Diorama, Aurora and Schematic).
 const SECTION_HTML = {
   inverter: inverterHtml,
   forecast: forecastHtml,

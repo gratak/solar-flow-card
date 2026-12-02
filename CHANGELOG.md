@@ -2,6 +2,7 @@
 
 ## 2.3.0-beta.2
 
+- **Today's overview in the Schematic theme** ([#173](https://github.com/gratak/solar-flow-card/issues/173)): the three "today" tiles and the "Where today's home power comes from" bar now show under the Schematic too, as in the Diorama, and "Where today's solar went" when `sections` lists `production`. Each can be switched off under Sections in the editor.
 - **Glass on a dark dashboard** ([#173](https://github.com/gratak/solar-flow-card/issues/173)): with `background: glass`, the light Schematic, Diorama and Paper themes turned a muddy grey on a dark dashboard, and their small labels lost their contrast. Their glass is now a nearly solid frosted white, so they keep their light look and stay readable over any background. With `dark_mode`, the glass is dark as before.
 
 ## 2.3.0-beta.1
