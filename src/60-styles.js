@@ -116,6 +116,17 @@ const BASE_CSS = `
   .sfc-prices-chart i.win::after { content: ""; position: absolute; left: -1px; right: -1px; bottom: -4px; height: 2px; background: var(--sfc-text); }
   .sfc-prices-window { color: var(--sfc-text); font-weight: 600; }
   .sfc-prices-chart i.day { margin-left: 5px; }
+  .sfc-prices-chart.fine { gap: 0; }
+  .sfc-prices-chart.fine i b { left: .5px; right: .5px; border-radius: 1px 1px 0 0; }
+  .sfc-prices-chart.fine i.neg b { border-radius: 0 0 1px 1px; }
+  .sfc-prices-chart.fine i.day, .sfc-prices-chart.lined i.day { margin-left: 0; }
+  .sfc-prices-chart.fine i.day::before, .sfc-prices-chart.lined i.day::before { left: 0; }
+  .sfc-prices-line { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
+  .sfc-prices-line polyline { fill: none; stroke: var(--sfc-text); stroke-width: 2; stroke-linejoin: round; vector-effect: non-scaling-stroke; opacity: .8; }
+  .sfc-prices-legend { display: flex; gap: 12px; margin-top: 4px; color: var(--sfc-muted); font-size: 11px; }
+  .sfc-prices-legend span::before { content: ""; display: inline-block; width: 10px; height: 8px; margin-right: 5px; border-radius: 2px; vertical-align: 0;
+    background: linear-gradient(90deg, hsl(120 68% 47%), hsl(60 68% 47%), hsl(0 68% 47%)); }
+  .sfc-prices-legend .buy::before { height: 2px; vertical-align: 3px; background: var(--sfc-text); }
   .sfc-prices-chart i.day::before { content: ""; position: absolute; left: -4px; top: 0; bottom: 0; border-left: 1px dashed var(--sfc-border); }
   .sfc-prices-axis { position: relative; height: 15px; margin-top: 3px; color: var(--sfc-muted); font-size: 10px; }
   .sfc-prices-axis span { position: absolute; top: 0; white-space: nowrap; }

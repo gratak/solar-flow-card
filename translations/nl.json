@@ -548,6 +548,8 @@
   "editorPriceUnit": "Eenheid {unit}: verwacht een prijs per kWh of MWh (bijv. EUR/kWh).",
   "editorPriceNoStats": "Geen state_class: Home Assistant bewaart geen uurhistorie van deze prijs, dus voor elk uur wordt de huidige prijs gebruikt.",
   "pricesTitle": "Energieprijzen",
+  "pricesBuy": "Inkoop",
+  "pricesSell": "Verkoop",
   "priceNow": "nu {price}",
   "pricesAhead": "Komende uren – goedkoopst: {cheap} ({cheapPrice}) · duurst: {dear} ({dearPrice})",
   "pricesWindow": "Goedkoopste {n} u op rij: {from}–{to} (gemiddeld {price})",

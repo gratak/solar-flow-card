@@ -788,83 +788,146 @@ function effectivePrices(hass, config) {
   return prices;
 }
 
-// Hourly prices for the price chart, from the attributes of the price
-// sensor (the export price's, else the import price's). Reads the common
-// formats: lists of { start, price } items (ProfitEMS "prices", Nord Pool
-// "raw_today", Tibber, PSE RCE…) and lists of plain numbers per day
-// ("today", "tomorrow"). Quarter-hour prices are averaged per hour.
+// Prices for the price chart, from the attributes of the price sensors.
+// Reads the common formats: lists of { start, price } items (ProfitEMS
+// "prices", Nord Pool "raw_today", Tibber, PSE RCE, OTE…) and lists of plain
+// numbers per day ("today", "tomorrow"). Each price keeps its own interval:
+// an hour, half an hour or a quarter of an hour (#187), also mixed (hourly
+// tomorrow, quarter-hourly today).
 const PRICE_START_KEYS = ["start", "start_time", "starts_at", "startsAt", "period_start", "time", "datetime", "from"];
+const PRICE_END_KEYS = ["end", "end_time", "ends_at", "endsAt", "period_end", "till"];
 const PRICE_VALUE_KEYS = ["price", "value", "price_per_kwh", "total"];
+const PRICE_STEPS = [15, 30, 60];
+// How far back Home Assistant's 5-minute statistics reach (kept 10 days).
+const FINE_STATS_DAYS = 9;
 
-function priceChartData(hass, config, now = new Date()) {
-  const effective = effectivePrices(hass, config);
-  const setting = [effective.export, effective.import].find((p) => p?.entity);
-  const stateObj = setting && hass?.states?.[setting.entity];
-  if (!stateObj) return null;
-  const scale = priceScale(stateObj);
-  const attrs = stateObj.attributes || {};
-  const byHour = new Map();
-  const put = (ms, value) => {
-    if (!Number.isFinite(ms) || !isNum(value)) return;
-    const hour = new Date(ms);
-    hour.setMinutes(0, 0, 0);
-    const slot = byHour.get(hour.getTime()) || { sum: 0, n: 0 };
-    slot.sum += value * scale;
-    slot.n += 1;
-    byHour.set(hour.getTime(), slot);
-  };
+// Each listed price with the instant it starts and ends.
+function priceItems(stateObj, now = new Date()) {
+  const attrs = stateObj?.attributes || {};
+  const items = [];
   for (const value of Object.values(attrs)) {
     if (!Array.isArray(value) || !value.length || typeof value[0] !== "object" || value[0] === null) continue;
+    const list = [];
     for (const item of value) {
       const startKey = PRICE_START_KEYS.find((k) => item?.[k] !== undefined);
       const valueKey = PRICE_VALUE_KEYS.find((k) => isNum(Number.parseFloat(item?.[k])));
-      if (startKey && valueKey) put(Date.parse(item[startKey]), Number.parseFloat(item[valueKey]));
+      const start = startKey ? Date.parse(item[startKey]) : NaN;
+      if (!valueKey || !Number.isFinite(start)) continue;
+      const endKey = PRICE_END_KEYS.find((k) => item?.[k] !== undefined);
+      list.push({ start, end: endKey ? Date.parse(item[endKey]) : NaN, value: Number.parseFloat(item[valueKey]) });
     }
+    list.sort((a, b) => a.start - b.start);
+    // Without an end, a price lasts until the next one, the last one as long
+    // as the shortest gap in its list (at most an hour).
+    const gaps = list.slice(1).map((it, k) => it.start - list[k].start).filter((g) => g > 0);
+    const gap = Math.min(3600000, ...gaps);
+    list.forEach((it, k) => {
+      if (Number.isFinite(it.end) && it.end > it.start) return;
+      const next = list[k + 1];
+      it.end = next && next.start > it.start && next.start - it.start <= 3600000 ? next.start : it.start + gap;
+    });
+    items.push(...list);
   }
-  if (!byHour.size) {
+  if (!items.length) {
     for (const [key, offset] of [["today", 0], ["tomorrow", 1]]) {
       const list = attrs[key];
       if (!Array.isArray(list) || !list.length || !list.every((v) => v === null || isNum(Number.parseFloat(v)))) continue;
+      // The day's real length: 23 or 25 hours when the clocks change.
       const base = startOfDay(addDays(now, offset)).getTime();
-      const step = (24 * 3600000) / list.length;
-      list.forEach((v, i) => v !== null && put(base + i * step, Number.parseFloat(v)));
+      const step = (startOfDay(addDays(now, offset + 1)).getTime() - base) / list.length;
+      list.forEach((v, k) => v !== null && items.push({ start: base + k * step, end: base + (k + 1) * step, value: Number.parseFloat(v) }));
     }
   }
+  return items;
+}
+
+// The interval of a sensor's prices in minutes: 15, 30 or 60.
+function priceStep(items) {
+  const shortest = Math.min(Infinity, ...items.map((it) => it.end - it.start).filter((d) => d > 0));
+  return PRICE_STEPS.find((s) => shortest <= s * 60000 + 1000) || 60;
+}
+
+// The start of the interval (`step` minutes) an instant falls in.
+function slotStart(ms, step) {
+  const date = new Date(ms);
+  date.setMinutes(Math.floor(date.getMinutes() / step) * step, 0, 0);
+  return date.getTime();
+}
+
+// The mean price of each interval of `step` minutes, as a Map.
+function priceSlots(items, step, scale) {
+  const slots = new Map();
+  for (const it of items) {
+    if (!isNum(it.value)) continue;
+    for (let at = slotStart(it.start, step); at < it.end; at += step * 60000) {
+      const slot = slots.get(at) || { sum: 0, n: 0 };
+      slot.sum += it.value * scale;
+      slot.n += 1;
+      slots.set(at, slot);
+    }
+  }
+  return slots;
+}
+
+function priceChartData(hass, config, now = new Date()) {
+  const effective = effectivePrices(hass, config);
+  const listed = [effective.export, effective.import].filter((p) => p?.entity && hass?.states?.[p.entity])
+    .map((setting) => ({ setting, stateObj: hass.states[setting.entity], items: priceItems(hass.states[setting.entity], now) }))
+    .filter((p) => p.items.length);
+  if (!listed.length) return null;
+  const main = listed[0];
+  // The other price as a line over the bars (#187): the import price when the
+  // bars are the export's, from its sensor or its periods.
+  const other = effective.export && effective.import && main.setting === effective.export
+    ? (listed.find((p) => p.setting === effective.import) || (effective.import.schedule ? { setting: effective.import } : null)) : null;
+  const step = Math.min(priceStep(main.items), other?.items ? priceStep(other.items) : 60);
+  const stepMs = step * 60000;
   const from = startOfDay(now).getTime();
   const to = startOfDay(addDays(now, 2)).getTime();
-  const hours = [...byHour.entries()].filter(([at]) => at >= from && at < to).sort((a, b) => a[0] - b[0])
-    .map(([at, slot]) => ({ at, price: adjustPrice(setting, slot.sum / slot.n) }));
+  const series = (p) => [...priceSlots(p.items, step, priceScale(p.stateObj)).entries()].filter(([at]) => at >= from && at < to).sort((a, b) => a[0] - b[0])
+    .map(([at, slot]) => ({ at, price: adjustPrice(p.setting, slot.sum / slot.n) }));
+  const hours = series(main);
   if (hours.length < 2) return null;
-  const hourNow = new Date(now);
-  hourNow.setMinutes(0, 0, 0);
-  const ahead = hours.filter((h) => h.at >= hourNow.getTime());
+  let line = null;
+  if (other) {
+    const values = other.items ? new Map(series(other).map((h) => [h.at, h.price])) : null;
+    line = hours.map((h) => (values ? values.get(h.at) : periodPrice(other.setting, h.at)));
+    if (line.filter(isNum).length < 2) line = null;
+  }
+  const nowAt = slotStart(now.getTime(), step);
+  const ahead = hours.filter((h) => h.at >= nowAt);
   const pick = (better) => ahead.reduce((best, h) => (!best || better(h.price, best.price) ? h : best), null);
   // The cheapest hours in a row among the coming ones (`price_window`,
-  // 3 hours unless set; false turns it off), and the coming hours with a
+  // 3 hours unless set; false turns it off), and the coming intervals with a
   // negative price as ranges.
   const span = config.price_window === false ? 0 : clamp(Math.round(positiveNumber(config.price_window) || 3), 1, 12);
+  const perHour = 60 / step;
+  const slots = span * perHour;
   let best = null;
-  for (let i = 0; span && i + span <= ahead.length; i++) {
-    const run = ahead.slice(i, i + span);
-    if (run[span - 1].at - run[0].at !== (span - 1) * 3600000) continue;
-    const mean = run.reduce((sum, h) => sum + h.price, 0) / span;
-    if (!best || mean < best.price - 1e-9) best = { from: run[0].at, to: run[span - 1].at + 3600000, price: mean, hours: span };
+  for (let i = 0; slots && i + slots <= ahead.length; i++) {
+    const run = ahead.slice(i, i + slots);
+    if (run[slots - 1].at - run[0].at !== (slots - 1) * stepMs) continue;
+    const mean = run.reduce((sum, h) => sum + h.price, 0) / slots;
+    if (!best || mean < best.price - 1e-9) best = { from: run[0].at, to: run[slots - 1].at + stepMs, price: mean, hours: span };
   }
   const negative = [];
   for (const h of ahead) {
     if (h.price >= 0) continue;
     const last = negative[negative.length - 1];
-    if (last && last.to === h.at) last.to = h.at + 3600000;
-    else negative.push({ from: h.at, to: h.at + 3600000 });
+    if (last && last.to === h.at) last.to = h.at + stepMs;
+    else negative.push({ from: h.at, to: h.at + stepMs });
   }
   return {
-    entityId: setting.entity,
+    entityId: main.setting.entity,
     hours,
+    step,
+    line,
+    lineIs: line ? "import" : null,
     // Not worth a line when every coming hour costs the same.
-    window: best && ahead.some((h) => Math.abs(h.price - ahead[0].price) > 1e-9) && ahead.length > span ? best : null,
+    window: best && ahead.some((h) => Math.abs(h.price - ahead[0].price) > 1e-9) && ahead.length > slots ? best : null,
     negative,
-    nowAt: hourNow.getTime(),
-    current: currentPrice(hass.states, setting),
+    nowAt,
+    current: currentPrice(hass.states, main.setting),
     cheapest: pick((a, b) => a < b),
     priciest: pick((a, b) => a > b),
   };
