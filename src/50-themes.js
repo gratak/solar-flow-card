@@ -1537,6 +1537,11 @@ function renderReactor(m) {
 // --------------------------------------------------------------------------
 const SC_W = 400;
 const SC_H = 346;
+// More devices (`devices:`) in a row under the home: the row's centre and
+// where each sits by how many there are.
+const SC_DEV_Y = 424;
+const SC_H_DEV = 496;
+const SC_DEV_X = { 1: [200], 2: [130, 270], 3: [80, 200, 320] };
 
 // The same isometric drawing as the classic Diorama, on a small scale: a
 // tile and the Diorama's own house, battery cabinet, pylon and solar panels.
@@ -1638,6 +1643,9 @@ function schematicScene(m) {
   const showBattery = m.config.showBattery;
   const P = { pv: [200, 58], grid: [80, 158], battery: [320, 158], home: [200, 274], ev: [322, 274], heatPump: [78, 274] };
   const hp = m.heatPump;
+  const devices = m.devices || [];
+  const devX = SC_DEV_X[devices.length] || [];
+  const H = devices.length ? SC_H_DEV : SC_H;
   const gridValue = live.importActive ? live.gridImport : live.exportActive ? live.gridExport : Math.abs(live.grid);
   // Each route: its path from the source towards the home, whether it is
   // live, whether the power runs the other way, the arrow at each end.
@@ -1647,6 +1655,9 @@ function schematicScene(m) {
     showBattery && { cls: "battery", d: "M272 158H218V218", on: live.chargeActive || live.dischargeActive, rev: live.chargeActive, to: [218, 218, "down"], back: [272, 158, "right"], from: [272, 158], fromBack: [218, 218] },
     m.ev && { cls: "load", d: "M234 278H272", on: m.ev.charging, rev: false, to: [272, 278, "right"], from: [234, 278] },
     hp && { cls: "load", d: "M166 278H128", on: hp.active, rev: false, to: [128, 278, "left"], from: [166, 278] },
+    // More devices in a row under the home, fed from a line below its value.
+    ...devices.map((d, i) => ({ cls: "load", d: `M200 346V362H${devX[i]}V${SC_DEV_Y - 50}`, on: d.charging, rev: false,
+      to: [devX[i], SC_DEV_Y - 50, "down"], from: [200, 346] })),
   ].filter(Boolean);
   const lines = routes.map((r) => {
     if (!r.on) return `<path class="sc-idle" d="${r.d}"/>`;
@@ -1663,9 +1674,16 @@ function schematicScene(m) {
     scTile(...P.home, "load") + SC_ICONS.home(...P.home, night),
     m.ev && scTile(...P.ev, "ev") + SC_ICONS.ev(...P.ev, m.ev, night || m.dark),
     hp && scTile(...P.heatPump, "load") + SC_ICONS.heatPump(...P.heatPump),
+    ...devices.map((d, i) => scTile(devX[i], SC_DEV_Y, "load")
+      + (d.image ? `<g class="sc-ic"><ellipse cx="${devX[i]}" cy="${SC_DEV_Y + 2}" rx="24" ry="7" fill="rgba(0,0,0,.16)"/>`
+        + `<image href="${escapeHtml(d.image)}" x="${devX[i] - 30}" y="${SC_DEV_Y - 44}" width="60" height="48" preserveAspectRatio="xMidYMax meet" ${night || m.dark ? 'opacity=".85"' : ""}/></g>` : "")),
   ].filter(Boolean).join("");
+  // A device without a picture shows its icon on the tile.
+  const pct = (v) => (v * 100).toFixed(1);
+  const icons = devices.map((d, i) => d.image ? "" : `
+    <span class="sc-dev-icon${d.charging ? " on" : ""}" style="left:${pct(devX[i] / SC_W)}%;top:${pct((SC_DEV_Y - 8) / H)}%"><ha-icon icon="${escapeHtml(d.icon)}"></ha-icon></span>`).join("");
   const value = ([x, y], cls, text, note, entityId) => `
-    <button class="sc-val ${cls}" style="left:${((x / SC_W) * 100).toFixed(1)}%;top:${(((y + 38) / SC_H) * 100).toFixed(1)}%" ${entityAttr(entityId)}>
+    <button class="sc-val ${cls}" style="left:${((x / SC_W) * 100).toFixed(1)}%;top:${(((y + 38) / H) * 100).toFixed(1)}%" ${entityAttr(entityId)}>
       <b>${escapeHtml(text)}</b>${note ? `<small>${escapeHtml(note)}</small>` : ""}</button>`;
   const values = [
     showSolar && value(P.pv, "pv", formatPower(live.solar, locale), "", m.ids.live.solar),
@@ -1674,6 +1692,9 @@ function schematicScene(m) {
     value(P.home, "load", formatPower(live.load, locale), "", m.ids.live.load),
     m.ev && value(P.ev, "load", m.ev.charging ? formatPower(m.ev.power, locale) : isNum(m.ev.soc) ? formatPercent(m.ev.soc, locale) : t.idle, t.evShort, m.ev.entityId),
     hp && value(P.heatPump, "load", formatPower(hp.power, locale), hp.name || t.heatPump, hp.entityId),
+    ...devices.map((d, i) => value([devX[i], SC_DEV_Y], "load",
+      d.charging ? formatPower(d.power, locale) : isNum(d.soc) ? formatPercent(d.soc, locale) : t.idle,
+      [d.name || t.device, d.charging && isNum(d.soc) ? formatPercent(d.soc, locale) : ""].filter(Boolean).join(" · "), d.entityId)),
   ].filter(Boolean).join("");
   // Today's key figures, as in an inverter maker's portal.
   const own = todayOwnShare(m);
@@ -1688,7 +1709,7 @@ function schematicScene(m) {
     isNum(balance) && kpi(balance < 0 ? "bad" : "good", `${balance < 0 ? "−" : "+"}${formatPower(Math.abs(balance), locale)}`, balance < 0 ? t.pvDeficit : t.pvSurplus, m.ids.live.solar),
   ].filter(Boolean).join("");
   return {
-    stage: `<div class="sc-stage"><svg viewBox="0 0 ${SC_W} ${SC_H}" aria-hidden="true"><g class="sc-tiles">${tiles}</g><g fill="none">${lines}</g></svg>${values}</div>`,
+    stage: `<div class="sc-stage" style="aspect-ratio:${SC_W} / ${H}"><svg viewBox="0 0 ${SC_W} ${H}" aria-hidden="true"><g class="sc-tiles">${tiles}</g><g fill="none">${lines}</g></svg>${icons}${values}</div>`,
     kpis,
   };
 }
