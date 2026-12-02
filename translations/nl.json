@@ -309,6 +309,7 @@
   "pvHourForecast": "{time} · verwachting {kwh}",
   "pvHourProduced": "opgewekt {kwh}",
   "pvClose": "Sluiten",
+  "pvHoldHint": "ingedrukt houden opent de sensor",
   "pvLegendForecast": "verwachting",
   "pvLegendOver": "boven verwachting",
   "pvLegendEven": "zoals verwacht",

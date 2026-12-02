@@ -234,6 +234,7 @@ function pvForecastHtml(m) {
 // The day opened hour by hour (#163): each hour's forecast as a pale bar,
 // the peak marked; today also what each hour produced, green above the
 // forecast, red below it, in the solar colour when about as expected.
+// A tap on an hour shows its figures, a hold opens the sensor (#163).
 function pvHoursHtml(m) {
   const d = m.pvDetail;
   if (!d) return "";
@@ -242,13 +243,20 @@ function pvHoursHtml(m) {
   const pct = (v) => clamp(((v || 0) / max) * 100, 0, 100).toFixed(1);
   const n = d.hours.length;
   const kwh = (v) => formatEnergy(v, locale);
+  // Each hour's figures, shown under the chart for the hour tapped (or
+  // pointed at): the hour now (today) or the peak until one is picked.
+  const info = (r) => {
+    const end = new Date(r.at);
+    end.setHours(end.getHours() + 1);
+    const time = `${formatClock(new Date(r.at), locale)}–${formatClock(end, locale)}`;
+    return [fill(t.pvHourForecast, { time, kwh: isNum(r.forecast) ? kwh(r.forecast) : "—" }),
+      isNum(r.actual) ? fill(t.pvHourProduced, { kwh: kwh(r.actual) }) + (r.forecast > 0.02 && r.done ? ` (${formatPercent((r.actual / r.forecast) * 100, locale)})` : "") : ""].filter(Boolean).join(" · ");
+  };
+  const chosen = d.hours.find((r) => r.at === m.pvHourSel) || (d.today && d.hours.find((r) => r.current)) || d.peak || d.hours[0];
   const bars = d.hours.map((r) => {
     const state = pvHourState(r);
-    const time = formatClock(new Date(r.at), locale);
-    const title = [fill(t.pvHourForecast, { time, kwh: isNum(r.forecast) ? kwh(r.forecast) : "—" }),
-      isNum(r.actual) ? fill(t.pvHourProduced, { kwh: kwh(r.actual) }) + (r.forecast > 0.02 && r.done ? ` (${formatPercent((r.actual / r.forecast) * 100, locale)})` : "") : ""].filter(Boolean).join(" · ");
-    const cls = [state, r === d.peak && "peak", r.current && "now", !r.done && d.today && "ahead"].filter(Boolean).join(" ");
-    return `<i class="${cls}" style="--f:${pct(r.forecast)}%;--a:${pct(r.actual)}%" title="${escapeHtml(title)}">${isNum(r.actual) ? "<b></b>" : ""}</i>`;
+    const cls = [state, r === d.peak && "peak", r.current && "now", !r.done && d.today && "ahead", r === chosen && "sel"].filter(Boolean).join(" ");
+    return `<i class="${cls}" style="--f:${pct(r.forecast)}%;--a:${pct(r.actual)}%" data-at="${r.at}" data-hour-info="${escapeHtml(info(r))}">${isNum(r.actual) ? "<b></b>" : ""}</i>`;
   }).join("");
   const labels = d.hours.map((r, i) => {
     const hour = new Date(r.at).getHours();
@@ -264,8 +272,9 @@ function pvHoursHtml(m) {
           ${peak ? `<span>${escapeHtml(peak)}</span>` : ""}
           <button type="button" class="sfc-pvf-close" data-pvf-day="0" title="${escapeHtml(t.pvClose)}" aria-label="${escapeHtml(t.pvClose)}">×</button>
         </div>
-        <div class="sfc-pvf-hours ${d.today ? "today" : ""}" ${d.entityId ? `data-entity="${escapeHtml(d.entityId)}"` : ""}>${bars}</div>
+        <div class="sfc-pvf-hours ${d.today ? "today" : ""}" ${d.entityId ? `data-pvf-entity="${escapeHtml(d.entityId)}"` : ""}>${bars}</div>
         <div class="sfc-prices-axis">${labels}</div>
+        <p class="sfc-pvf-hourinfo"><span>${escapeHtml(chosen ? info(chosen) : "")}</span>${d.entityId ? `<small>${escapeHtml(t.pvHoldHint)}</small>` : ""}</p>
         ${soFar ? `<p class="sfc-panels-note">${escapeHtml(soFar)}</p>` : ""}
         ${d.today && isNum(d.produced) ? `<div class="sfc-pvf-legend"><span class="fc">${escapeHtml(t.pvLegendForecast)}</span><span class="over">${escapeHtml(t.pvLegendOver)}</span><span class="even">${escapeHtml(t.pvLegendEven)}</span><span class="under">${escapeHtml(t.pvLegendUnder)}</span></div>` : ""}
       </div>`;

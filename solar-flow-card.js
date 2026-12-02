@@ -38,7 +38,7 @@
  * Built from src/*.js by scripts/build.mjs. Edit the sources, not this file.
  */
 (() => {
-const CARD_VERSION = "2.3.0-beta.3";
+const CARD_VERSION = "2.3.0-beta.4";
 // The card's type is custom:home-energy-hub since 2.0.0. The old name stays
 // registered so dashboards with custom:solar-flow-card keep working.
 const CARD_TAG = "home-energy-hub";
@@ -373,6 +373,7 @@ const TRANSLATIONS = {
     "pvHourForecast": "{time} · forecast {kwh}",
     "pvHourProduced": "produced {kwh}",
     "pvClose": "Close",
+    "pvHoldHint": "hold to open the sensor",
     "pvLegendForecast": "forecast",
     "pvLegendOver": "above forecast",
     "pvLegendEven": "as expected",
@@ -956,6 +957,7 @@ const TRANSLATIONS = {
     "pvHourForecast": "{time} · Prognose {kwh}",
     "pvHourProduced": "erzeugt {kwh}",
     "pvClose": "Schließen",
+    "pvHoldHint": "gedrückt halten öffnet den Sensor",
     "pvLegendForecast": "Prognose",
     "pvLegendOver": "über der Prognose",
     "pvLegendEven": "wie erwartet",
@@ -1605,6 +1607,7 @@ const TRANSLATIONS = {
     "pvHourForecast": "{time} · previsión {kwh}",
     "pvHourProduced": "producido {kwh}",
     "pvClose": "Cerrar",
+    "pvHoldHint": "mantén pulsado para abrir el sensor",
     "pvLegendForecast": "previsión",
     "pvLegendOver": "por encima de la previsión",
     "pvLegendEven": "según lo previsto",
@@ -2221,6 +2224,7 @@ const TRANSLATIONS = {
     "pvHourForecast": "{time} · prévision {kwh}",
     "pvHourProduced": "produit {kwh}",
     "pvClose": "Fermer",
+    "pvHoldHint": "appui long pour ouvrir le capteur",
     "pvLegendForecast": "prévision",
     "pvLegendOver": "au-dessus de la prévision",
     "pvLegendEven": "comme prévu",
@@ -2837,6 +2841,7 @@ const TRANSLATIONS = {
     "pvHourForecast": "{time} · previsione {kwh}",
     "pvHourProduced": "prodotti {kwh}",
     "pvClose": "Chiudi",
+    "pvHoldHint": "tieni premuto per aprire il sensore",
     "pvLegendForecast": "previsione",
     "pvLegendOver": "sopra la previsione",
     "pvLegendEven": "come previsto",
@@ -3453,6 +3458,7 @@ const TRANSLATIONS = {
     "pvHourForecast": "{time} · verwachting {kwh}",
     "pvHourProduced": "opgewekt {kwh}",
     "pvClose": "Sluiten",
+    "pvHoldHint": "ingedrukt houden opent de sensor",
     "pvLegendForecast": "verwachting",
     "pvLegendOver": "boven verwachting",
     "pvLegendEven": "zoals verwacht",
@@ -4069,6 +4075,7 @@ const TRANSLATIONS = {
     "pvHourForecast": "{time} · prognoza {kwh}",
     "pvHourProduced": "wyprodukowano {kwh}",
     "pvClose": "Zamknij",
+    "pvHoldHint": "przytrzymaj, by otworzyć czujnik",
     "pvLegendForecast": "prognoza",
     "pvLegendOver": "powyżej prognozy",
     "pvLegendEven": "zgodnie z prognozą",
@@ -4685,6 +4692,7 @@ const TRANSLATIONS = {
     "pvHourForecast": "{time} · previsão {kwh}",
     "pvHourProduced": "produzido {kwh}",
     "pvClose": "Fechar",
+    "pvHoldHint": "mantenha premido para abrir o sensor",
     "pvLegendForecast": "previsão",
     "pvLegendOver": "acima da previsão",
     "pvLegendEven": "como previsto",
@@ -7926,6 +7934,7 @@ function pvForecastHtml(m) {
 // The day opened hour by hour (#163): each hour's forecast as a pale bar,
 // the peak marked; today also what each hour produced, green above the
 // forecast, red below it, in the solar colour when about as expected.
+// A tap on an hour shows its figures, a hold opens the sensor (#163).
 function pvHoursHtml(m) {
   const d = m.pvDetail;
   if (!d) return "";
@@ -7934,13 +7943,20 @@ function pvHoursHtml(m) {
   const pct = (v) => clamp(((v || 0) / max) * 100, 0, 100).toFixed(1);
   const n = d.hours.length;
   const kwh = (v) => formatEnergy(v, locale);
+  // Each hour's figures, shown under the chart for the hour tapped (or
+  // pointed at): the hour now (today) or the peak until one is picked.
+  const info = (r) => {
+    const end = new Date(r.at);
+    end.setHours(end.getHours() + 1);
+    const time = `${formatClock(new Date(r.at), locale)}–${formatClock(end, locale)}`;
+    return [fill(t.pvHourForecast, { time, kwh: isNum(r.forecast) ? kwh(r.forecast) : "—" }),
+      isNum(r.actual) ? fill(t.pvHourProduced, { kwh: kwh(r.actual) }) + (r.forecast > 0.02 && r.done ? ` (${formatPercent((r.actual / r.forecast) * 100, locale)})` : "") : ""].filter(Boolean).join(" · ");
+  };
+  const chosen = d.hours.find((r) => r.at === m.pvHourSel) || (d.today && d.hours.find((r) => r.current)) || d.peak || d.hours[0];
   const bars = d.hours.map((r) => {
     const state = pvHourState(r);
-    const time = formatClock(new Date(r.at), locale);
-    const title = [fill(t.pvHourForecast, { time, kwh: isNum(r.forecast) ? kwh(r.forecast) : "—" }),
-      isNum(r.actual) ? fill(t.pvHourProduced, { kwh: kwh(r.actual) }) + (r.forecast > 0.02 && r.done ? ` (${formatPercent((r.actual / r.forecast) * 100, locale)})` : "") : ""].filter(Boolean).join(" · ");
-    const cls = [state, r === d.peak && "peak", r.current && "now", !r.done && d.today && "ahead"].filter(Boolean).join(" ");
-    return `<i class="${cls}" style="--f:${pct(r.forecast)}%;--a:${pct(r.actual)}%" title="${escapeHtml(title)}">${isNum(r.actual) ? "<b></b>" : ""}</i>`;
+    const cls = [state, r === d.peak && "peak", r.current && "now", !r.done && d.today && "ahead", r === chosen && "sel"].filter(Boolean).join(" ");
+    return `<i class="${cls}" style="--f:${pct(r.forecast)}%;--a:${pct(r.actual)}%" data-at="${r.at}" data-hour-info="${escapeHtml(info(r))}">${isNum(r.actual) ? "<b></b>" : ""}</i>`;
   }).join("");
   const labels = d.hours.map((r, i) => {
     const hour = new Date(r.at).getHours();
@@ -7956,8 +7972,9 @@ function pvHoursHtml(m) {
           ${peak ? `<span>${escapeHtml(peak)}</span>` : ""}
           <button type="button" class="sfc-pvf-close" data-pvf-day="0" title="${escapeHtml(t.pvClose)}" aria-label="${escapeHtml(t.pvClose)}">×</button>
         </div>
-        <div class="sfc-pvf-hours ${d.today ? "today" : ""}" ${d.entityId ? `data-entity="${escapeHtml(d.entityId)}"` : ""}>${bars}</div>
+        <div class="sfc-pvf-hours ${d.today ? "today" : ""}" ${d.entityId ? `data-pvf-entity="${escapeHtml(d.entityId)}"` : ""}>${bars}</div>
         <div class="sfc-prices-axis">${labels}</div>
+        <p class="sfc-pvf-hourinfo"><span>${escapeHtml(chosen ? info(chosen) : "")}</span>${d.entityId ? `<small>${escapeHtml(t.pvHoldHint)}</small>` : ""}</p>
         ${soFar ? `<p class="sfc-panels-note">${escapeHtml(soFar)}</p>` : ""}
         ${d.today && isNum(d.produced) ? `<div class="sfc-pvf-legend"><span class="fc">${escapeHtml(t.pvLegendForecast)}</span><span class="over">${escapeHtml(t.pvLegendOver)}</span><span class="even">${escapeHtml(t.pvLegendEven)}</span><span class="under">${escapeHtml(t.pvLegendUnder)}</span></div>` : ""}
       </div>`;
@@ -10704,7 +10721,11 @@ const BASE_CSS = `
   .sfc-pvf-dhead span { color: var(--sfc-muted); font-size: 12px; }
   .sfc-pvf-close { margin-left: auto; padding: 0 4px; border: 0; background: none; color: var(--sfc-muted); font-size: 18px; line-height: 1; cursor: pointer; }
   .sfc-pvf-hours { position: relative; display: flex; align-items: stretch; gap: 3px; height: 92px; border-bottom: 1px solid var(--sfc-border); }
+  .sfc-pvf-hours { cursor: pointer; touch-action: manipulation; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
   .sfc-pvf-hours i { position: relative; flex: 1; min-width: 0; }
+  .sfc-pvf-hours i.sel { border-radius: 4px; background: color-mix(in srgb, var(--sfc-text) 7%, transparent); }
+  .sfc-pvf-hourinfo { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 10px; margin: 6px 0 0; font-size: 12px; font-weight: 600; }
+  .sfc-pvf-hourinfo small { color: var(--sfc-muted); font-size: 11px; font-weight: 400; }
   .sfc-pvf-hours i::before { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: var(--f); border-radius: 3px 3px 0 0;
     background: color-mix(in srgb, var(--sfc-pv) 30%, transparent); }
   .sfc-pvf-hours i.peak::before { box-shadow: inset 0 0 0 1.5px var(--sfc-pv); }
@@ -12126,6 +12147,7 @@ class SolarFlowCard extends HTMLElement {
     this._offset = 0;
     this._inverterOpen = false;
     this._pvDay = null;
+    this._pvHourSel = null;
     this._hiddenSeries = loadHiddenSeries();
     this._collapsed = new Set();
     this._signature = "";
@@ -12732,6 +12754,7 @@ class SolarFlowCard extends HTMLElement {
         panels,
         pvForecast,
         pvDetail,
+        pvHourSel: this._pvHourSel,
         priceChart,
         pvHours,
         custom,
@@ -12925,12 +12948,44 @@ class SolarFlowCard extends HTMLElement {
         this._render();
       });
     });
+    // The hours of a day of the PV forecast: a tap (or the mouse) shows an
+    // hour's figures under them, a hold opens the forecast's sensor.
+    root.querySelectorAll(".sfc-pvf-hours").forEach((box) => {
+      const line = box.parentElement.querySelector(".sfc-pvf-hourinfo span");
+      const pick = (bar) => {
+        if (!bar?.dataset.hourInfo) return;
+        box.querySelectorAll("i.sel").forEach((i) => i.classList.remove("sel"));
+        bar.classList.add("sel");
+        if (line) line.textContent = bar.dataset.hourInfo;
+        this._pvHourSel = Number(bar.dataset.at);
+      };
+      let timer = null;
+      let held = false;
+      const cancel = () => { clearTimeout(timer); timer = null; };
+      box.addEventListener("pointerdown", () => {
+        held = false;
+        if (!box.dataset.pvfEntity) return;
+        timer = setTimeout(() => {
+          held = true;
+          this.dispatchEvent(new CustomEvent("hass-more-info", { bubbles: true, composed: true, detail: { entityId: box.dataset.pvfEntity } }));
+        }, 500);
+      });
+      for (const type of ["pointerup", "pointerleave", "pointercancel"]) box.addEventListener(type, cancel);
+      box.addEventListener("contextmenu", (event) => event.preventDefault());
+      box.addEventListener("click", (event) => {
+        event.stopPropagation();
+        if (held) { held = false; return; }
+        pick(event.target.closest("i"));
+      });
+      box.addEventListener("pointerover", (event) => { if (event.pointerType === "mouse") pick(event.target.closest("i")); });
+    });
     // A day of the PV forecast: open it hour by hour, or close it.
     root.querySelectorAll("[data-pvf-day]").forEach((element) => {
       element.addEventListener("click", (event) => {
         event.stopPropagation();
         const day = Number(element.dataset.pvfDay);
         this._pvDay = !day || this._pvDay === day ? null : day;
+        this._pvHourSel = null;
         this._signature = "";
         this._render();
       });
