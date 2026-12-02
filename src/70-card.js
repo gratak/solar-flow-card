@@ -134,6 +134,7 @@ class SolarFlowCard extends HTMLElement {
     // Browsing with the arrows: how many periods back (0 = the current one).
     this._offset = 0;
     this._inverterOpen = false;
+    this._pvDay = null;
     this._hiddenSeries = loadHiddenSeries();
     this._collapsed = new Set();
     this._signature = "";
@@ -610,6 +611,29 @@ class SolarFlowCard extends HTMLElement {
       const readings = inverterReadings(resolved, this._hass, config);
       const panels = showSolar ? panelData(this._hass, resolved, config) || estimatePanels(readings, config, today) : null;
       const pvForecast = showSolar ? pvForecastData(this._hass, config, today) : null;
+      // A day of the PV forecast opened hour by hour (#163), with today's
+      // production per hour from the energy statistics.
+      let pvDetail = null;
+      if (pvForecast) {
+        const all = forecastHoursFromStates(this._hass, config, true) || this._forecastHours(true).hours || null;
+        for (const d of pvForecast.days) {
+          const from = d.date.getTime();
+          const to = startOfDay(addDays(d.date, 1)).getTime();
+          d.hourly = Boolean(all) && [...all.keys()].some((ms) => ms >= from && ms < to);
+        }
+        const day = pvForecast.days.find((d) => d.hourly && d.date.getTime() === this._pvDay);
+        if (day) {
+          let actual = null;
+          const sources = day.today ? sourcesKey(resolved.energy) : null;
+          if (sources && typeof this._hass.callWS === "function") {
+            const start = startOfDay(new Date());
+            const hourly = this._fetch(`hourly-energy|${sources}|${start.getTime()}|hour`, 5 * 60000, () => loadHourlyEnergy(this._hass, resolved.energy, start, "hour"));
+            actual = hourly.data ? hourly.data.solar || null : null;
+          }
+          const detail = pvDayHours(day.date, all, actual);
+          if (detail) pvDetail = { ...detail, date: day.date, today: Boolean(day.today), entityId: day.entityId };
+        }
+      }
       const priceChart = priceChartData(this._hass, config);
       // The hourly PV forecast, for the cheapest hours' note.
       const pvHours = priceChart?.window && showSolar ? this._forecastHours(true).hours || null : null;
@@ -663,7 +687,8 @@ class SolarFlowCard extends HTMLElement {
         [...this._collapsed],
         payback && [Math.round(payback.saved), payback.at && payback.at.getMonth()],
         money && [money.kind, isNum(money.value) ? Math.round(money.value * 100) : null, isNum(money.cost) ? Math.round(money.cost * 100) : null],
-        pvForecast && [pvForecast.total, pvForecast.remaining, pvForecast.days.map((d) => d.value)],
+        pvForecast && [pvForecast.total, pvForecast.remaining, pvForecast.days.map((d) => [d.value, d.hourly])],
+        pvDetail && [pvDetail.date.getTime(), pvDetail.hours.map((r) => [r.forecast, r.actual])],
         priceChart && [priceChart.nowAt, priceChart.current, priceChart.hours.length, priceChart.step, priceChart.line?.length, priceChart.window?.from, pvHours?.size],
         custom.map((c) => c.items.map((item) => item.state)),
         ev && [Math.round(ev.power || 0), ev.soc],
@@ -715,6 +740,7 @@ class SolarFlowCard extends HTMLElement {
         forecast,
         panels,
         pvForecast,
+        pvDetail,
         priceChart,
         pvHours,
         custom,
@@ -904,6 +930,16 @@ class SolarFlowCard extends HTMLElement {
           return;
         }
         this._inverterOpen = !this._inverterOpen;
+        this._signature = "";
+        this._render();
+      });
+    });
+    // A day of the PV forecast: open it hour by hour, or close it.
+    root.querySelectorAll("[data-pvf-day]").forEach((element) => {
+      element.addEventListener("click", (event) => {
+        event.stopPropagation();
+        const day = Number(element.dataset.pvfDay);
+        this._pvDay = !day || this._pvDay === day ? null : day;
         this._signature = "";
         this._render();
       });

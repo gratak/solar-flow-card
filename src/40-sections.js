@@ -204,6 +204,7 @@ function pvForecastHtml(m) {
   const max = Math.max(0.1, ...f.days.map((d) => Math.max(d.value, isNum(d.high) ? d.high : 0)), isNum(f.produced) ? f.produced : 0);
   const pct = (v) => clamp((v / max) * 100, 0, 100).toFixed(1);
   const hint = pvForecastNote(m);
+  const open = m.pvDetail ? m.pvDetail.date.getTime() : null;
   return `
     <section class="sfc-section sfc-pvf">
       <div class="sfc-head">
@@ -217,7 +218,7 @@ function pvForecastHtml(m) {
           const range = ranged ? fill(t.pvRange, { low: formatEnergy(d.low, locale), high: formatEnergy(d.high, locale) }) : "";
           const title = d.today && isNum(f.produced) ? fill(t.pvProducedOf, { done: formatEnergy(f.produced, locale), total: formatEnergy(d.value, locale) }) : formatEnergy(d.value, locale);
           return `
-          <button class="sfc-pvf-day ${d.today ? "today" : ""}" ${d.entityId ? `data-entity="${escapeHtml(d.entityId)}"` : ""}
+          <button class="sfc-pvf-day ${d.today ? "today" : ""} ${d.hourly ? "hourly" : ""} ${open === d.date.getTime() ? "open" : ""}" ${d.hourly ? `data-pvf-day="${d.date.getTime()}" aria-expanded="${open === d.date.getTime()}"` : d.entityId ? `data-entity="${escapeHtml(d.entityId)}"` : ""}
             title="${escapeHtml(range ? `${title} · ${range}` : title)}">
             <small>${escapeHtml(d.today ? t.periodToday : d.date.toLocaleDateString(locale, { weekday: "short", day: "numeric" }))}</small>
             <span class="sfc-pvf-bar"><i style="width:${pct(d.value)}%"></i>${done ? `<b style="width:${done.toFixed(1)}%"></b>` : ""}${ranged ? `<u style="left:${pct(d.low)}%;width:${(pct(d.high) - pct(d.low)).toFixed(1)}%"></u>` : ""}</span>
@@ -225,8 +226,49 @@ function pvForecastHtml(m) {
           </button>`;
         }).join("")}
       </div>
+      ${pvHoursHtml(m)}
       ${isNum(f.produced) && isNum(f.total) ? `<p class="sfc-panels-note">${escapeHtml(fill(t.pvProducedOf, { done: formatEnergy(f.produced, locale), total: formatEnergy(f.total, locale) }))}</p>` : ""}
     </section>`;
+}
+
+// The day opened hour by hour (#163): each hour's forecast as a pale bar,
+// the peak marked; today also what each hour produced, green above the
+// forecast, red below it, in the solar colour when about as expected.
+function pvHoursHtml(m) {
+  const d = m.pvDetail;
+  if (!d) return "";
+  const { t, locale } = m;
+  const max = Math.max(0.01, ...d.hours.map((r) => Math.max(r.forecast || 0, r.actual || 0)));
+  const pct = (v) => clamp(((v || 0) / max) * 100, 0, 100).toFixed(1);
+  const n = d.hours.length;
+  const kwh = (v) => formatEnergy(v, locale);
+  const bars = d.hours.map((r) => {
+    const state = pvHourState(r);
+    const time = formatClock(new Date(r.at), locale);
+    const title = [fill(t.pvHourForecast, { time, kwh: isNum(r.forecast) ? kwh(r.forecast) : "—" }),
+      isNum(r.actual) ? fill(t.pvHourProduced, { kwh: kwh(r.actual) }) + (r.forecast > 0.02 && r.done ? ` (${formatPercent((r.actual / r.forecast) * 100, locale)})` : "") : ""].filter(Boolean).join(" · ");
+    const cls = [state, r === d.peak && "peak", r.current && "now", !r.done && d.today && "ahead"].filter(Boolean).join(" ");
+    return `<i class="${cls}" style="--f:${pct(r.forecast)}%;--a:${pct(r.actual)}%" title="${escapeHtml(title)}">${isNum(r.actual) ? "<b></b>" : ""}</i>`;
+  }).join("");
+  const labels = d.hours.map((r, i) => {
+    const hour = new Date(r.at).getHours();
+    return hour % 3 ? "" : axisLabel(i / n, formatClock(new Date(r.at), locale), "");
+  }).join("");
+  const day = d.today ? t.periodToday : d.date.toLocaleDateString(locale, { weekday: "long", day: "numeric", month: "long" });
+  const peak = d.peak ? fill(t.pvPeak, { time: formatClock(new Date(d.peak.at), locale), power: formatPower(d.peak.forecast * 1000, locale) }) : "";
+  const soFar = isNum(d.expected) && d.expected > 0.05 ? fill(t.pvSoFar, { done: kwh(d.produced), expected: kwh(d.expected), pct: formatPercent((d.produced / d.expected) * 100, locale) }) : "";
+  return `
+      <div class="sfc-pvf-detail">
+        <div class="sfc-pvf-dhead">
+          <b>${escapeHtml(fill(t.pvHourly, { day }))}</b>
+          ${peak ? `<span>${escapeHtml(peak)}</span>` : ""}
+          <button type="button" class="sfc-pvf-close" data-pvf-day="0" title="${escapeHtml(t.pvClose)}" aria-label="${escapeHtml(t.pvClose)}">×</button>
+        </div>
+        <div class="sfc-pvf-hours ${d.today ? "today" : ""}" ${d.entityId ? `data-entity="${escapeHtml(d.entityId)}"` : ""}>${bars}</div>
+        <div class="sfc-prices-axis">${labels}</div>
+        ${soFar ? `<p class="sfc-panels-note">${escapeHtml(soFar)}</p>` : ""}
+        ${d.today && isNum(d.produced) ? `<div class="sfc-pvf-legend"><span class="fc">${escapeHtml(t.pvLegendForecast)}</span><span class="over">${escapeHtml(t.pvLegendOver)}</span><span class="even">${escapeHtml(t.pvLegendEven)}</span><span class="under">${escapeHtml(t.pvLegendUnder)}</span></div>` : ""}
+      </div>`;
 }
 
 // Consumers: each device's power now as a bar against the home's load, its
