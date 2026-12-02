@@ -227,6 +227,7 @@
   "editorPriceWindow": "Heures consécutives les moins chères à signaler (3 par défaut)",
   "editorShowEnergy": "Afficher l'énergie",
   "editorShowChart": "Afficher le graphique",
+  "editorShowKeyFigures": "Schéma : chiffres clés à côté du dessin (autonomie, autoconsommation, batterie, surplus PV)",
   "editorShowForecast": "Afficher la prévision de batterie",
   "editorShowSystem": "Installation (phases, charge onduleur, batterie)",
   "editorShowPanels": "Afficher les panneaux (optimiseurs)",

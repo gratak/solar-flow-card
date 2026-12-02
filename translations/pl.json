@@ -227,6 +227,7 @@
   "editorPriceWindow": "Ile najtańszych godzin pod rząd wskazać (domyślnie 3)",
   "editorShowEnergy": "Pokaż energię",
   "editorShowChart": "Pokaż wykres",
+  "editorShowKeyFigures": "Schemat: kluczowe wskaźniki obok rysunku (samowystarczalność, autokonsumpcja, magazyn, nadwyżka PV)",
   "editorShowForecast": "Pokaż prognozę magazynu",
   "editorShowSystem": "Instalacja (fazy, obciążenie falownika, bateria)",
   "editorShowPanels": "Pokaż panele (optymalizatory)",

@@ -1,5 +1,9 @@
 # Changelog
 
+## 2.3.0-beta.5
+
+- **Only the drawing in the Schematic theme** ([#195](https://github.com/gratak/solar-flow-card/issues/195)): `show_key_figures: false` (in the editor under Appearance) hides the key figures beside the drawing (self-sufficiency, self-consumption, battery level, PV surplus or deficit), which the energy section also shows. On a wide card the drawing then sits centred.
+
 ## 2.3.0-beta.4
 
 - **Each hour's figures on a phone** ([#163](https://github.com/gratak/solar-flow-card/issues/163)): in the PV forecast hour by hour, a tap on an hour now shows its forecast, what it produced and the percentage under the chart (the mouse does the same on a computer), instead of opening the sensor; a hold opens the sensor. The hour now (today) or the peak hour is shown until you pick one.
