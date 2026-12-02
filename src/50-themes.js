@@ -439,7 +439,7 @@ function showroomScene(m, night) {
 
 // The day so far below the scene: today's tiles (`today`) and where the
 // home's power came from (`sources`) and where today's solar went
-// (`production`). Diorama and Aurora (#163).
+// (`production`). Diorama, Aurora and Schematic (#163, #173).
 function todayOverview(m) {
   const { t, locale } = m;
   const when = batteryWhen(m);
@@ -1730,6 +1730,7 @@ function renderSchematic(m) {
       </div>
       ${scene.kpis ? `<div class="sc-kpis">${scene.kpis}</div>` : ""}
     </div>
+    ${todayOverview(m)}
     <div class="sfc-sections">${standardSections(m)}</div>`;
 }
 
