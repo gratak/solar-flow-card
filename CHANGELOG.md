@@ -1,5 +1,18 @@
 # Changelog
 
+## 2.3.0
+
+**A new theme, Schematic**, and a lot around it, mostly from your ideas in [#163](https://github.com/gratak/solar-flow-card/issues/163), [#173](https://github.com/gratak/solar-flow-card/issues/173), [#181](https://github.com/gratak/solar-flow-card/issues/181), [#182](https://github.com/gratak/solar-flow-card/issues/182), [#187](https://github.com/gratak/solar-flow-card/issues/187) and [#195](https://github.com/gratak/solar-flow-card/issues/195). The details of each step are in the betas below.
+
+- **Schematic** (`theme: schematic`): the energy flow at a glance, like an inverter maker's portal. The Diorama's drawings in a cross on small isometric tiles, straight lines with arrows, a large value under each element and the key figures beside it. `show_key_figures: false` shows only the drawing. Today's tiles and the where-from and where-to bars show under it, as in the Diorama.
+- **A heat pump** (`heat_pump`) beside the house, in the Schematic and the Diorama.
+- **More devices with your own pictures** (`devices`): up to three more things you charge, such as e-bikes or a scooter, in a row under the house in the Schematic.
+- **Your own car picture** (`ev.image`, `ev.image_night`, `ev.mirror`) in the Diorama and the Schematic.
+- **The PV forecast hour by hour:** click a day in the PV forecast to see each hour's forecast and the peak hour; for today also what each hour produced, coloured above or below the forecast. Tap an hour for its figures, hold to open the sensor.
+- **Quarter-hour electricity prices:** the price chart keeps each price's own interval (15, 30 or 60 minutes), shows the import price as a line over the export price, and with 15- or 30-minute prices the costs are worked out every 5 minutes.
+- **The installation's time zone:** hours, days and charts follow Home Assistant's time zone, not the browser's (`time_zone` picks another one).
+- **Glass on a dark dashboard:** the light themes' `background: glass` stays readable over a dark background.
+
 ## 2.3.0-beta.5
 
 - **Only the drawing in the Schematic theme** ([#195](https://github.com/gratak/solar-flow-card/issues/195)): `show_key_figures: false` (in the editor under Appearance) hides the key figures beside the drawing (self-sufficiency, self-consumption, battery level, PV surplus or deficit), which the energy section also shows. On a wide card the drawing then sits centred.

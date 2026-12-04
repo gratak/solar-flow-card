@@ -541,7 +541,7 @@ Both take the grid power with either sign convention ("+ while importing" is the
 
 Planned. Ideas and votes are welcome in [issues](https://github.com/gratak/solar-flow-card/issues).
 
-- Nothing fixed for now: 2.2.0 is out. Tell us what you would like next.
+- **Gas, water and other utilities.** Home Assistant's Energy dashboard covers more than electricity, so the energy section will get tabs: **Electricity | Gas | Water** (and others the dashboard tracks, such as district heating), each with the period's use, its cost and a chart, over the same periods (24H, 7D, month, year…), read from the Energy dashboard's own settings with nothing to set up.
 
 ## Translations
 
