@@ -351,6 +351,7 @@ class SolarFlowCardEditor extends HTMLElement {
     else if (group === "custom") return this._setCustomEntity(Number(key), Number(index), value);
     else if (group === "ev") this._setIn("ev", key, value);
     else if (group === "heat_pump") this._setIn("heat_pump", key, value);
+    else if (group === "gas" || group === "water") this._setIn(group, key, value);
     else if (group === "wizard") {
       if (key === "priceSensor") this._wizard.priceSensor = value || "";
       else this._wizard.entities = { ...this._wizard.entities, [key]: value || undefined };
@@ -815,12 +816,38 @@ class SolarFlowCardEditor extends HTMLElement {
           </div>
         </details>`;
       })()}
+      ${this._utilitiesHtml(t)}
       ${this._listHtml(t, "devices", t.editorDevices, t.editorDevicesHint, [
         ["name", "text", t.editorItemName], ["power", "power", t.editorDevPower], ["soc", "soc", t.editorDevSoc],
         ["image", "text", t.editorDevImage], ["icon", "text", t.editorDevIcon],
       ])}
       ${this._listHtml(t, "consumers", t.editorConsumers, t.editorConsumersHint, [["name", "text", t.editorItemName], ["power", "power", t.editorConsPower], ["energy", "energy", t.editorConsEnergy]])}
       ${this._listHtml(t, "panels", t.editorPanels, t.editorPanelsHint, [["entity", "energy", t.editorPanelEnergy], ["power", "power", t.editorPanelPower], ["name", "text", t.editorItemName]])}`;
+  }
+
+  // Gas and water (the tabs at the top of the card): their meters and prices,
+  // or the Energy dashboard's.
+  _utilitiesHtml(t) {
+    const on = this._config.utilities !== false;
+    const found = utilitySources(SHARED_CACHE.get("energy-prefs")?.data, { ...this._config, utilities: undefined, gas: undefined, water: undefined }, this._hass)
+      .flatMap((u) => u.meters);
+    const set = (kind) => (this._config[kind] && typeof this._config[kind] === "object" ? this._config[kind] : {});
+    const gas = set("gas");
+    const water = set("water");
+    const price = (kind, value) => `<label><span>${escapeHtml(kind === "gas" ? t.editorGasPrice : t.editorWaterPrice)}</span><input type="number" min="0" step="0.01" inputmode="decimal" data-ut-price="${kind}" value="${escapeHtml(typeof value === "number" || /^[\d.]+$/.test(String(value ?? "")) ? value ?? "" : "")}" /></label>`;
+    return `
+      <details class="box" data-box="utilities" ${this._boxOpen("utilities", Boolean(gas.meter || water.meter)) ? "open" : ""}>
+        <summary class="title">${escapeHtml(t.editorUtilities)}</summary>
+        <p class="hint">${escapeHtml(t.editorUtilitiesHint)}</p>
+        <div class="switch"><label for="ut-show">${escapeHtml(t.editorUtilitiesShow)}</label><input id="ut-show" data-ut-show type="checkbox" ${on ? "checked" : ""} /></div>
+        ${found.length ? `<p class="note">${escapeHtml(fill(t.editorUtilitiesFound, { list: found.join(", ") }))}</p>` : ""}
+        ${on ? `<div class="pickers">
+          ${this._picker("gas.meter", t.editorGasMeter, gas.meter, "sensor", { kind: "any" })}
+          ${price("gas", gas.price)}
+          ${this._picker("water.meter", t.editorWaterMeter, water.meter, "sensor", { kind: "any" })}
+          ${price("water", water.price)}
+        </div>` : ""}
+      </details>`;
   }
 
   // A list of objects: one box per item with its fields, Add and Remove.
@@ -1357,6 +1384,11 @@ class SolarFlowCardEditor extends HTMLElement {
     root.querySelector("[data-ev-name]")?.addEventListener("change", (e) => this._setIn("ev", "name", e.target.value.trim() || undefined));
     root.querySelectorAll("[data-ev-text]").forEach((input) => input.addEventListener("change", (e) => this._setIn("ev", input.dataset.evText, e.target.value.trim() || undefined)));
     root.querySelector("[data-ev-mirror]")?.addEventListener("change", (e) => this._setIn("ev", "mirror", e.target.checked || undefined));
+    root.querySelector("[data-ut-show]")?.addEventListener("change", (e) => this._set("utilities", e.target.checked ? undefined : false));
+    root.querySelectorAll("[data-ut-price]").forEach((input) => input.addEventListener("change", (e) => {
+      const value = Number.parseFloat(e.target.value);
+      this._setIn(input.dataset.utPrice, "price", Number.isFinite(value) && value >= 0 ? value : undefined);
+    }));
     root.querySelector("[data-hp-name]")?.addEventListener("change", (e) => this._setIn("heat_pump", "name", e.target.value.trim() || undefined));
     root.querySelector("[data-ev-color]")?.addEventListener("change", (e) => this._setIn("ev", "color", e.target.value.toLowerCase() === "#e8ecf1" ? undefined : e.target.value));
     root.querySelectorAll("[data-payback]").forEach((input) => input.addEventListener("change", (e) => {

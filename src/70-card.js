@@ -136,6 +136,7 @@ class SolarFlowCard extends HTMLElement {
     this._inverterOpen = false;
     this._pvDay = null;
     this._utility = "energy";
+    this._utilityPeriod = "today";
     this._pvHourSel = null;
     this._hiddenSeries = loadHiddenSeries();
     this._collapsed = new Set();
@@ -674,6 +675,17 @@ class SolarFlowCard extends HTMLElement {
       };
       if (bank && !ids.live.soc && !ids.live.battery) ids.live.soc = bank.items[0].entityId;
       const now = new Date();
+      // Gas and water (from the Energy dashboard or `gas:` / `water:`), each
+      // on its own tab; only the tab shown loads its statistics.
+      const utilities = utilitySources(prefs?.data, config, this._hass);
+      const utilityShown = utilities.find((u) => u.kind === this._utility) || null;
+      let utilityPage = null;
+      if (utilityShown) {
+        const entry = typeof this._hass.callWS === "function"
+          ? this._fetch(`utility|${utilityShown.kind}|${[...utilityShown.meters, ...utilityShown.costs].join("+")}|${JSON.stringify(utilityShown.units)}`, 5 * 60000, () => loadUtility(this._hass, utilityShown))
+          : { data: null };
+        utilityPage = utilityModel(utilityShown, entry.data, this._hass, this._utilityPeriod, now);
+      }
       const vstore = this._virtualStorage(resolved, config, period, now, today, offset);
       const money = this._savings(resolved, period, energy, vstore.net, null, offset);
       const payback = this._payback(resolved, today);
@@ -681,7 +693,7 @@ class SolarFlowCard extends HTMLElement {
       const introElapsed = (Date.now() - this._introAt) / 1000;
       const introAt = introElapsed < 2.6 ? introElapsed : null;
       const signature = JSON.stringify([
-        language, config, darkMode(config, this._hass), this._utility, period, offset, [...this._hiddenSeries], live, status.state, today, energy.totals, Boolean(energy.loading),
+        language, config, darkMode(config, this._hass), utilities.map((u) => u.kind), utilityPage && [utilityPage.kind, utilityPage.period, utilityPage.loading, utilityPage.hours?.map((v) => (isNum(v) ? Math.round(v * 1000) : null)), utilityPage.total, utilityPage.meter, utilityPage.price], period, offset, [...this._hiddenSeries], live, status.state, today, energy.totals, Boolean(energy.loading),
         chart && [Boolean(chart.loading), Boolean(chart.error), chart.at], forecast.mode, Math.round(forecast.hours * 60 || 0),
         panels?.panels.map((p) => [p.today, p.power]), system, bank, insights && [insights.loading, insights.at, insights.day?.offGridMinutes], weather && [weather.condition, weather.temperature], inverterOpen,
         inverter?.map((d) => [[...d.strings.values()].map((s) => Object.values(s).map((r) => r.value)), d.temperatures.map((r) => r.value), d.battery.map((r) => r.value), d.grid.map((r) => r.value)]),
@@ -767,11 +779,11 @@ class SolarFlowCard extends HTMLElement {
         intro: introAt,
       };
       model.systemStatus = systemStatus(status, forecast, panels, system, live.gridOff);
-      // Gas and water, each on its own tab (preview with made-up figures).
+      // Gas and water, each on its own tab.
       model.theme = theme;
-      model.utilities = config.utility_preview === true ? UTILITY_KINDS.map((kind) => utilityPreview(kind, now)) : [];
-      model.utility = model.utilities.some((u) => u.kind === this._utility) ? this._utility : "energy";
-      const utility = model.utilities.find((u) => u.kind === model.utility);
+      model.utilities = utilities;
+      model.utility = utilityShown ? utilityShown.kind : "energy";
+      const utility = utilityPage;
 
       const painted = this._paint(
         BASE_CSS + THEME_CSS[theme] + UTILITY_CSS + FIT_CSS + colorCss(config),
@@ -782,8 +794,8 @@ class SolarFlowCard extends HTMLElement {
       if (!painted) return;
       this._syncAnimations();
       this._wire(model);
-      if (wide) this._balanceWide();
-      if (theme === "diorama") this._fitPills();
+      if (wide && !utility) this._balanceWide();
+      if (theme === "diorama" && !utility) this._fitPills();
     } catch (error) {
       console.error("Home Energy Hub render error", error);
       this._paint(BASE_CSS + THEME_CSS.diorama + FIT_CSS, "sfc", `<div class="sfc-empty"><h2>Home Energy Hub</h2><p>${escapeHtml(error?.message || error)}</p></div>`);
@@ -979,6 +991,14 @@ class SolarFlowCard extends HTMLElement {
       element.addEventListener("click", () => {
         if (element.dataset.utility === model.utility) return;
         this._utility = element.dataset.utility;
+        this._signature = "";
+        this._render();
+      });
+    });
+    root.querySelectorAll("[data-utility-period]").forEach((element) => {
+      element.addEventListener("click", () => {
+        if (element.dataset.utilityPeriod === this._utilityPeriod) return;
+        this._utilityPeriod = element.dataset.utilityPeriod;
         this._signature = "";
         this._render();
       });

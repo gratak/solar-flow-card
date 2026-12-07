@@ -32,7 +32,30 @@ function profile(t) {
   };
 }
 
-export function createHass({ scenario = "afternoon", language = "pl", weather, optimizers = true, ev = "" } = {}) {
+// Gas and water for the utility tabs: a house heated with gas in winter
+// (m³ per hour) and a family of four (litres per hour), a little different
+// every day.
+function utilityUse(kind, t) {
+  const d = new Date(t);
+  const h = d.getHours();
+  const day = Math.floor(t / 864e5);
+  const vary = 0.85 + 0.3 * Math.abs(Math.sin(day * 1.9 + h * 0.7));
+  if (kind === "gas") return (0.12 + 0.36 * Math.exp(-((h - 6.5) ** 2) / 3) + 0.3 * Math.exp(-((h - 18.5) ** 2) / 6) + (h < 5 || h > 22 ? 0.08 : 0.05)) * vary;
+  return (1.5 + 34 * Math.exp(-((h - 7) ** 2) / 1.6) + 22 * Math.exp(-((h - 20) ** 2) / 2.5) + 8 * Math.exp(-((h - 13) ** 2) / 3) + (h < 6 ? 0 : 3)) * vary;
+}
+
+// A meter's reading (m³) at an instant: the hours used since a fixed start.
+const METER_START = { gas: 4012.4, water: 296.8 };
+function meterAt(kind, t) {
+  const start = Date.UTC(2026, 9, 1);
+  let total = 0;
+  for (let at = start; at + 36e5 <= t; at += 36e5) total += utilityUse(kind, at);
+  const hour = Math.floor((t - start) / 36e5) * 36e5 + start;
+  total += utilityUse(kind, hour) * ((t - hour) / 36e5);
+  return METER_START[kind] + (kind === "water" ? total / 1000 : total);
+}
+
+export function createHass({ scenario = "afternoon", language = "pl", weather, optimizers = true, ev = "", utilities = false } = {}) {
   const live = SCENARIOS[scenario] || SCENARIOS.afternoon;
   const states = {};
   const now = new Date().toISOString();
@@ -114,8 +137,43 @@ export function createHass({ scenario = "afternoon", language = "pl", weather, o
     add(`sensor.optimizer_${serial.toLowerCase()}_power`, (live.generationPower / 16) * (i === 11 ? 0.55 : 1), { sensor_type: "optimizer", metric_key: "power", device_sn: serial, unit_of_measurement: "W" });
   }
 
+  if (utilities) {
+    for (const kind of ["gas", "water"]) {
+      states[`sensor.${kind}_meter`] = { entity_id: `sensor.${kind}_meter`, state: meterAt(kind, Date.now()).toFixed(3), last_updated: now, last_changed: now,
+        attributes: { unit_of_measurement: "m³", device_class: kind, state_class: "total_increasing", friendly_name: kind === "gas" ? "Gas meter" : "Water meter" } };
+    }
+  }
+
   const callWS = async (message) => {
     await new Promise((resolve) => setTimeout(resolve, 40));
+    if (message.type === "energy/get_prefs") {
+      if (!utilities) throw new Error("not set up");
+      return { energy_sources: [
+        { type: "gas", stat_energy_from: "sensor.gas_meter", stat_cost: null, entity_energy_price: null, number_energy_price: 3.62 },
+        { type: "water", stat_energy_from: "sensor.water_meter", stat_cost: null, entity_energy_price: null, number_energy_price: 16.5 },
+      ], device_consumption: [] };
+    }
+    if (message.type === "recorder/statistics_during_period" && message.statistic_ids.some((id) => /^sensor\.(gas|water)_meter$/.test(id))) {
+      const out = {};
+      const step = message.period === "day" ? 864e5 : 36e5;
+      const end = Math.min(Date.now(), Date.parse(message.end_time || new Date().toISOString()));
+      for (const id of message.statistic_ids) {
+        const kind = id.includes("gas") ? "gas" : "water";
+        // Litres when the card asks for them; the meters count m³.
+        const scale = message.units?.volume === "L" ? 1000 : 1;
+        const rows = [];
+        for (let t = new Date(message.start_time).getTime(); t < end; ) {
+          const next = step === 864e5 ? new Date(new Date(t).setDate(new Date(t).getDate() + 1)).getTime() : t + step;
+          if (step === 36e5 && next > end) break;
+          const a = meterAt(kind, t);
+          const b = meterAt(kind, Math.min(next, end));
+          rows.push({ start: t, end: next, change: (b - a) * scale, state: b * scale });
+          t = next;
+        }
+        out[id] = rows;
+      }
+      return out;
+    }
     if (message.type === "history/history_during_period") {
       const start = Date.parse(message.start_time);
       const end = Date.parse(message.end_time);

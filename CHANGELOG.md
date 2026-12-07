@@ -1,5 +1,14 @@
 # Changelog
 
+## 2.4.0-beta.1
+
+- **Gas and water** (roadmap): when the Energy dashboard counts gas or water, the card gets tabs at the top, **Electricity | Gas | Water**. Gas and Water each have their own page, without the energy flow:
+  - today's use in large against a usual day ("6% less than usual by this time", from the average of the last 7 days), what it has cost so far and how much of a usual day it is;
+  - a chart of today's hours against the usual ones, or of the last 7 or 30 days against a usual day;
+  - the period's total, its cost, the busiest hour or the average a day, the change against the days before, the meter's reading and the price;
+  - drawn in each theme's style: an isometric gas boiler or water tank in Diorama and Schematic, a glowing ring in the dark themes, LCARS bars, an editorial figure with a sparkline in Paper; on a wide card in two columns.
+  - The meters, units and prices come from the Energy dashboard; `gas:` and `water:` (`meter`, `price`) set others, `utilities: false` hides the tabs. In the editor under Installation → Gas and water.
+
 ## 2.3.0
 
 **A new theme, Schematic**, and a lot around it, mostly from your ideas in [#163](https://github.com/gratak/solar-flow-card/issues/163), [#173](https://github.com/gratak/solar-flow-card/issues/173), [#181](https://github.com/gratak/solar-flow-card/issues/181), [#182](https://github.com/gratak/solar-flow-card/issues/182), [#187](https://github.com/gratak/solar-flow-card/issues/187) and [#195](https://github.com/gratak/solar-flow-card/issues/195). The details of each step are in the betas below.

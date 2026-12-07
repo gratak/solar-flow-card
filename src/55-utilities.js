@@ -20,47 +20,175 @@ const UTILITY_ICON = {
   water: '<path d="M12 2.8c-.9 1.6-2.4 3.6-3.8 5.6C6.6 10.6 5.4 12.6 5.4 15a6.6 6.6 0 0 0 13.2 0c0-2.4-1.2-4.4-2.8-6.6-1.4-2-2.9-4-3.8-5.6Z"/><path class="core" d="M8.6 15.2a3.4 3.4 0 0 0 3.4 3.4" fill="none" stroke-width="1.6" stroke-linecap="round"/>',
 };
 
-// Made-up figures for the preview (`utility_preview: true`): a December day in
-// a house heated with gas, and a family of four's water.
-function utilityPreview(kind, now = new Date()) {
-  const gas = kind === "gas";
-  const hourNow = now.getHours() + now.getMinutes() / 60;
-  // The usual use of each hour (the average of the last 7 days).
-  const usualHour = Array.from({ length: 24 }, (_, h) => gas
-    ? 0.12 + 0.36 * Math.exp(-((h - 6.5) ** 2) / 3) + 0.3 * Math.exp(-((h - 18.5) ** 2) / 6) + (h < 5 || h > 22 ? 0.08 : 0.05)
-    : 1.5 + 34 * Math.exp(-((h - 7) ** 2) / 1.6) + 22 * Math.exp(-((h - 20) ** 2) / 2.5) + 8 * Math.exp(-((h - 13) ** 2) / 3) + (h < 6 ? 0 : 3));
-  const wobble = [0.9, 1.05, 0.8, 1.12, 0.95, 0.86, 1.18, 0.92, 1.0, 0.88, 1.1, 0.94];
-  const hours = usualHour.map((v, h) => (h + 1 <= hourNow ? v * wobble[h % 12] * (gas ? 0.92 : 0.9) : h < hourNow ? v * (hourNow - h) * 0.9 : null));
-  const so = (list, to = 24) => list.slice(0, to).reduce((sum, v) => sum + (v || 0), 0);
-  const today = so(hours);
-  const usualByNow = usualHour.reduce((sum, v, h) => sum + (h + 1 <= hourNow ? v : h < hourNow ? v * (hourNow - h) : 0), 0);
-  const usualDay = so(usualHour);
-  const price = gas ? 3.62 : 0.0165;
-  const days = Array.from({ length: 7 }, (_, i) => {
-    const date = startOfDay(addDays(now, i - 6));
-    const value = i === 6 ? today : usualDay * [1.06, 0.94, 1.12, 1.0, 0.89, 1.03, 1][i];
-    return { start: date, value };
+// Units the meters may report, in litres and in kWh, to read a meter's state
+// in the unit its statistics come in.
+const VOLUME_L = { L: 1, mL: 0.001, "m³": 1000, "ft³": 28.316846592, CCF: 2831.6846592, gal: 3.785411784, "fl. oz.": 0.0295735296 };
+const ENERGY_KWH = { Wh: 0.001, kWh: 1, MWh: 1000, MJ: 1 / 3.6, GJ: 1000 / 3.6 };
+
+// The gas and water meters: from the Energy dashboard, or `gas:` / `water:`
+// in the card (`meter`, `price` as a number or a sensor, `cost` sensor).
+// `utilities: false`, or `gas: false` / `water: false`, leaves them out.
+function utilitySources(prefs, config, hass) {
+  if (config.utilities === false) return [];
+  const states = hass?.states || {};
+  const known = (id) => (typeof id === "string" && states[id] ? id : null);
+  const us = hass?.config?.unit_system?.volume === "gal";
+  const out = [];
+  for (const kind of UTILITY_KINDS) {
+    const own = config[kind];
+    if (own === false) continue;
+    let meters = [];
+    let costs = [];
+    let price = null;
+    if (own && typeof own === "object" && known(own.meter)) {
+      meters = [own.meter];
+      if (known(own.cost)) costs = [own.cost];
+      const value = Number.parseFloat(own.price);
+      price = known(own.price) ? { entity: own.price } : Number.isFinite(value) ? { value } : null;
+    } else {
+      for (const source of Array.isArray(prefs?.energy_sources) ? prefs.energy_sources : []) {
+        if (source?.type !== kind || !known(source.stat_energy_from)) continue;
+        meters.push(source.stat_energy_from);
+        if (known(source.stat_cost)) costs.push(source.stat_cost);
+        if (!price && known(source.entity_energy_price)) price = { entity: source.entity_energy_price };
+        if (!price && Number.isFinite(Number(source.number_energy_price))) price = { value: Number(source.number_energy_price) };
+      }
+    }
+    if (!meters.length) continue;
+    // A price set in the card wins over the Energy dashboard's.
+    if (own && typeof own === "object" && own.price !== undefined && !known(own.meter)) {
+      const value = Number.parseFloat(own.price);
+      price = known(own.price) ? { entity: own.price } : Number.isFinite(value) ? { value } : price;
+    }
+    const unit = stateUnit(states[meters[0]]);
+    const energy = unit in ENERGY_KWH;
+    // The unit shown: gas in m³ (ft³ in the US) or kWh, water in litres
+    // (gallons); prices are per m³, ft³, kWh or gallon, as in Home Assistant.
+    const show = energy ? "kWh" : kind === "water" ? (us ? "gal" : "L") : us ? "ft³" : "m³";
+    out.push({
+      kind, meters, costs, price, unit: show,
+      units: energy ? { energy: "kWh" } : { volume: show },
+      priceUnit: show === "L" ? "m³" : show,
+      priceFactor: show === "L" ? 0.001 : 1,
+      digits: show === "L" || show === "gal" ? 0 : show === "kWh" ? 1 : 2,
+    });
+  }
+  return out;
+}
+
+// What a meter's state is in the unit of its statistics (null if unknown).
+function utilityStateIn(stateObj, unit) {
+  const value = stateNumber(stateObj);
+  const from = stateUnit(stateObj);
+  if (!isNum(value)) return null;
+  if (from === unit) return value;
+  if (from in VOLUME_L && unit in VOLUME_L) return (value * VOLUME_L[from]) / VOLUME_L[unit];
+  if (from in ENERGY_KWH && unit in ENERGY_KWH) return (value * ENERGY_KWH[from]) / ENERGY_KWH[unit];
+  return null;
+}
+
+// Two weeks of hours and two months of days from the statistics.
+async function loadUtility(hass, src, now = new Date()) {
+  const ask = (period, start, types) => hass.callWS({
+    type: "recorder/statistics_during_period",
+    start_time: start.toISOString(),
+    end_time: now.toISOString(),
+    statistic_ids: [...src.meters, ...src.costs],
+    period,
+    types,
+    units: src.units,
   });
-  const peak = hours.reduce((best, v, h) => (isNum(v) && v > (best?.value || 0) ? { at: h, value: v } : best), null);
-  return {
-    kind,
-    unit: gas ? "m³" : "L",
-    digits: gas ? 2 : 0,
-    today,
-    usualByNow,
-    usualDay,
-    cost: today * price,
-    price,
-    hours,
-    usualHour,
-    days,
-    week: days.reduce((sum, d) => sum + d.value, 0),
-    weekCost: days.reduce((sum, d) => sum + d.value, 0) * price,
-    lastWeek: days.reduce((sum, d) => sum + d.value, 0) * (gas ? 1.08 : 0.97),
-    peak,
-    meter: gas ? 4187.36 : 312.48,
-    meterUnit: "m³",
+  const [hourly, daily] = await Promise.all([ask("hour", startOfDay(addDays(now, -14)), ["change", "state"]), ask("day", startOfDay(addDays(now, -60)), ["change"])]);
+  const sum = (response, ids, field = "change") => {
+    const map = new Map();
+    for (const id of ids) {
+      for (const row of response?.[id] || []) {
+        const value = Number(row[field]);
+        if (Number.isFinite(value)) map.set(statStart(row.start), (map.get(statStart(row.start)) || 0) + Math.max(0, value));
+      }
+    }
+    return map;
   };
+  // Each meter's last reading in the statistics, for the hour in progress.
+  const last = {};
+  for (const id of src.meters) {
+    const rows = (hourly?.[id] || []).filter((row) => Number.isFinite(Number(row.state)));
+    const row = rows[rows.length - 1];
+    if (row) last[id] = { at: statStart(row.end ?? row.start) + (row.end ? 0 : 3600000), state: Number(row.state) };
+  }
+  return {
+    hours: sum(hourly, src.meters), hourCost: src.costs.length ? sum(hourly, src.costs) : null,
+    days: sum(daily, src.meters), dayCost: src.costs.length ? sum(daily, src.costs) : null, last,
+  };
+}
+
+// The figures of a utility's page from its statistics and the live meters.
+function utilityModel(src, data, hass, period, now = new Date()) {
+  const states = hass?.states || {};
+  const u = { kind: src.kind, unit: src.unit, digits: src.digits, priceUnit: src.priceUnit, loading: !data, period };
+  // The price per unit, and what an amount costs.
+  const price = src.price?.entity ? stateNumber(states[src.price.entity]) : src.price?.value ?? null;
+  u.price = isNum(price) ? price : null;
+  const costOf = (amount) => (isNum(u.price) && isNum(amount) ? amount * u.price * src.priceFactor : null);
+  // The meter now, in its own unit.
+  const meter = states[src.meters[0]];
+  u.meter = src.meters.length === 1 ? stateNumber(meter) : null;
+  u.meterUnit = stateUnit(meter);
+  u.entityId = src.meters[0];
+  if (!data) return u;
+  const today = startOfDay(now);
+  const hourStarts = (day) => {
+    const list = [];
+    const end = startOfDay(addDays(day, 1)).getTime();
+    for (const at = new Date(day); at.getTime() < end; at.setHours(at.getHours() + 1)) list.push(at.getTime());
+    return list;
+  };
+  // The hour in progress: what the meters counted since the statistics' last hour.
+  let live = 0;
+  let liveKnown = false;
+  for (const id of src.meters) {
+    const reading = utilityStateIn(states[id], src.unit);
+    const last = data.last[id];
+    if (isNum(reading) && last && reading >= last.state) { live += reading - last.state; liveKnown = true; }
+  }
+  const nowMs = now.getTime();
+  const lastAt = Math.max(0, ...Object.values(data.last).map((l) => l.at));
+  u.hourAt = hourStarts(today);
+  u.hours = u.hourAt.map((at) => {
+    if (at >= nowMs) return null;
+    const value = data.hours.get(at);
+    if (isNum(value)) return value;
+    // The hours since the statistics' last one share what the meter counted.
+    return liveKnown && at >= lastAt ? live / Math.max(1, Math.ceil((nowMs - lastAt) / 3600000)) : null;
+  });
+  u.today = u.hours.reduce((total, v) => total + (v || 0), 0);
+  // The usual hour: the average of the same hour over the last 7 days.
+  const past = [1, 2, 3, 4, 5, 6, 7].map((k) => hourStarts(startOfDay(addDays(now, -k))));
+  u.usualHour = u.hourAt.map((_, h) => {
+    const values = past.map((list) => data.hours.get(list[h])).filter(isNum);
+    return values.length >= 3 ? values.reduce((a, b) => a + b, 0) / values.length : null;
+  });
+  const dayTotal = (day) => data.days.get(day.getTime()) ?? null;
+  const pastDays = [1, 2, 3, 4, 5, 6, 7].map((k) => dayTotal(startOfDay(addDays(now, -k)))).filter(isNum);
+  u.usualDay = pastDays.length >= 3 ? pastDays.reduce((a, b) => a + b, 0) / pastDays.length : null;
+  const fraction = (nowMs - u.hourAt.filter((at) => at <= nowMs).pop()) / 3600000;
+  u.usualByNow = u.usualHour.every(isNum) ? u.usualHour.reduce((total, v, h) => total + (u.hourAt[h] + 3600000 <= nowMs ? v : u.hourAt[h] <= nowMs ? v * fraction : 0), 0) : null;
+  const costToday = data.hourCost ? u.hourAt.reduce((total, at) => total + (data.hourCost.get(at) || 0), 0) + (costOf(live) || 0) : costOf(u.today);
+  u.cost = costToday;
+  const peak = u.hours.reduce((best, v, h) => (isNum(v) && v > (best?.value || 0) ? { at: u.hourAt[h], value: v } : best), null);
+  u.peak = peak;
+  // The days of the period (7 or 30, today last) and the same span before.
+  const span = period === "30d" ? 30 : 7;
+  const days = (from, count) => Array.from({ length: count }, (_, i) => startOfDay(addDays(now, from + i)));
+  u.days = days(1 - span, span).map((start) => ({ start, value: start.getTime() === today.getTime() ? u.today : dayTotal(start) }));
+  const before = days(1 - 2 * span, span).map(dayTotal).filter(isNum);
+  u.total = u.days.reduce((total, d) => total + (d.value || 0), 0);
+  u.prevTotal = before.length >= span - 1 ? before.reduce((a, b) => a + b, 0) : null;
+  u.totalCost = data.dayCost
+    ? u.days.reduce((total, d) => total + (d.start.getTime() === today.getTime() ? costToday || 0 : data.dayCost.get(d.start.getTime()) || 0), 0)
+    : costOf(u.total);
+  u.average = u.total / span;
+  return u;
 }
 
 function utilityAmount(u, value, locale, digits = u.digits) {
@@ -127,21 +255,24 @@ function utilityArt(family, u, share) {
 
 // Today's hours as a small line, for Paper's headline.
 function utilitySparkline(u) {
-  const max = Math.max(...u.usualHour, ...u.hours.filter(isNum)) || 1;
-  const pts = (list) => list.map((v, h) => (isNum(v) ? `${(h * 10 + 5).toFixed(0)},${(40 - (v / max) * 36).toFixed(1)}` : null)).filter(Boolean).join(" ");
+  const max = Math.max(0.001, ...u.usualHour.filter(isNum), ...u.hours.filter(isNum));
+  const n = u.hours.length;
+  const pts = (list) => list.map((v, h) => (isNum(v) ? `${((h + 0.5) * (240 / n)).toFixed(1)},${(40 - (v / max) * 36).toFixed(1)}` : null)).filter(Boolean).join(" ");
   return `<svg class="ut-spark" viewBox="0 0 240 42" preserveAspectRatio="none" aria-hidden="true">
     <polyline class="usual" points="${pts(u.usualHour)}"/><polyline class="today" points="${pts(u.hours)}"/></svg>`;
 }
 
-// Today's hours against the usual ones (dashed), or the last days' totals.
+// Today's hours against the usual ones (dashed), or the days' totals
+// against a usual day.
 function utilityChartHtml(m, u) {
   const { t, locale } = m;
   const W = 1000;
   const H = 300;
-  const daily = m.period !== "today";
+  const daily = u.period !== "today";
   const bars = daily ? u.days.map((d) => d.value) : u.hours;
   const usual = daily ? u.days.map(() => u.usualDay) : u.usualHour;
-  const max = Math.max(0.01, ...bars.filter(isNum), ...usual);
+  if (!bars.some((v) => isNum(v) && v > 0)) return `<div class="sfc-chart-empty">${escapeHtml(t.chartEmpty)}</div>`;
+  const max = Math.max(0.01, ...bars.filter(isNum), ...usual.filter(isNum));
   const step = niceStep(max, 4);
   const top = Math.ceil(max / step) * step;
   const y = (v) => H - (v / top) * H;
@@ -149,83 +280,103 @@ function utilityChartHtml(m, u) {
   const gw = W / n;
   const ticks = [];
   for (let v = 0; v <= top + step / 2; v += step) ticks.push(v);
-  const usualPts = usual.map((v, i) => `${(i * gw).toFixed(1)},${y(v).toFixed(1)} ${((i + 1) * gw).toFixed(1)},${y(v).toFixed(1)}`).join(" ");
+  const now = Date.now();
+  // The usual line in steps, broken where it is unknown.
+  const runs = [];
+  let run = [];
+  usual.forEach((v, i) => {
+    if (!isNum(v)) { if (run.length) runs.push(run); run = []; return; }
+    run.push(`${(i * gw).toFixed(1)},${y(v).toFixed(1)} ${((i + 1) * gw).toFixed(1)},${y(v).toFixed(1)}`);
+  });
+  if (run.length) runs.push(run);
   const svg = `
     <svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-hidden="true">
       ${ticks.map((v) => `<line class="sfc-gridline ${v === 0 ? "zero" : ""}" x1="0" x2="${W}" y1="${y(v).toFixed(1)}" y2="${y(v).toFixed(1)}" />`).join("")}
-      ${bars.map((v, i) => (isNum(v) && v > 0 ? `<rect class="sfc-bar ${u.kind} ${!daily && i === Math.floor(new Date().getHours()) ? "now" : ""}" x="${(i * gw + gw * 0.14).toFixed(1)}" y="${y(v).toFixed(1)}" width="${(gw * 0.72).toFixed(1)}" height="${(H - y(v)).toFixed(1)}" />` : "")).join("")}
-      <polyline class="ut-usual" points="${usualPts}"/>
+      ${bars.map((v, i) => {
+        if (!isNum(v) || v <= 0) return "";
+        const current = daily ? i === n - 1 : u.hourAt[i] <= now && u.hourAt[i] + 3600000 > now;
+        return `<rect class="sfc-bar ${u.kind} ${current ? "now" : ""}" x="${(i * gw + gw * 0.14).toFixed(1)}" y="${y(v).toFixed(1)}" width="${(gw * 0.72).toFixed(1)}" height="${(H - y(v)).toFixed(1)}" />`;
+      }).join("")}
+      ${runs.map((r) => `<polyline class="ut-usual" points="${r.join(" ")}"/>`).join("")}
     </svg>`;
   const digits = step < 0.1 ? 2 : step < 1 ? 1 : 0;
+  const unit = u.unit;
   const xs = daily
-    ? u.days.map((d, i) => `<span style="left:${(((i + 0.5) / n) * 100).toFixed(2)}%;transform:translateX(-50%)">${escapeHtml(d.start.toLocaleDateString(locale, { weekday: "short" }))}</span>`).join("")
+    ? u.days.map((d, i) => {
+      const text = n <= 7 ? d.start.toLocaleDateString(locale, { weekday: "short" }) : (n - 1 - i) % 7 === 0 ? d.start.toLocaleDateString(locale, { day: "numeric", month: "numeric" }) : "";
+      return text ? `<span style="left:${(((i + 0.5) / n) * 100).toFixed(2)}%;transform:translateX(-50%)">${escapeHtml(text)}</span>` : "";
+    }).join("")
     : [0, 6, 12, 18, 24].map((h) => axisLabel(h / 24, formatClock(new Date(2000, 0, 1, h % 24), locale))).join("");
   return chartFrame(
-    [[u.kind, daily ? t.utilityPerDay : t.periodToday], ["usual", t.utilityUsual]],
+    [[u.kind, daily ? t.utilityPerDay : t.periodToday], ["usual", t.utilityUsual]].filter(([kind]) => kind !== "usual" || usual.some(isNum)),
     svg,
-    ticks.map((v) => `<span class="sfc-ylabel" style="top:${((y(v) / H) * 100).toFixed(2)}%">${escapeHtml(`${formatNumber(v, locale, digits)} ${u.unit}`)}</span>`).join(""),
+    ticks.map((v) => `<span class="sfc-ylabel" style="top:${((y(v) / H) * 100).toFixed(2)}%">${escapeHtml(`${formatNumber(v, locale, digits)} ${unit}`)}</span>`).join(""),
     xs,
     "",
     new Set()
   );
 }
 
+const UTILITY_PERIODS = ["today", "7d", "30d"];
+
 function renderUtility(m, u) {
   const { t, locale } = m;
   const family = UTILITY_FAMILY[m.theme] || "ring";
-  const share = u.usualDay > 0 ? u.today / u.usualDay : 0;
-  const delta = u.usualByNow > 0 ? ((u.today - u.usualByNow) / u.usualByNow) * 100 : null;
-  const money = (v) => `${formatNumber(v, locale, 2)} ${m.config.currency ?? t.currency}`;
-  const deltaText = isNum(delta)
-    ? fill(Math.abs(delta) < 3 ? t.utilityAsUsual : delta < 0 ? t.utilityLess : t.utilityMore, { pct: formatPercent(Math.abs(delta), locale) }) : "";
   const label = t[`utility_${u.kind}`];
-  const periodName = m.period === "today" ? t.periodToday : t.period7d;
-  const total = m.period === "today" ? u.today : u.week;
-  const cost = m.period === "today" ? u.cost : u.weekCost;
-  const avg = m.period === "today" ? null : u.week / 7;
-  const versus = m.period === "today" ? null : ((u.week - u.lastWeek) / u.lastWeek) * 100;
-  const stats = [
-    [u.kind, fill(t.utilityTotal, { period: periodName.toLowerCase() }), utilityAmount(u, total, locale)],
-    ["money", t.utilityCost, money(cost)],
-    m.period === "today"
-      ? ["peak", t.utilityPeak, u.peak ? `${formatClock(new Date(2000, 0, 1, u.peak.at), locale)} · ${utilityAmount(u, u.peak.value, locale)}` : "—"]
-      : ["avg", t.utilityAverage, utilityAmount(u, avg, locale)],
-    m.period === "today"
-      ? ["usual", t.utilityUsualDay, utilityAmount(u, u.usualDay, locale)]
-      : ["versus", t.utilityVsLastWeek, `${versus < 0 ? "−" : "+"}${formatPercent(Math.abs(versus), locale)}`],
-    ["meter", t.utilityMeter, `${formatNumber(u.meter, locale, 2)} ${u.meterUnit}`],
-    ["price", t.utilityPrice, `${formatNumber(u.unit === "L" ? u.price * 1000 : u.price, locale, 2)} ${m.config.currency ?? t.currency}/m³`],
-  ];
+  const currency = m.config.currency ?? t.currency;
+  const money = (v) => (isNum(v) ? `${formatNumber(v, locale, 2)} ${currency}` : "—");
   const head = `
     <div class="ut-head">
       <div><h1>${escapeHtml(label)}</h1><span class="ut-sub">${escapeHtml(m.name)}</span></div>
       <span class="ut-clock">${escapeHtml(clockText(m))}</span>
     </div>`;
+  if (u.loading) {
+    return `<div class="ut-page ut-${u.kind} fam-${family}">${head}<div class="sfc-chart-empty ut-wait">${escapeHtml(t.chartLoading)}</div></div>`;
+  }
+  const share = isNum(u.usualDay) && u.usualDay > 0 ? u.today / u.usualDay : null;
+  const delta = isNum(u.usualByNow) && u.usualByNow > 0 ? ((u.today - u.usualByNow) / u.usualByNow) * 100 : null;
+  const deltaText = isNum(delta)
+    ? fill(Math.abs(delta) < 3 ? t.utilityAsUsual : delta < 0 ? t.utilityLess : t.utilityMore, { pct: formatPercent(Math.abs(delta), locale) }) : "";
+  const big = u.unit === "L" && u.today >= 1000;
+  const daily = u.period !== "today";
+  const periodName = { today: t.periodToday, "7d": t.utilityLast7, "30d": t.utilityLast30 }[u.period];
+  const versus = isNum(u.prevTotal) && u.prevTotal > 0 ? ((u.total - u.prevTotal) / u.prevTotal) * 100 : null;
+  const stats = [
+    [u.kind, fill(t.utilityTotal, { period: periodName.toLowerCase() }), utilityAmount(u, daily ? u.total : u.today, locale)],
+    isNum(daily ? u.totalCost : u.cost) && ["money", t.utilityCost, money(daily ? u.totalCost : u.cost)],
+    daily ? ["avg", t.utilityAverage, utilityAmount(u, u.average, locale)]
+      : u.peak && ["peak", t.utilityPeak, `${formatClock(new Date(u.peak.at), locale)} · ${utilityAmount(u, u.peak.value, locale)}`],
+    daily ? isNum(versus) && ["versus", t.utilityVsBefore, `${versus < 0 ? "−" : "+"}${formatPercent(Math.abs(versus), locale)}`]
+      : isNum(u.usualDay) && ["usual", t.utilityUsualDay, utilityAmount(u, u.usualDay, locale)],
+    isNum(u.meter) && ["meter", t.utilityMeter, `${formatNumber(u.meter, locale, u.meter >= 1000 ? 1 : 2)} ${u.meterUnit}`],
+    isNum(u.price) && ["price", t.utilityPrice, `${formatNumber(u.price, locale, u.price < 1 ? 3 : 2)} ${currency}/${u.priceUnit}`],
+  ].filter(Boolean);
   const now = `
     <div class="ut-now">
       <small>${escapeHtml(fill(t.utilityToday, { name: label }))}</small>
-      <b>${escapeHtml(formatNumber(u.unit === "L" && u.today >= 1000 ? u.today / 1000 : u.today, locale, u.unit === "L" && u.today >= 1000 ? 2 : u.digits))}<u>${escapeHtml(u.unit === "L" && u.today >= 1000 ? "m³" : u.unit)}</u></b>
+      <b>${escapeHtml(formatNumber(big ? u.today / 1000 : u.today, locale, big ? 2 : u.digits))}<u>${escapeHtml(big ? "m³" : u.unit)}</u></b>
       ${deltaText ? `<span class="ut-delta ${Math.abs(delta) < 3 ? "" : delta < 0 ? "less" : "more"}">${escapeHtml(deltaText)}</span>` : ""}
-      <span class="ut-cost">${escapeHtml(fill(t.utilityCostToday, { cost: money(u.cost) }))}</span>
+      ${isNum(u.cost) ? `<span class="ut-cost">${escapeHtml(fill(t.utilityCostToday, { cost: money(u.cost) }))}</span>` : ""}
       ${family === "paper" ? utilitySparkline(u) : ""}
-      <div class="ut-daybar"><i style="width:${(clamp(share, 0, 1) * 100).toFixed(1)}%"></i></div>
-      <em>${escapeHtml(fill(t.utilityOfUsual, { pct: formatPercent(share * 100, locale), usual: utilityAmount(u, u.usualDay, locale) }))}</em>
+      ${isNum(share) ? `<div class="ut-daybar"><i style="width:${(clamp(share, 0, 1) * 100).toFixed(1)}%"></i></div>
+      <em>${escapeHtml(fill(t.utilityOfUsual, { pct: formatPercent(share * 100, locale), usual: utilityAmount(u, u.usualDay, locale) }))}</em>` : ""}
     </div>`;
-  const lcarsReadouts = family === "lcars" ? `
-    <div class="ut-lcars-bars">${u.hours.map((v, h) => `<i class="${isNum(v) ? "" : "ahead"}" style="--v:${((Math.max(v || 0, 0) / Math.max(...u.usualHour, ...u.hours.filter(isNum))) * 100).toFixed(1)}%;--u:${((u.usualHour[h] / Math.max(...u.usualHour, ...u.hours.filter(isNum))) * 100).toFixed(1)}%"></i>`).join("")}</div>` : "";
+  const scale = Math.max(0.001, ...u.usualHour.filter(isNum), ...u.hours.filter(isNum));
+  const lcarsBars = family === "lcars" ? `
+    <div class="ut-lcars-bars">${u.hours.map((v, h) => `<i class="${isNum(v) ? "" : "ahead"}" style="--v:${(((v || 0) / scale) * 100).toFixed(1)}%;--u:${(((u.usualHour[h] || 0) / scale) * 100).toFixed(1)}%"></i>`).join("")}</div>` : "";
   return `
     <div class="ut-page ut-${u.kind} fam-${family}">
       ${head}
-      <div class="ut-hero">
-        ${utilityArt(family, u, share)}
+      <div class="ut-hero" data-entity="${escapeHtml(u.entityId)}">
+        ${utilityArt(family, u, share || 0)}
         ${now}
       </div>
-      ${lcarsReadouts}
+      ${lcarsBars}
       <div class="sfc-sections">
         <section class="sfc-section sfc-energy ut-chart">
           <div class="sfc-head"><div><span class="sfc-kicker">${escapeHtml(u.unit)}</span><h3>${escapeHtml(fill(t.utilityUse, { name: label }))}</h3></div></div>
-          <div class="sfc-tabs" style="--sfc-tab-cols:2" role="radiogroup">
-            ${["today", "7d"].map((p) => `<button type="button" role="radio" class="sfc-tab ${m.period === p ? "on" : ""}" aria-checked="${m.period === p}" data-period="${p}">${escapeHtml(periodLabels(t)[p][0])}</button>`).join("")}
+          <div class="sfc-tabs" role="radiogroup" aria-label="${escapeHtml(label)}">
+            ${UTILITY_PERIODS.map((p) => `<button type="button" role="radio" class="sfc-tab ${u.period === p ? "on" : ""}" aria-checked="${u.period === p}" data-utility-period="${p}">${escapeHtml({ today: "24H", "7d": "7D", "30d": "30D" }[p])}</button>`).join("")}
           </div>
           <div class="sfc-chart">${utilityChartHtml(m, u)}</div>
           <div class="sfc-summary ut-stats">
@@ -313,4 +464,21 @@ const UTILITY_CSS = `
   .ut-spark polyline { fill: none; stroke-width: 1.5; vector-effect: non-scaling-stroke; }
   .ut-spark .usual { stroke: var(--sfc-muted); stroke-dasharray: 3 3; } .ut-spark .today { stroke: var(--ut); stroke-width: 2.2; }
   .fam-paper .ut-daybar { display: none; }
+  /* A wide card: today on the left, larger, the chart and figures beside it. */
+  @container (min-width: 720px) {
+    .ut-page { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); grid-template-rows: auto auto 1fr; align-items: start; column-gap: 4px; }
+    .ut-head { grid-column: 1 / -1; }
+    .ut-hero { grid-column: 1; grid-template-columns: minmax(0, 1fr); justify-items: center; gap: 14px; padding: 18px 20px 20px; }
+    .ut-hero .ut-now { width: 100%; max-width: 360px; }
+    .ut-now b { font-size: clamp(40px, 6cqw, 64px); }
+    .ut-art.iso { max-width: 380px; }
+    .ut-art.ring { width: min(100%, 230px); }
+    .ut-art.lcars { width: 100%; height: 150px; }
+    .ut-art.lcars .ut-icon { width: 76px; height: 76px; }
+    .ut-lcars-bars { grid-column: 1; height: 90px; }
+    .fam-paper .ut-hero { grid-template-columns: 64px minmax(0, 1fr); justify-items: stretch; }
+    .ut-art.paper { width: 60px; height: 60px; }
+    .ut-page > .sfc-sections { grid-column: 2; grid-row: 2 / span 2; padding-top: 12px; }
+    .ut-stats { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  }
 `;
