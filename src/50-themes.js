@@ -1676,12 +1676,12 @@ function schematicScene(m) {
     hp && scTile(...P.heatPump, "load") + SC_ICONS.heatPump(...P.heatPump),
     ...devices.map((d, i) => scTile(devX[i], SC_DEV_Y, "load")
       + (d.image ? `<g class="sc-ic"><ellipse cx="${devX[i]}" cy="${SC_DEV_Y + 2}" rx="24" ry="7" fill="rgba(0,0,0,.16)"/>`
-        + `<image href="${escapeHtml(d.image)}" x="${devX[i] - 30}" y="${SC_DEV_Y - 44}" width="60" height="48" preserveAspectRatio="xMidYMax meet" ${night || m.dark ? 'opacity=".85"' : ""}/></g>` : "")),
+        + `<image href="${escapeHtml(d.image)}" x="${devX[i] - 30}" y="${SC_DEV_Y - 44}" width="60" height="48" preserveAspectRatio="xMidYMax meet" ${d.offline ? 'opacity=".4"' : night || m.dark ? 'opacity=".85"' : ""}/></g>` : "")),
   ].filter(Boolean).join("");
   // A device without a picture shows its icon on the tile.
   const pct = (v) => (v * 100).toFixed(1);
   const icons = devices.map((d, i) => d.image ? "" : `
-    <span class="sc-dev-icon${d.charging ? " on" : ""}" style="left:${pct(devX[i] / SC_W)}%;top:${pct((SC_DEV_Y - 8) / H)}%"><ha-icon icon="${escapeHtml(d.icon)}"></ha-icon></span>`).join("");
+    <span class="sc-dev-icon${d.charging ? " on" : ""}${d.offline ? " off" : ""}" style="left:${pct(devX[i] / SC_W)}%;top:${pct((SC_DEV_Y - 8) / H)}%"><ha-icon icon="${escapeHtml(d.icon)}"></ha-icon></span>`).join("");
   const value = ([x, y], cls, text, note, entityId) => `
     <button class="sc-val ${cls}" style="left:${((x / SC_W) * 100).toFixed(1)}%;top:${(((y + 38) / H) * 100).toFixed(1)}%" ${entityAttr(entityId)}>
       <b>${escapeHtml(text)}</b>${note ? `<small>${escapeHtml(note)}</small>` : ""}</button>`;
@@ -1693,7 +1693,7 @@ function schematicScene(m) {
     m.ev && value(P.ev, "load", m.ev.charging ? formatPower(m.ev.power, locale) : isNum(m.ev.soc) ? formatPercent(m.ev.soc, locale) : t.idle, t.evShort, m.ev.entityId),
     hp && value(P.heatPump, "load", formatPower(hp.power, locale), hp.name || t.heatPump, hp.entityId),
     ...devices.map((d, i) => value([devX[i], SC_DEV_Y], "load",
-      d.charging ? formatPower(d.power, locale) : isNum(d.soc) ? formatPercent(d.soc, locale) : t.idle,
+      d.charging ? formatPower(d.power, locale) : isNum(d.soc) ? formatPercent(d.soc, locale) : d.offline ? "—" : t.idle,
       [d.name || t.device, d.charging && isNum(d.soc) ? formatPercent(d.soc, locale) : ""].filter(Boolean).join(" · "), d.entityId)),
   ].filter(Boolean).join("");
   // Today's key figures, as in an inverter maker's portal.

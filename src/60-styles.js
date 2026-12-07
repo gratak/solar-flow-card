@@ -564,7 +564,7 @@ const THEME_CSS = {
     .sc-stage { position: relative; aspect-ratio: 400 / 346; }
     .sc-dev-icon { position: absolute; transform: translate(-50%, -50%); display: grid; place-items: center; width: 11%; aspect-ratio: 1; border-radius: 50%;
       background: var(--sfc-tile-bg); color: var(--sfc-muted); box-shadow: 0 2px 6px rgba(30,60,90,.18); pointer-events: none; }
-    .sc-dev-icon.on { color: var(--sfc-load); }
+    .sc-dev-icon.on { color: var(--sfc-load); } .sc-dev-icon.off { opacity: .45; }
     .sc-dev-icon ha-icon { --mdc-icon-size: 62%; display: flex; width: 62%; height: 62%; }
     .sc-stage > svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
     .sc-tile { --c: var(--sfc-load); } .sc-tile.pv { --c: var(--sfc-pv); } .sc-tile.grid { --c: var(--sfc-grid); } .sc-tile.battery { --c: var(--sfc-battery); }

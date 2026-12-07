@@ -1,5 +1,9 @@
 # Changelog
 
+## 2.4.0-beta.2
+
+- **Devices stay on the drawing when offline** ([#199](https://github.com/gratak/solar-flow-card/issues/199)): a device under `devices:` whose sensors are unavailable (an e-bike's battery taken off, its charger switched off) used to vanish from the Schematic. It now stays in its place, dimmed, with "—" as its value.
+
 ## 2.4.0-beta.1
 
 - **Gas and water** (roadmap): when the Energy dashboard counts gas or water, the card gets tabs at the top, **Electricity | Gas | Water**. Gas and Water each have their own page, without the energy flow:
