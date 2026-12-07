@@ -135,6 +135,7 @@ class SolarFlowCard extends HTMLElement {
     this._offset = 0;
     this._inverterOpen = false;
     this._pvDay = null;
+    this._utility = "energy";
     this._pvHourSel = null;
     this._hiddenSeries = loadHiddenSeries();
     this._collapsed = new Set();
@@ -680,7 +681,7 @@ class SolarFlowCard extends HTMLElement {
       const introElapsed = (Date.now() - this._introAt) / 1000;
       const introAt = introElapsed < 2.6 ? introElapsed : null;
       const signature = JSON.stringify([
-        language, config, darkMode(config, this._hass), period, offset, [...this._hiddenSeries], live, status.state, today, energy.totals, Boolean(energy.loading),
+        language, config, darkMode(config, this._hass), this._utility, period, offset, [...this._hiddenSeries], live, status.state, today, energy.totals, Boolean(energy.loading),
         chart && [Boolean(chart.loading), Boolean(chart.error), chart.at], forecast.mode, Math.round(forecast.hours * 60 || 0),
         panels?.panels.map((p) => [p.today, p.power]), system, bank, insights && [insights.loading, insights.at, insights.day?.offGridMinutes], weather && [weather.condition, weather.temperature], inverterOpen,
         inverter?.map((d) => [[...d.strings.values()].map((s) => Object.values(s).map((r) => r.value)), d.temperatures.map((r) => r.value), d.battery.map((r) => r.value), d.grid.map((r) => r.value)]),
@@ -766,11 +767,17 @@ class SolarFlowCard extends HTMLElement {
         intro: introAt,
       };
       model.systemStatus = systemStatus(status, forecast, panels, system, live.gridOff);
+      // Gas and water, each on its own tab (preview with made-up figures).
+      model.theme = theme;
+      model.utilities = config.utility_preview === true ? UTILITY_KINDS.map((kind) => utilityPreview(kind, now)) : [];
+      model.utility = model.utilities.some((u) => u.kind === this._utility) ? this._utility : "energy";
+      const utility = model.utilities.find((u) => u.kind === model.utility);
 
       const painted = this._paint(
-        BASE_CSS + THEME_CSS[theme] + FIT_CSS + colorCss(config),
-        ["sfc", `theme-${theme}`, darkMode(config, this._hass) && "dark", config.animation === false && "no-anim", config.background === "glass" && "glass", !flowShown && theme !== "lcars" && theme !== "gate" && "parts", live.gridOff ? "grid-off" : live.exportActive ? "grid-export" : live.importActive && "grid-import"].filter(Boolean).join(" "),
-        wide ? wideLayout(theme, THEME_RENDER[theme](model)) : withoutFlow(theme, THEME_RENDER[theme](model), flowShown),
+        BASE_CSS + THEME_CSS[theme] + UTILITY_CSS + FIT_CSS + colorCss(config),
+        ["sfc", `theme-${theme}`, darkMode(config, this._hass) && "dark", config.animation === false && "no-anim", config.background === "glass" && "glass", !utility && !flowShown && theme !== "lcars" && theme !== "gate" && "parts", utility && "utility", live.gridOff ? "grid-off" : live.exportActive ? "grid-export" : live.importActive && "grid-import"].filter(Boolean).join(" "),
+        utilityTabsHtml(model) + (utility ? renderUtility(model, utility)
+          : wide ? wideLayout(theme, THEME_RENDER[theme](model)) : withoutFlow(theme, THEME_RENDER[theme](model), flowShown)),
       );
       if (!painted) return;
       this._syncAnimations();
@@ -966,6 +973,15 @@ class SolarFlowCard extends HTMLElement {
         pick(event.target.closest("i"));
       });
       box.addEventListener("pointerover", (event) => { if (event.pointerType === "mouse") pick(event.target.closest("i")); });
+    });
+    // Electricity, gas or water.
+    root.querySelectorAll("[data-utility]").forEach((element) => {
+      element.addEventListener("click", () => {
+        if (element.dataset.utility === model.utility) return;
+        this._utility = element.dataset.utility;
+        this._signature = "";
+        this._render();
+      });
     });
     // A day of the PV forecast: open it hour by hour, or close it.
     root.querySelectorAll("[data-pvf-day]").forEach((element) => {
