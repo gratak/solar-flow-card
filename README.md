@@ -158,6 +158,9 @@ co2_factor: 0.7
 | `ev` | – | Diorama and Schematic: an electric car beside the house with its charger, a flow while it charges and a pill with the power and charge level: `ev: { power: sensor.wallbox_power, soc: sensor.car_battery, name: Model 3, color: "#b3121b" }` (either sensor is enough; `color` is the paint, pearl white by default). Also in the editor under Installation → Electric car. Your own car instead of the built-in one: `image: /local/car.webp` (transparent background, the front to the lower left), optionally `image_night:` and `mirror: true` for a car facing the other way. |
 | `heat_pump` | – | Diorama (both scenes) and Schematic: a heat pump beside the house, with its power and a line from the house while it runs: `heat_pump: { power: sensor.heat_pump_power, name: Heat pump }`. In the editor under Installation. |
 | `devices` | – | Schematic: up to three more things you charge (e-bikes, a scooter, a second car, a mower) in a row under the house, each with a line from the house while it charges: `devices: [{ name: Bike, power: sensor.bike_charge_power, soc: sensor.bike_battery, image: /local/bike.webp }]`. `image` is your own picture (best with a transparent background); without one, `icon` (default `mdi:power-plug-battery`) is shown. In the editor under Installation → More devices. |
+| `utilities` | `true` | Gas and water tabs at the top of the card, from the Energy dashboard: see [Gas and water](#gas-and-water). `false` hides them. In the editor under Installation. |
+| `gas` | Energy dashboard | The gas meter and its price, to use another meter than the Energy dashboard's: `gas: { meter: sensor.gas_meter, price: 3.62 }`. `false` hides the gas tab. |
+| `water` | Energy dashboard | The same for water: `water: { meter: sensor.water_meter, price: 16.5 }` (price per m³). `false` hides the water tab. |
 | `diorama_style` | `showroom` | Diorama's scene. `showroom` (the default since 2.2.0): a rendered house in the style of an EV maker's app, by day and by night, with glowing flows from the roof, the battery, the grid line and to the car. `classic`: the drawn isometric house from before 2.2.0, with the sky that follows the time of day and the weather. In the editor under Appearance → Scene. |
 | `showroom_labels` | `bar` | In the showroom scene: how the values are shown. `bar`: a strip along the bottom of the picture, each value with its icon and name; `icons`: small chips with an icon beside the roof, the battery, the pole, the house and the car. In the editor under Appearance → Values. |
 | `clear_flow` | `false` | Diorama, both scenes: `true` adds an arrow where each flow goes and bolder lines, and shows the battery in the colour of its level, in 10% steps from red (empty) through yellow to green (full); in the showroom scene its cabinet lights up and fills to the level. Off by default, so the showroom picture stays realistic. In the editor under Appearance. |
@@ -416,6 +419,30 @@ pv_forecast:
 
 With Forecast.Solar: `today: sensor.energy_production_today`, `remaining: sensor.energy_production_today_remaining`, `days: [sensor.energy_production_tomorrow]`. The sensors are read in kWh (Wh and MWh are converted). Without `remaining` the card shows today's forecast instead; the value is never calculated, so a missing sensor shows nothing rather than a guess.
 
+### Gas and water
+
+When the Energy dashboard counts **gas** or **water**, the card gets tabs at the top: **Electricity | Gas | Water**.
+
+<img src="docs/utilities.png" alt="The gas page in Diorama and the water page in Aurora" width="560"> Electricity is the card as you know it; Gas and Water each have their own page, without the energy flow:
+- **today's use** in large, against a usual day: "6% less than usual by this time" (the average of the last 7 days up to the same hour), what it has cost so far, and how much of a usual day it is;
+- a **chart** of today's hours against the usual ones (dashed), or of the last 7 or 30 days against a usual day;
+- the period's **figures**: the total, its cost, the busiest hour or the average a day, the change against the days before, the meter's reading and the price.
+
+Each theme draws it in its own way: an isometric gas boiler or water tank in Diorama and Schematic, a glowing ring in the dark themes, LCARS bars, and an editorial figure with a sparkline in Paper. On a wide card today sits on the left and the chart beside it.
+
+The meters, their units (m³, litres, ft³, gallons or kWh for gas) and prices come from the Energy dashboard, with nothing to set up. The figures come from Home Assistant's statistics; the hour in progress from the meter itself. To use other meters, or without the Energy dashboard:
+
+```yaml
+gas:
+  meter: sensor.gas_meter        # a total_increasing meter
+  price: 3.62                    # per m³ (or per kWh for gas counted in kWh), or a price sensor
+water:
+  meter: sensor.water_meter
+  price: 16.5                    # per m³
+```
+
+`utilities: false` hides both tabs; `gas: false` or `water: false` hides one.
+
 ### Virtual storage (hourly net balancing)
 
 Some tariffs balance import and export within each hour: energy sent to the grid earlier in the hour pays for energy taken later in the same hour. `virtual_storage` shows that hour's balance as a virtual battery: the energy exported minus imported since the full hour (green while there is a surplus, red for a deficit), a bar with the time until it resets, and today's hours with a surplus and the energy balanced. The period summary gets an extra value, **self-sufficiency with hourly balancing**: the share of consumption not covered by the import left after each hour's balancing (for 24H, 3D, 7D and month).
@@ -541,7 +568,7 @@ Both take the grid power with either sign convention ("+ while importing" is the
 
 Planned. Ideas and votes are welcome in [issues](https://github.com/gratak/solar-flow-card/issues).
 
-- **Gas, water and other utilities.** Home Assistant's Energy dashboard covers more than electricity, so the energy section will get tabs: **Electricity | Gas | Water** (and others the dashboard tracks, such as district heating), each with the period's use, its cost and a chart, over the same periods (24H, 7D, month, year…), read from the Energy dashboard's own settings with nothing to set up.
+- **Gas and water** are in 2.4.0 (beta): tabs at the top of the card. Next: other utilities the Energy dashboard may track, such as district heating, and longer periods (month, year) for gas and water.
 
 ## Translations
 
