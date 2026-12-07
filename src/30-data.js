@@ -1319,8 +1319,12 @@ function devicesData(hass, config) {
   return config.devices.filter((d) => d && typeof d === "object").slice(0, MAX_DEVICES).map((d) => {
     const power = typeof d.power === "string" && states[d.power] ? wattsOf(states[d.power]) : null;
     const soc = typeof d.soc === "string" && states[d.soc] ? stateNumber(states[d.soc]) : null;
-    if (!isNum(power) && !isNum(soc)) return null;
+    // A device stays on the drawing while its sensors are unavailable (an
+    // e-bike's battery taken off, a charger switched off), shown as offline
+    // (#199); only one without any sensor set is left out.
+    if (typeof d.power !== "string" && typeof d.soc !== "string") return null;
     return {
+      offline: !isNum(power) && !isNum(soc),
       name: d.name ? String(d.name) : null,
       power: isNum(power) ? Math.max(0, power) : null,
       soc: isNum(soc) ? clamp(soc, 0, 100) : null,

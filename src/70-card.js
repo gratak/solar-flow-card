@@ -707,7 +707,7 @@ class SolarFlowCard extends HTMLElement {
         custom.map((c) => c.items.map((item) => item.state)),
         ev && [Math.round(ev.power || 0), ev.soc],
         heatPump && Math.round(heatPump.power || 0),
-        devices.map((d) => [Math.round(d.power || 0), d.soc]),
+        devices.map((d) => [Math.round(d.power || 0), d.soc, d.offline]),
         gridGuard && [Math.round(gridGuard.max * 10), Math.round(gridGuard.minutes)],
         batteryDay && [Math.round(batteryDay.low.soc), batteryDay.fullAt && Math.round(batteryDay.fullAt / 300000), batteryDay.reserveAt && Math.round(batteryDay.reserveAt / 300000)],
         consumers && [consumers.items.map((item) => [item.power, isNum(item.today) ? Math.round(item.today * 100) : null]), consumers.other],
