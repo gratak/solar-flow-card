@@ -96,6 +96,10 @@ const BASE_CSS = `
   .sfc-cons strong { text-align: right; font-size: 13px; font-family: var(--sfc-num-font, inherit); white-space: nowrap; }
   .sfc-cons em { text-align: right; font-style: normal; font-size: 12px; font-family: var(--sfc-num-font, inherit); color: var(--sfc-muted); white-space: nowrap; }
   .sfc-cons .sfc-pvf-bar i { background: var(--sfc-load); }
+  .sfc-cons .sfc-cons-cost { font-weight: 600; color: var(--sfc-text); }
+  .sfc-cons .sfc-cons-cost i { font-style: normal; font-weight: 400; color: var(--sfc-muted); }
+  /* A narrow card: the cost under the energy. */
+  @container (max-width: 440px) { .sfc-cons .sfc-cons-cost { display: block; } .sfc-cons .sfc-cons-cost i { display: none; } }
   .sfc-cons.other .sfc-pvf-bar i { background: color-mix(in srgb, var(--sfc-muted) 60%, transparent); }
   .sfc-cons.other small { font-style: italic; }
   .sfc-pvf-day.hourly { cursor: pointer; }

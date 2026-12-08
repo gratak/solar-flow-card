@@ -907,6 +907,15 @@ class SolarFlowCardEditor extends HTMLElement {
       </div>
       <p class="hint">${escapeHtml(t.editorImportPriceHint)}</p>
       ${this._periodsHtml(t)}
+      <label><span>${escapeHtml(t.editorConsumerCost)}</span>
+        <select data-consumer-cost>
+          ${[["", t.editorConsumerCostReal], ["tariff", t.editorConsumerCostTariff], ["off", t.editorConsumerCostOff]].map(([value, label]) => {
+            const current = this._config.consumer_cost === false ? "off" : this._config.consumer_cost === "tariff" ? "tariff" : "";
+            return `<option value="${value}" ${current === value ? "selected" : ""}>${escapeHtml(label)}</option>`;
+          }).join("")}
+        </select>
+      </label>
+      <p class="hint">${escapeHtml(t.editorConsumerCostHint)}</p>
       ${mode !== "net_metering" && !priceSetting(this._config.price_import) && (mode === "net_billing" || priceSetting(this._config.price_export)) ? `<p class="warn">${escapeHtml(t.editorNoImportPrice)}</p>` : ""}
       ${mode === "net_billing" ? `
         ${this._picker("price_export", t.editorRcePrice, sensor("price_export"), "sensor", { kind: "price", auto: detected ? { entityId: detected, stateObj: this._hass.states[detected] } : null })}
@@ -1384,6 +1393,7 @@ class SolarFlowCardEditor extends HTMLElement {
     root.querySelector("[data-ev-name]")?.addEventListener("change", (e) => this._setIn("ev", "name", e.target.value.trim() || undefined));
     root.querySelectorAll("[data-ev-text]").forEach((input) => input.addEventListener("change", (e) => this._setIn("ev", input.dataset.evText, e.target.value.trim() || undefined)));
     root.querySelector("[data-ev-mirror]")?.addEventListener("change", (e) => this._setIn("ev", "mirror", e.target.checked || undefined));
+    root.querySelector("[data-consumer-cost]")?.addEventListener("change", (e) => this._set("consumer_cost", e.target.value === "off" ? false : e.target.value || undefined));
     root.querySelector("[data-ut-show]")?.addEventListener("change", (e) => this._set("utilities", e.target.checked ? undefined : false));
     root.querySelectorAll("[data-ut-price]").forEach((input) => input.addEventListener("change", (e) => {
       const value = Number.parseFloat(e.target.value);
