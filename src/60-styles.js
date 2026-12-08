@@ -479,6 +479,8 @@ const FIT_CSS = `
     .theme-lcars .lc-readout { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px 8px; }
     .theme-lcars .lc-readout span { font-size: 10px; letter-spacing: 0; overflow-wrap: break-word; }
     .theme-lcars .sfc-forecast-stored { grid-column: 1 / -1; white-space: nowrap; text-align: left; }
+    /* Three readings in a row: room for "Temperatura" without breaking it. */
+    .theme-lcars .sfc-phase, .theme-lcars .sfc-meter { padding-inline: 6px; }
     .sfc-tile { gap: 7px; padding-inline: 8px; }
     .sfc-tile-icon { flex-basis: 28px; width: 28px; height: 28px; }
     .theme-aurora .sfc-tile strong { font-size: 13px; }

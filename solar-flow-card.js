@@ -38,7 +38,7 @@
  * Built from src/*.js by scripts/build.mjs. Edit the sources, not this file.
  */
 (() => {
-const CARD_VERSION = "2.4.0-beta.4";
+const CARD_VERSION = "2.4.0-beta.5";
 // The card's type is custom:home-energy-hub since 2.0.0. The old name stays
 // registered so dashboards with custom:solar-flow-card keep working.
 const CARD_TAG = "home-energy-hub";
@@ -772,7 +772,7 @@ const TRANSLATIONS = {
     "gridImport": "Netzbezug",
     "gridExport": "Netzeinspeisung",
     "batteryCharge": "Batterieladung",
-    "batteryDischarge": "Batterieentladung",
+    "batteryDischarge": "Batterie­entladung",
     "autarky": "Autarkie",
     "selfUse": "Eigenverbrauch",
     "savings": "Ersparnis",
@@ -877,9 +877,9 @@ const TRANSLATIONS = {
     "phaseGrid": "Netz {power}",
     "inverterLoad": "Wechselrichter-Last",
     "inverterOf": "{power} von {rated}",
-    "batteryTemperature": "Batterietemperatur",
-    "batteryVoltage": "Batteriespannung",
-    "batteryCurrent": "Batteriestrom",
+    "batteryTemperature": "Batterie­temperatur",
+    "batteryVoltage": "Batterie­spannung",
+    "batteryCurrent": "Batterie­strom",
     "batteryCold": "Die Batterie ist kalt: Das Laden kann eingeschränkt sein.",
     "batteryHot": "Die Batterie ist heiß: Das Laden kann eingeschränkt sein.",
     "generatorRunning": "Generator läuft",
@@ -11941,6 +11941,8 @@ const FIT_CSS = `
     .theme-lcars .lc-readout { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px 8px; }
     .theme-lcars .lc-readout span { font-size: 10px; letter-spacing: 0; overflow-wrap: break-word; }
     .theme-lcars .sfc-forecast-stored { grid-column: 1 / -1; white-space: nowrap; text-align: left; }
+    /* Three readings in a row: room for "Temperatura" without breaking it. */
+    .theme-lcars .sfc-phase, .theme-lcars .sfc-meter { padding-inline: 6px; }
     .sfc-tile { gap: 7px; padding-inline: 8px; }
     .sfc-tile-icon { flex-basis: 28px; width: 28px; height: 28px; }
     .theme-aurora .sfc-tile strong { font-size: 13px; }
@@ -12907,6 +12909,8 @@ function sourcesKey(sources) {
 // browser. `collapsed:` in the config sets the starting state; changing it
 // starts over from the new list.
 const COLLAPSED_KEY = "solar-flow-card:collapsed";
+// Labels that shrink rather than break a word in the middle (see _fitWords).
+const FIT_WORDS = ".sfc-tile small, .sfc-summary-item small, .sfc-meter small, .sfc-phase small";
 
 function loadCollapsed(config) {
   const defaults = Array.isArray(config.collapsed) ? config.collapsed.map((id) => String(id).trim().toLowerCase()) : [];
@@ -13042,6 +13046,7 @@ class SolarFlowCard extends HTMLElement {
         if (width === this._width) return;
         this._width = width;
         this._fitPills();
+        this._fitWords();
         if (this._config?.wide !== true) return;
         this._signature = "";
         this._html = null;
@@ -13761,6 +13766,7 @@ class SolarFlowCard extends HTMLElement {
       this._wire(model);
       if (wide && !utility) this._balanceWide();
       if (theme === "diorama" && !utility) this._fitPills();
+      this._fitWords();
     } catch (error) {
       console.error("Home Energy Hub render error", error);
       this._paint(BASE_CSS + THEME_CSS.diorama + FIT_CSS, "sfc", `<div class="sfc-empty"><h2>Home Energy Hub</h2><p>${escapeHtml(error?.message || error)}</p></div>`);
@@ -13823,6 +13829,67 @@ class SolarFlowCard extends HTMLElement {
     cancelAnimationFrame(this._balanceFrame);
     if (balanceWide(this.shadowRoot) || tries > 20) return;
     this._balanceFrame = requestAnimationFrame(() => this._balanceWide(tries + 1));
+  }
+
+  // Labels: when a word is wider than its tile (a long word such as
+  // "Samowystarczalność" in spaced capitals on a narrow card), the label
+  // gets smaller, down to 8 px, rather than break in the middle of the word.
+  // The tiles side by side keep one size, the smallest any of them needs.
+  // Long German compounds carry soft hyphens in the translations.
+  _fitWords() {
+    const root = this.shadowRoot;
+    if (!root) return;
+    // A tag of its own, so no theme style (".sfc-meter span" and the like)
+    // changes what it measures.
+    const probe = document.createElement("sfc-fit");
+    probe.style.cssText = "position: absolute; visibility: hidden; white-space: nowrap; font: inherit; letter-spacing: inherit; text-transform: inherit;";
+    // The widest word; a soft hyphen is a place the word may break, so each
+    // part is measured on its own, with the hyphen it then gets.
+    const widest = (el) => {
+      let width = 0;
+      for (const word of el.textContent.trim().split(/\s+/)) {
+        const parts = word.split("\u00ad");
+        parts.forEach((part, i) => {
+          probe.textContent = i < parts.length - 1 ? `${part}-` : part;
+          el.append(probe);
+          width = Math.max(width, probe.getBoundingClientRect().width);
+          probe.remove();
+        });
+      }
+      return width;
+    };
+    // Tiles in one row: the same grid, the same top.
+    const TILE = ".sfc-tile, .sfc-summary-item, .sfc-meter, .sfc-phase";
+    const rowOf = (el) => {
+      const tile = el.closest(TILE);
+      return tile?.parentElement ? `${Math.round(tile.getBoundingClientRect().top)}` : null;
+    };
+    const labels = [...root.querySelectorAll(FIT_WORDS)];
+    for (const el of labels) el.style.fontSize = "";
+    const rows = new Map(labels.map((el) => [el, rowOf(el)]));
+    const sizes = new Map();
+    for (const el of labels) {
+      const room = el.clientWidth;
+      if (!room) continue;
+      let width = widest(el);
+      if (width < room) continue;
+      // Text does not quite scale in proportion: check and step down.
+      let size = parseFloat(getComputedStyle(el).fontSize);
+      for (let i = 0; i < 6 && width >= room && size > 8; i++) {
+        size = Math.max(8, Math.floor((size * (room - 1) * 10) / width) / 10 - (i ? 0.2 : 0));
+        el.style.fontSize = `${size}px`;
+        width = widest(el);
+      }
+      const grid = el.closest(TILE)?.parentElement;
+      if (!grid) continue;
+      const row = sizes.get(grid) || new Map();
+      row.set(rows.get(el), Math.min(row.get(rows.get(el)) ?? Infinity, size));
+      sizes.set(grid, row);
+    }
+    for (const el of labels) {
+      const size = sizes.get(el.closest(TILE)?.parentElement)?.get(rows.get(el));
+      if (size) el.style.fontSize = `${size}px`;
+    }
   }
 
   // Diorama: a value pill on the right of the scene is longer than the room
