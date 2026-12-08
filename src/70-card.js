@@ -464,7 +464,10 @@ class SolarFlowCard extends HTMLElement {
     if (consumers.other && isNum(consumers.other.today) && listed.size) {
       const other = new Map();
       for (const [at, row] of home) other.set(at, Math.max(0, (row.load || 0) - (listed.get(at) || 0)));
-      if (isNum(restLoad)) other.set(hourNow.getTime(), Math.max(0, restLoad - (listed.get(hourNow.getTime()) || 0)));
+      // The hour in progress: what the statistics already hold for it (they
+      // can fill it in from the 5-minute ones) plus today's totals beyond them.
+      const at = hourNow.getTime();
+      if (isNum(restLoad)) other.set(at, Math.max(0, (home.get(at)?.load || 0) + restLoad - (listed.get(at) || 0)));
       Object.assign(consumers.other, costOf(other), { rate: rate(consumers.other.power), real });
     }
     consumers.costs = true;
