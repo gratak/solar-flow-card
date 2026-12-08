@@ -964,11 +964,11 @@ class SolarFlowCard extends HTMLElement {
     this._balanceFrame = requestAnimationFrame(() => this._balanceWide(tries + 1));
   }
 
-  // Diorama: a value pill on the right of the scene is longer than the room
-  // left beside it on a narrow card; move it back inside the scene.
   // Labels: when a word is wider than its tile (a long word such as
   // "Samowystarczalność" in spaced capitals on a narrow card), the label
   // gets smaller, down to 8 px, rather than break in the middle of the word.
+  // The tiles side by side keep one size, the smallest any of them needs.
+  // Long German compounds carry soft hyphens in the translations.
   _fitWords() {
     const root = this.shadowRoot;
     if (!root) return;
@@ -976,33 +976,57 @@ class SolarFlowCard extends HTMLElement {
     // changes what it measures.
     const probe = document.createElement("sfc-fit");
     probe.style.cssText = "position: absolute; visibility: hidden; white-space: nowrap; font: inherit; letter-spacing: inherit; text-transform: inherit;";
-    for (const el of root.querySelectorAll(FIT_WORDS)) {
-      el.style.fontSize = "";
-      const room = el.clientWidth;
-      if (!room) continue;
-      const words = el.textContent.trim().split(/\s+/);
-      const widest = () => {
-        let width = 0;
-        for (const word of words) {
-          probe.textContent = word;
+    // The widest word; a soft hyphen is a place the word may break, so each
+    // part is measured on its own, with the hyphen it then gets.
+    const widest = (el) => {
+      let width = 0;
+      for (const word of el.textContent.trim().split(/\s+/)) {
+        const parts = word.split("\u00ad");
+        parts.forEach((part, i) => {
+          probe.textContent = i < parts.length - 1 ? `${part}-` : part;
           el.append(probe);
           width = Math.max(width, probe.getBoundingClientRect().width);
           probe.remove();
-        }
-        return width;
-      };
-      let width = widest();
-      if (width <= room + 0.5) continue;
+        });
+      }
+      return width;
+    };
+    // Tiles in one row: the same grid, the same top.
+    const TILE = ".sfc-tile, .sfc-summary-item, .sfc-meter, .sfc-phase";
+    const rowOf = (el) => {
+      const tile = el.closest(TILE);
+      return tile?.parentElement ? `${Math.round(tile.getBoundingClientRect().top)}` : null;
+    };
+    const labels = [...root.querySelectorAll(FIT_WORDS)];
+    for (const el of labels) el.style.fontSize = "";
+    const rows = new Map(labels.map((el) => [el, rowOf(el)]));
+    const sizes = new Map();
+    for (const el of labels) {
+      const room = el.clientWidth;
+      if (!room) continue;
+      let width = widest(el);
+      if (width < room) continue;
       // Text does not quite scale in proportion: check and step down.
       let size = parseFloat(getComputedStyle(el).fontSize);
-      for (let i = 0; i < 6 && width > room + 0.5 && size > 8; i++) {
+      for (let i = 0; i < 6 && width >= room && size > 8; i++) {
         size = Math.max(8, Math.floor((size * (room - 1) * 10) / width) / 10 - (i ? 0.2 : 0));
         el.style.fontSize = `${size}px`;
-        width = widest();
+        width = widest(el);
       }
+      const grid = el.closest(TILE)?.parentElement;
+      if (!grid) continue;
+      const row = sizes.get(grid) || new Map();
+      row.set(rows.get(el), Math.min(row.get(rows.get(el)) ?? Infinity, size));
+      sizes.set(grid, row);
+    }
+    for (const el of labels) {
+      const size = sizes.get(el.closest(TILE)?.parentElement)?.get(rows.get(el));
+      if (size) el.style.fontSize = `${size}px`;
     }
   }
 
+  // Diorama: a value pill on the right of the scene is longer than the room
+  // left beside it on a narrow card; move it back inside the scene.
   _fitPills(tries = 0) {
     cancelAnimationFrame(this._pillFrame);
     const scene = this.shadowRoot?.querySelector(".dio-scene");

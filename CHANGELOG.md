@@ -2,7 +2,7 @@
 
 ## 2.4.0-beta.5
 
-- **Labels no longer break in the middle of a word**: on narrow cards a long word in a tile, summary or reading label ("Samowystarczalność", "Rozładowanie", "Temperatura") broke across lines, most of all in LCARS with its spaced capitals. Such a label now gets a little smaller instead, down to 8 px, and in LCARS the three readings in a row get narrower margins.
+- **Labels no longer break in the middle of a word**: on narrow cards a long word in a tile, summary or reading label ("Samowystarczalność", "Rozładowanie", "Temperatura") broke across lines, most of all in LCARS with its spaced capitals ("ROZŁADOWANI / E"). Such a label now gets a little smaller instead, down to 8 px, and the tiles in the same row keep one size. In LCARS the three readings in a row get narrower margins. The long German compounds ("Batterietemperatur") break after "Batterie-".
 
 ## 2.4.0-beta.4
 
