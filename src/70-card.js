@@ -374,6 +374,102 @@ class SolarFlowCard extends HTMLElement {
     return { kind, value: priced.saved, cost: kind === "savings" ? priced.cost : null, sold: priced.sold };
   }
 
+  // The price of a kWh bought and of one sold, hour by hour since `start`,
+  // as in the savings: by period, from the price sensors' statistics, or
+  // fixed. null without a purchase price, { loading } while the prices load.
+  _hourPricer(start) {
+    const prices = effectivePrices(this._hass, this._config);
+    if (prices.ratio && prices.import) prices.export = prices.import.entity || prices.import.schedule ? { entity: prices.import.entity, ratio: prices.ratio } : { value: prices.import.value * prices.ratio };
+    if (!prices.import) return null;
+    const states = this._hass.states;
+    const now = { import: currentPrice(states, prices.import), export: prices.export?.ratio ? null : currentPrice(states, prices.export) ?? 0 };
+    const ids = Object.fromEntries(["import", "export"].filter((name) => prices[name]?.entity && !prices[name].ratio).map((name) => [name, prices[name].entity]));
+    let stats = { data: {} };
+    if (Object.keys(ids).length) {
+      if (typeof this._hass.callWS !== "function") return null;
+      stats = this._fetch(`prices|${JSON.stringify(ids)}|${start.getTime()}|hour`, 15 * 60000, () => loadPriceStats(this._hass, ids, start, "hour"));
+      if (!stats.data) return { loading: true };
+    }
+    const base = (kind, at) => {
+      const setting = prices[kind];
+      if (!setting) return 0;
+      if (setting.ratio) return setting.ratio * base("import", at);
+      if (setting.schedule) return periodPrice(setting, at ?? Date.now());
+      if (!setting.entity) return setting.value;
+      const mean = at === null ? undefined : stats.data[kind]?.get(at);
+      return mean === undefined ? now[kind] ?? 0 : adjustPrice(setting, mean);
+    };
+    return { price: (kind, at) => (kind === "export" ? prices.factor : 1) * base(kind, at) };
+  }
+
+  // What each consumer's energy today cost, hour by hour at that hour's
+  // price. By default the real cost: in each hour the share the home took
+  // from the grid at the purchase price, the rest (solar, battery) at what
+  // selling it would have earned. `consumer_cost: tariff` counts everything at
+  // the purchase price; `false` shows no cost.
+  _consumerCosts(consumers, stats, resolved, live, today) {
+    const mode = this._config.consumer_cost;
+    if (!consumers || mode === false || !stats || typeof this._hass.callWS !== "function") return;
+    const start = startOfDay(new Date());
+    const pricer = this._hourPricer(start);
+    if (!pricer || pricer.loading) return;
+    const sources = sourcesKey(resolved.energy);
+    if (!sources) return;
+    const hourly = this._fetch(`hourly-energy|${sources}|${start.getTime()}|hour`, 15 * 60000, () => loadHourlyEnergy(this._hass, resolved.energy, start, "hour"));
+    if (!hourly.data) return;
+    const home = new Map();
+    for (const [name, map] of Object.entries(hourly.data)) for (const [at, kwh] of map) home.set(at, { ...(home.get(at) || {}), [name]: kwh });
+    for (const [at, row] of home) home.set(at, deriveLoadEnergy(row));
+    const real = mode !== "tariff";
+    // The home's share from the grid: each hour's, the hour in progress from
+    // today's totals beyond the statistics, now from the live power.
+    const sum = (name) => [...home.values()].reduce((total, row) => total + (row[name] || 0), 0);
+    const restLoad = isNum(today.load) ? Math.max(0, today.load - sum("load")) : null;
+    const restImport = isNum(today.gridImport) ? Math.max(0, today.gridImport - sum("gridImport")) : null;
+    const restShare = isNum(restLoad) && restLoad > 0.01 && isNum(restImport) ? clamp(restImport / restLoad, 0, 1) : null;
+    const nowShare = isNum(live.load) && live.load > ACTIVE_W ? clamp((live.importActive ? live.gridImport : 0) / live.load, 0, 1) : restShare ?? 1;
+    const share = (at) => {
+      if (!real) return 1;
+      const row = home.get(at);
+      return row && isNum(row.load) && row.load > 0.001 ? clamp((row.gridImport || 0) / row.load, 0, 1) : restShare ?? nowShare;
+    };
+    const costOf = (hours) => {
+      const out = { cost: 0, grid: 0, own: 0, kwhGrid: 0, kwhOwn: 0 };
+      for (const [at, kwh] of hours) {
+        const s = share(at);
+        out.grid += kwh * s * pricer.price("import", at);
+        out.kwhGrid += kwh * s;
+        if (real) {
+          out.own += kwh * (1 - s) * pricer.price("export", at);
+          out.kwhOwn += kwh * (1 - s);
+        }
+      }
+      out.cost = out.grid + out.own;
+      return out;
+    };
+    const rate = (watts) => (isNum(watts) ? (watts / 1000) * (real ? nowShare * pricer.price("import", null) + (1 - nowShare) * pricer.price("export", null) : pricer.price("import", null)) : null);
+    const hourNow = new Date();
+    hourNow.setMinutes(0, 0, 0);
+    const listed = new Map();
+    for (const item of consumers.items) {
+      const st = item.energy ? stats[item.energy] : null;
+      if (!st?.hours || !isNum(item.today)) continue;
+      const hours = new Map(st.hours);
+      const extra = item.today - st.change;
+      if (extra > 0) hours.set(hourNow.getTime(), (hours.get(hourNow.getTime()) || 0) + extra);
+      Object.assign(item, costOf(hours), { rate: rate(item.power), real });
+      if (!item.nested) for (const [at, kwh] of hours) listed.set(at, (listed.get(at) || 0) + kwh);
+    }
+    // "Other": the home's use each hour beyond the listed devices.
+    if (consumers.other && isNum(consumers.other.today) && listed.size) {
+      const other = new Map();
+      for (const [at, row] of home) other.set(at, Math.max(0, (row.load || 0) - (listed.get(at) || 0)));
+      if (isNum(restLoad)) other.set(hourNow.getTime(), Math.max(0, restLoad - (listed.get(hourNow.getTime()) || 0)));
+      Object.assign(consumers.other, costOf(other), { rate: rate(consumers.other.power), real });
+    }
+    consumers.costs = true;
+  }
+
   // Payback: the savings for all time, whatever period is shown.
   _payback(resolved, today) {
     const setup = paybackConfig(this._config);
@@ -649,6 +745,7 @@ class SolarFlowCard extends HTMLElement {
         ? this._fetch(`consumers|${consumerSensors.map((item) => item.energy || "").join("+")}|${new Date().toDateString()}`, 5 * 60000, () => loadConsumersToday(this._hass, consumerSensors)).data
         : null;
       const consumers = consumersData(this._hass, config, live, today, consumerStats);
+      this._consumerCosts(consumers, consumerStats, resolved, live, today);
       const insights = this._insights(resolved, today, forecast);
       const weather = ["diorama", "schematic", "reactor"].includes(theme) ? weatherData(this._hass, config) : null;
       // The wide layout has room for everything: inverter details stay open.
@@ -710,7 +807,7 @@ class SolarFlowCard extends HTMLElement {
         devices.map((d) => [Math.round(d.power || 0), d.soc, d.offline]),
         gridGuard && [Math.round(gridGuard.max * 10), Math.round(gridGuard.minutes)],
         batteryDay && [Math.round(batteryDay.low.soc), batteryDay.fullAt && Math.round(batteryDay.fullAt / 300000), batteryDay.reserveAt && Math.round(batteryDay.reserveAt / 300000)],
-        consumers && [consumers.items.map((item) => [item.power, isNum(item.today) ? Math.round(item.today * 100) : null]), consumers.other],
+        consumers && [consumers.items.map((item) => [item.power, isNum(item.today) ? Math.round(item.today * 100) : null, isNum(item.cost) ? Math.round(item.cost * 100) : null]), consumers.other],
         Math.floor(now.getTime() / 60000),
       ]);
       if (signature === this._signature) return;

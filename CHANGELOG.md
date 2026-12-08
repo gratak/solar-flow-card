@@ -1,5 +1,9 @@
 # Changelog
 
+## 2.4.0-beta.3
+
+- **What each consumer cost**: the Consumers section shows today's cost next to each device's energy ("0.64 kWh · 0.41 zł"), and for "Other" too. It is worked out hour by hour at that hour's price (fixed, by period such as G12, or from a price sensor) and, by default, as the **real cost**: in each hour the share the home took from the grid at the purchase price, the share from the solar panels or the battery at what selling it would have earned. A dishwasher running on sunshine costs next to nothing, the same one in the evening the full price. The tooltip shows both parts and the cost per hour right now. `consumer_cost: tariff` counts everything at the purchase price, `consumer_cost: false` shows no cost (in the editor under Prices).
+
 ## 2.4.0-beta.2
 
 - **Devices stay on the drawing when offline** ([#199](https://github.com/gratak/solar-flow-card/issues/199)): a device under `devices:` whose sensors are unavailable (an e-bike's battery taken off, its charger switched off) used to vanish from the Schematic. It now stays in its place, dimmed, with "—" as its value.

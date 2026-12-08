@@ -286,22 +286,33 @@ function consumersHtml(m) {
   const c = m.consumers;
   if (!c) return "";
   const { t, locale } = m;
+  const currency = m.config.currency ?? t.currency;
+  const money = (v) => `${formatNumber(v, locale, 2)} ${currency}`;
+  // What it cost today, and in the tooltip where it came from and the rate now.
+  const tip = (item) => {
+    if (!isNum(item.cost)) return "";
+    const now = isNum(item.rate) && item.power > ACTIVE_W ? fill(t.consumerCostNow, { rate: `${money(item.rate)}/h` }) : "";
+    const parts = item.real
+      ? [fill(t.consumerCostGrid, { kwh: formatEnergy(item.kwhGrid, locale), cost: money(item.grid) }), fill(t.consumerCostOwn, { kwh: formatEnergy(item.kwhOwn, locale), cost: money(item.own) })]
+      : [t.consumerCostTariff];
+    return [...parts, now].filter(Boolean).join(" · ");
+  };
   const row = (item, cls = "") => `
-        <button class="sfc-cons ${cls} ${isNum(item.power) && item.power > ACTIVE_W ? "on" : ""}" ${item.entityId ? `data-entity="${escapeHtml(item.entityId)}"` : "disabled"}>
+        <button class="sfc-cons ${cls} ${isNum(item.power) && item.power > ACTIVE_W ? "on" : ""}" ${item.entityId ? `data-entity="${escapeHtml(item.entityId)}"` : "disabled"} ${isNum(item.cost) ? `title="${escapeHtml(tip(item))}"` : ""}>
           <small>${escapeHtml(item.name)}</small>
           ${c.powered ? `<span class="sfc-pvf-bar"><i style="width:${isNum(item.power) ? clamp((item.power / c.scale) * 100, 0, 100).toFixed(1) : 0}%"></i></span>
           <strong>${escapeHtml(isNum(item.power) ? formatPower(item.power, locale) : "—")}</strong>` : ""}
-          ${c.counted ? `<em>${escapeHtml(isNum(item.today) ? formatEnergy(item.today, locale) : "—")}</em>` : ""}
+          ${c.counted ? `<em>${escapeHtml(isNum(item.today) ? formatEnergy(item.today, locale) : "—")}${isNum(item.cost) ? `<b class="sfc-cons-cost"><i> · </i>${escapeHtml(money(item.cost))}</b>` : ""}</em>` : ""}
         </button>`;
   return `
     <section class="sfc-section sfc-consumers">
       <div class="sfc-head">
         <div><span class="sfc-kicker">${MINI_ICONS.bolt}</span><h3>${escapeHtml(t.consumersTitle)}</h3></div>
-        ${c.counted ? `<span class="sfc-hint">${escapeHtml(t.consumersHint)}</span>` : ""}
+        ${c.counted ? `<span class="sfc-hint">${escapeHtml(c.costs ? t.consumersHintCost : t.consumersHint)}</span>` : ""}
       </div>
       <div class="sfc-cons-list ${c.powered ? "" : "no-power"} ${c.counted ? "" : "no-energy"}">
         ${c.items.map((item) => row(item, item.nested ? "nested" : "")).join("")}
-        ${c.other ? row({ name: t.consumersOther, power: c.other.power, today: c.other.today }, "other") : ""}
+        ${c.other ? row({ ...c.other, name: t.consumersOther }, "other") : ""}
       </div>
     </section>`;
 }

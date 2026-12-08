@@ -38,7 +38,7 @@
  * Built from src/*.js by scripts/build.mjs. Edit the sources, not this file.
  */
 (() => {
-const CARD_VERSION = "2.4.0-beta.2";
+const CARD_VERSION = "2.4.0-beta.3";
 // The card's type is custom:home-energy-hub since 2.0.0. The old name stays
 // registered so dashboards with custom:solar-flow-card keep working.
 const CARD_TAG = "home-energy-hub";
@@ -382,6 +382,16 @@ const TRANSLATIONS = {
     "customTitle": "My sensors",
     "consumersTitle": "Consumers",
     "consumersHint": "now · today",
+    "consumersHintCost": "now · today · cost",
+    "consumerCostGrid": "from the grid {kwh} ({cost})",
+    "consumerCostOwn": "own solar and battery {kwh} ({cost} not sold)",
+    "consumerCostTariff": "at the purchase price",
+    "consumerCostNow": "now {rate}",
+    "editorConsumerCost": "Consumers' cost",
+    "editorConsumerCostReal": "Real: the grid's share at the purchase price, own energy at its selling price",
+    "editorConsumerCostTariff": "At the purchase price",
+    "editorConsumerCostOff": "Don't show",
+    "editorConsumerCostHint": "What each consumer cost today, hour by hour at that hour's price. Real: in each hour the part the home took from the grid costs the purchase price, the part from the solar panels or the battery what selling it would have earned.",
     "consumersOther": "Other",
     "chartFallback": "Hourly averages from the energy statistics. No power history for: {sensors} (excluded from the recorder?)",
     "chartNoHistory": "No history for: {sensors}. Excluded from the recorder?",
@@ -998,6 +1008,16 @@ const TRANSLATIONS = {
     "customTitle": "Meine Sensoren",
     "consumersTitle": "Verbraucher",
     "consumersHint": "jetzt · heute",
+    "consumersHintCost": "jetzt · heute · Kosten",
+    "consumerCostGrid": "aus dem Netz {kwh} ({cost})",
+    "consumerCostOwn": "eigener Solarstrom und Akku {kwh} ({cost} nicht verkauft)",
+    "consumerCostTariff": "zum Bezugspreis",
+    "consumerCostNow": "jetzt {rate}",
+    "editorConsumerCost": "Kosten der Verbraucher",
+    "editorConsumerCostReal": "Tatsächlich: Netzanteil zum Bezugspreis, eigene Energie zum Verkaufspreis",
+    "editorConsumerCostTariff": "Zum Bezugspreis",
+    "editorConsumerCostOff": "Nicht anzeigen",
+    "editorConsumerCostHint": "Was jeder Verbraucher heute gekostet hat, Stunde für Stunde zum Preis dieser Stunde. Tatsächlich: In jeder Stunde kostet der Teil aus dem Netz den Bezugspreis, der Teil aus Solar oder Akku das, was sein Verkauf gebracht hätte.",
     "consumersOther": "Sonstige",
     "reactorGrid": "Netzunterstützung",
     "reactorNominal": "Nennleistung",
@@ -1680,6 +1700,16 @@ const TRANSLATIONS = {
     "customTitle": "Mis sensores",
     "consumersTitle": "Consumidores",
     "consumersHint": "ahora · hoy",
+    "consumersHintCost": "ahora · hoy · coste",
+    "consumerCostGrid": "de la red {kwh} ({cost})",
+    "consumerCostOwn": "solar y batería propias {kwh} ({cost} sin vender)",
+    "consumerCostTariff": "al precio de compra",
+    "consumerCostNow": "ahora {rate}",
+    "editorConsumerCost": "Coste de los consumidores",
+    "editorConsumerCostReal": "Real: la parte de la red al precio de compra, la energía propia a su precio de venta",
+    "editorConsumerCostTariff": "Al precio de compra",
+    "editorConsumerCostOff": "No mostrar",
+    "editorConsumerCostHint": "Cuánto costó hoy cada consumidor, hora a hora al precio de esa hora. Real: en cada hora, la parte tomada de la red cuesta el precio de compra, la parte de los paneles o la batería lo que habría dado venderla.",
     "consumersOther": "Otros",
     "chartFallback": "Medias horarias de las estadísticas de energía. Sin historial de potencia para: {sensors} (¿excluidos del recorder?)",
     "chartNoHistory": "Sin historial para: {sensors}. ¿Excluidos del recorder?",
@@ -2329,6 +2359,16 @@ const TRANSLATIONS = {
     "customTitle": "Mes capteurs",
     "consumersTitle": "Consommateurs",
     "consumersHint": "maintenant · aujourd'hui",
+    "consumersHintCost": "maintenant · aujourd’hui · coût",
+    "consumerCostGrid": "du réseau {kwh} ({cost})",
+    "consumerCostOwn": "solaire et batterie {kwh} ({cost} non vendus)",
+    "consumerCostTariff": "au prix d’achat",
+    "consumerCostNow": "maintenant {rate}",
+    "editorConsumerCost": "Coût des appareils",
+    "editorConsumerCostReal": "Réel : la part du réseau au prix d’achat, l’énergie propre à son prix de vente",
+    "editorConsumerCostTariff": "Au prix d’achat",
+    "editorConsumerCostOff": "Ne pas afficher",
+    "editorConsumerCostHint": "Ce que chaque appareil a coûté aujourd’hui, heure par heure au prix de cette heure. Réel : à chaque heure, la part prise au réseau coûte le prix d’achat, la part des panneaux ou de la batterie ce que sa vente aurait rapporté.",
     "consumersOther": "Autres",
     "chartFallback": "Moyennes horaires des statistiques d'énergie. Aucun historique de puissance pour : {sensors} (exclu de l'enregistreur ?)",
     "chartNoHistory": "Aucun historique pour : {sensors}. Exclu de l'enregistreur ?",
@@ -2978,6 +3018,16 @@ const TRANSLATIONS = {
     "customTitle": "I miei sensori",
     "consumersTitle": "Utenze",
     "consumersHint": "ora · oggi",
+    "consumersHintCost": "ora · oggi · costo",
+    "consumerCostGrid": "dalla rete {kwh} ({cost})",
+    "consumerCostOwn": "solare e batteria propri {kwh} ({cost} non venduti)",
+    "consumerCostTariff": "al prezzo di acquisto",
+    "consumerCostNow": "ora {rate}",
+    "editorConsumerCost": "Costo dei consumatori",
+    "editorConsumerCostReal": "Reale: la quota dalla rete al prezzo di acquisto, l’energia propria al prezzo di vendita",
+    "editorConsumerCostTariff": "Al prezzo di acquisto",
+    "editorConsumerCostOff": "Non mostrare",
+    "editorConsumerCostHint": "Quanto è costato oggi ogni consumatore, ora per ora al prezzo di quell’ora. Reale: in ogni ora la parte presa dalla rete costa il prezzo di acquisto, la parte dai pannelli o dalla batteria quanto avrebbe reso venderla.",
     "consumersOther": "Altro",
     "chartFallback": "Medie orarie dalle statistiche energetiche. Nessuno storico di potenza per: {sensors} (esclusi dal recorder?)",
     "chartNoHistory": "Nessuno storico per: {sensors}. Esclusi dal recorder?",
@@ -3627,6 +3677,16 @@ const TRANSLATIONS = {
     "customTitle": "Mijn sensoren",
     "consumersTitle": "Verbruikers",
     "consumersHint": "nu · vandaag",
+    "consumersHintCost": "nu · vandaag · kosten",
+    "consumerCostGrid": "van het net {kwh} ({cost})",
+    "consumerCostOwn": "eigen zon en batterij {kwh} ({cost} niet verkocht)",
+    "consumerCostTariff": "tegen de inkoopprijs",
+    "consumerCostNow": "nu {rate}",
+    "editorConsumerCost": "Kosten per verbruiker",
+    "editorConsumerCostReal": "Werkelijk: het netaandeel tegen de inkoopprijs, eigen energie tegen de verkoopprijs",
+    "editorConsumerCostTariff": "Tegen de inkoopprijs",
+    "editorConsumerCostOff": "Niet tonen",
+    "editorConsumerCostHint": "Wat elke verbruiker vandaag kostte, uur per uur tegen de prijs van dat uur. Werkelijk: in elk uur kost het deel van het net de inkoopprijs, het deel van de zonnepanelen of de batterij wat de verkoop ervan had opgebracht.",
     "consumersOther": "Overig",
     "chartFallback": "Uurgemiddelden uit de energiestatistieken. Geen vermogenshistorie voor: {sensors} (uitgesloten van de recorder?)",
     "chartNoHistory": "Geen historie voor: {sensors}. Uitgesloten van de recorder?",
@@ -4276,6 +4336,16 @@ const TRANSLATIONS = {
     "customTitle": "Moje czujniki",
     "consumersTitle": "Odbiorniki",
     "consumersHint": "teraz · dziś",
+    "consumersHintCost": "teraz · dziś · koszt",
+    "consumerCostGrid": "z sieci {kwh} ({cost})",
+    "consumerCostOwn": "z własnego PV i magazynu {kwh} ({cost} niesprzedane)",
+    "consumerCostTariff": "po cenie zakupu",
+    "consumerCostNow": "teraz {rate}",
+    "editorConsumerCost": "Koszt odbiorników",
+    "editorConsumerCostReal": "Rzeczywisty: część z sieci po cenie zakupu, własna energia po cenie sprzedaży",
+    "editorConsumerCostTariff": "Po cenie zakupu",
+    "editorConsumerCostOff": "Nie pokazuj",
+    "editorConsumerCostHint": "Ile kosztował dziś każdy odbiornik, godzina po godzinie po cenie z tej godziny. Rzeczywisty: w każdej godzinie część, którą dom wziął z sieci, kosztuje cenę zakupu, a część z paneli lub magazynu tyle, ile dałaby jej sprzedaż.",
     "consumersOther": "Pozostałe",
     "chartFallback": "Średnie godzinowe ze statystyk energii. Brak historii mocy dla: {sensors} (wyłączone z recordera?)",
     "chartNoHistory": "Brak historii dla: {sensors}. Czy nie są wyłączone z recordera?",
@@ -4925,6 +4995,16 @@ const TRANSLATIONS = {
     "customTitle": "Os meus sensores",
     "consumersTitle": "Consumidores",
     "consumersHint": "agora · hoje",
+    "consumersHintCost": "agora · hoje · custo",
+    "consumerCostGrid": "da rede {kwh} ({cost})",
+    "consumerCostOwn": "solar e bateria próprios {kwh} ({cost} não vendidos)",
+    "consumerCostTariff": "ao preço de compra",
+    "consumerCostNow": "agora {rate}",
+    "editorConsumerCost": "Custo dos consumidores",
+    "editorConsumerCostReal": "Real: a parte da rede ao preço de compra, a energia própria ao preço de venda",
+    "editorConsumerCostTariff": "Ao preço de compra",
+    "editorConsumerCostOff": "Não mostrar",
+    "editorConsumerCostHint": "Quanto custou hoje cada consumidor, hora a hora ao preço dessa hora. Real: em cada hora, a parte vinda da rede custa o preço de compra, a parte dos painéis ou da bateria o que a sua venda teria rendido.",
     "consumersOther": "Outros",
     "chartFallback": "Médias horárias das estatísticas de energia. Sem histórico de potência para: {sensors} (excluído do gravador?)",
     "chartNoHistory": "Sem histórico para: {sensors}. Excluído do gravador?",
@@ -7669,11 +7749,18 @@ async function loadConsumersToday(hass, list) {
   for (const id of ids) {
     let change = 0;
     let last = null;
+    // Each hour's energy too, for what it cost at that hour's price.
+    const hours = new Map();
     for (const row of response?.[id] || []) {
-      if (statStart(row.start) >= midnight) change += Math.max(0, Number(row.change) || 0);
+      const at = statStart(row.start);
+      if (at >= midnight) {
+        const kwh = Math.max(0, Number(row.change) || 0);
+        change += kwh;
+        hours.set(at, kwh);
+      }
       if (Number.isFinite(Number(row.state))) last = Number(row.state);
     }
-    if (response?.[id]?.length) out[id] = { change, last };
+    if (response?.[id]?.length) out[id] = { change, last, hours };
   }
   return out;
 }
@@ -7692,6 +7779,7 @@ function consumersData(hass, config, live, today, stats) {
     const stat = item.energy ? stats?.[item.energy] : null;
     return {
       name: item.name,
+      energy: item.energy || null,
       entityId: item.power || item.energy,
       power: isNum(watts) ? Math.max(0, watts) : null,
       today: stat ? stat.change + (isNum(now) && isNum(stat.last) ? Math.max(0, now - stat.last) : 0) : null,
@@ -8246,22 +8334,33 @@ function consumersHtml(m) {
   const c = m.consumers;
   if (!c) return "";
   const { t, locale } = m;
+  const currency = m.config.currency ?? t.currency;
+  const money = (v) => `${formatNumber(v, locale, 2)} ${currency}`;
+  // What it cost today, and in the tooltip where it came from and the rate now.
+  const tip = (item) => {
+    if (!isNum(item.cost)) return "";
+    const now = isNum(item.rate) && item.power > ACTIVE_W ? fill(t.consumerCostNow, { rate: `${money(item.rate)}/h` }) : "";
+    const parts = item.real
+      ? [fill(t.consumerCostGrid, { kwh: formatEnergy(item.kwhGrid, locale), cost: money(item.grid) }), fill(t.consumerCostOwn, { kwh: formatEnergy(item.kwhOwn, locale), cost: money(item.own) })]
+      : [t.consumerCostTariff];
+    return [...parts, now].filter(Boolean).join(" · ");
+  };
   const row = (item, cls = "") => `
-        <button class="sfc-cons ${cls} ${isNum(item.power) && item.power > ACTIVE_W ? "on" : ""}" ${item.entityId ? `data-entity="${escapeHtml(item.entityId)}"` : "disabled"}>
+        <button class="sfc-cons ${cls} ${isNum(item.power) && item.power > ACTIVE_W ? "on" : ""}" ${item.entityId ? `data-entity="${escapeHtml(item.entityId)}"` : "disabled"} ${isNum(item.cost) ? `title="${escapeHtml(tip(item))}"` : ""}>
           <small>${escapeHtml(item.name)}</small>
           ${c.powered ? `<span class="sfc-pvf-bar"><i style="width:${isNum(item.power) ? clamp((item.power / c.scale) * 100, 0, 100).toFixed(1) : 0}%"></i></span>
           <strong>${escapeHtml(isNum(item.power) ? formatPower(item.power, locale) : "—")}</strong>` : ""}
-          ${c.counted ? `<em>${escapeHtml(isNum(item.today) ? formatEnergy(item.today, locale) : "—")}</em>` : ""}
+          ${c.counted ? `<em>${escapeHtml(isNum(item.today) ? formatEnergy(item.today, locale) : "—")}${isNum(item.cost) ? `<b class="sfc-cons-cost"><i> · </i>${escapeHtml(money(item.cost))}</b>` : ""}</em>` : ""}
         </button>`;
   return `
     <section class="sfc-section sfc-consumers">
       <div class="sfc-head">
         <div><span class="sfc-kicker">${MINI_ICONS.bolt}</span><h3>${escapeHtml(t.consumersTitle)}</h3></div>
-        ${c.counted ? `<span class="sfc-hint">${escapeHtml(t.consumersHint)}</span>` : ""}
+        ${c.counted ? `<span class="sfc-hint">${escapeHtml(c.costs ? t.consumersHintCost : t.consumersHint)}</span>` : ""}
       </div>
       <div class="sfc-cons-list ${c.powered ? "" : "no-power"} ${c.counted ? "" : "no-energy"}">
         ${c.items.map((item) => row(item, item.nested ? "nested" : "")).join("")}
-        ${c.other ? row({ name: t.consumersOther, power: c.other.power, today: c.other.today }, "other") : ""}
+        ${c.other ? row({ ...c.other, name: t.consumersOther }, "other") : ""}
       </div>
     </section>`;
 }
@@ -11459,6 +11558,10 @@ const BASE_CSS = `
   .sfc-cons strong { text-align: right; font-size: 13px; font-family: var(--sfc-num-font, inherit); white-space: nowrap; }
   .sfc-cons em { text-align: right; font-style: normal; font-size: 12px; font-family: var(--sfc-num-font, inherit); color: var(--sfc-muted); white-space: nowrap; }
   .sfc-cons .sfc-pvf-bar i { background: var(--sfc-load); }
+  .sfc-cons .sfc-cons-cost { font-weight: 600; color: var(--sfc-text); }
+  .sfc-cons .sfc-cons-cost i { font-style: normal; font-weight: 400; color: var(--sfc-muted); }
+  /* A narrow card: the cost under the energy. */
+  @container (max-width: 440px) { .sfc-cons .sfc-cons-cost { display: block; } .sfc-cons .sfc-cons-cost i { display: none; } }
   .sfc-cons.other .sfc-pvf-bar i { background: color-mix(in srgb, var(--sfc-muted) 60%, transparent); }
   .sfc-cons.other small { font-style: italic; }
   .sfc-pvf-day.hourly { cursor: pointer; }
@@ -13136,6 +13239,102 @@ class SolarFlowCard extends HTMLElement {
     return { kind, value: priced.saved, cost: kind === "savings" ? priced.cost : null, sold: priced.sold };
   }
 
+  // The price of a kWh bought and of one sold, hour by hour since `start`,
+  // as in the savings: by period, from the price sensors' statistics, or
+  // fixed. null without a purchase price, { loading } while the prices load.
+  _hourPricer(start) {
+    const prices = effectivePrices(this._hass, this._config);
+    if (prices.ratio && prices.import) prices.export = prices.import.entity || prices.import.schedule ? { entity: prices.import.entity, ratio: prices.ratio } : { value: prices.import.value * prices.ratio };
+    if (!prices.import) return null;
+    const states = this._hass.states;
+    const now = { import: currentPrice(states, prices.import), export: prices.export?.ratio ? null : currentPrice(states, prices.export) ?? 0 };
+    const ids = Object.fromEntries(["import", "export"].filter((name) => prices[name]?.entity && !prices[name].ratio).map((name) => [name, prices[name].entity]));
+    let stats = { data: {} };
+    if (Object.keys(ids).length) {
+      if (typeof this._hass.callWS !== "function") return null;
+      stats = this._fetch(`prices|${JSON.stringify(ids)}|${start.getTime()}|hour`, 15 * 60000, () => loadPriceStats(this._hass, ids, start, "hour"));
+      if (!stats.data) return { loading: true };
+    }
+    const base = (kind, at) => {
+      const setting = prices[kind];
+      if (!setting) return 0;
+      if (setting.ratio) return setting.ratio * base("import", at);
+      if (setting.schedule) return periodPrice(setting, at ?? Date.now());
+      if (!setting.entity) return setting.value;
+      const mean = at === null ? undefined : stats.data[kind]?.get(at);
+      return mean === undefined ? now[kind] ?? 0 : adjustPrice(setting, mean);
+    };
+    return { price: (kind, at) => (kind === "export" ? prices.factor : 1) * base(kind, at) };
+  }
+
+  // What each consumer's energy today cost, hour by hour at that hour's
+  // price. By default the real cost: in each hour the share the home took
+  // from the grid at the purchase price, the rest (solar, battery) at what
+  // selling it would have earned. `consumer_cost: tariff` counts everything at
+  // the purchase price; `false` shows no cost.
+  _consumerCosts(consumers, stats, resolved, live, today) {
+    const mode = this._config.consumer_cost;
+    if (!consumers || mode === false || !stats || typeof this._hass.callWS !== "function") return;
+    const start = startOfDay(new Date());
+    const pricer = this._hourPricer(start);
+    if (!pricer || pricer.loading) return;
+    const sources = sourcesKey(resolved.energy);
+    if (!sources) return;
+    const hourly = this._fetch(`hourly-energy|${sources}|${start.getTime()}|hour`, 15 * 60000, () => loadHourlyEnergy(this._hass, resolved.energy, start, "hour"));
+    if (!hourly.data) return;
+    const home = new Map();
+    for (const [name, map] of Object.entries(hourly.data)) for (const [at, kwh] of map) home.set(at, { ...(home.get(at) || {}), [name]: kwh });
+    for (const [at, row] of home) home.set(at, deriveLoadEnergy(row));
+    const real = mode !== "tariff";
+    // The home's share from the grid: each hour's, the hour in progress from
+    // today's totals beyond the statistics, now from the live power.
+    const sum = (name) => [...home.values()].reduce((total, row) => total + (row[name] || 0), 0);
+    const restLoad = isNum(today.load) ? Math.max(0, today.load - sum("load")) : null;
+    const restImport = isNum(today.gridImport) ? Math.max(0, today.gridImport - sum("gridImport")) : null;
+    const restShare = isNum(restLoad) && restLoad > 0.01 && isNum(restImport) ? clamp(restImport / restLoad, 0, 1) : null;
+    const nowShare = isNum(live.load) && live.load > ACTIVE_W ? clamp((live.importActive ? live.gridImport : 0) / live.load, 0, 1) : restShare ?? 1;
+    const share = (at) => {
+      if (!real) return 1;
+      const row = home.get(at);
+      return row && isNum(row.load) && row.load > 0.001 ? clamp((row.gridImport || 0) / row.load, 0, 1) : restShare ?? nowShare;
+    };
+    const costOf = (hours) => {
+      const out = { cost: 0, grid: 0, own: 0, kwhGrid: 0, kwhOwn: 0 };
+      for (const [at, kwh] of hours) {
+        const s = share(at);
+        out.grid += kwh * s * pricer.price("import", at);
+        out.kwhGrid += kwh * s;
+        if (real) {
+          out.own += kwh * (1 - s) * pricer.price("export", at);
+          out.kwhOwn += kwh * (1 - s);
+        }
+      }
+      out.cost = out.grid + out.own;
+      return out;
+    };
+    const rate = (watts) => (isNum(watts) ? (watts / 1000) * (real ? nowShare * pricer.price("import", null) + (1 - nowShare) * pricer.price("export", null) : pricer.price("import", null)) : null);
+    const hourNow = new Date();
+    hourNow.setMinutes(0, 0, 0);
+    const listed = new Map();
+    for (const item of consumers.items) {
+      const st = item.energy ? stats[item.energy] : null;
+      if (!st?.hours || !isNum(item.today)) continue;
+      const hours = new Map(st.hours);
+      const extra = item.today - st.change;
+      if (extra > 0) hours.set(hourNow.getTime(), (hours.get(hourNow.getTime()) || 0) + extra);
+      Object.assign(item, costOf(hours), { rate: rate(item.power), real });
+      if (!item.nested) for (const [at, kwh] of hours) listed.set(at, (listed.get(at) || 0) + kwh);
+    }
+    // "Other": the home's use each hour beyond the listed devices.
+    if (consumers.other && isNum(consumers.other.today) && listed.size) {
+      const other = new Map();
+      for (const [at, row] of home) other.set(at, Math.max(0, (row.load || 0) - (listed.get(at) || 0)));
+      if (isNum(restLoad)) other.set(hourNow.getTime(), Math.max(0, restLoad - (listed.get(hourNow.getTime()) || 0)));
+      Object.assign(consumers.other, costOf(other), { rate: rate(consumers.other.power), real });
+    }
+    consumers.costs = true;
+  }
+
   // Payback: the savings for all time, whatever period is shown.
   _payback(resolved, today) {
     const setup = paybackConfig(this._config);
@@ -13411,6 +13610,7 @@ class SolarFlowCard extends HTMLElement {
         ? this._fetch(`consumers|${consumerSensors.map((item) => item.energy || "").join("+")}|${new Date().toDateString()}`, 5 * 60000, () => loadConsumersToday(this._hass, consumerSensors)).data
         : null;
       const consumers = consumersData(this._hass, config, live, today, consumerStats);
+      this._consumerCosts(consumers, consumerStats, resolved, live, today);
       const insights = this._insights(resolved, today, forecast);
       const weather = ["diorama", "schematic", "reactor"].includes(theme) ? weatherData(this._hass, config) : null;
       // The wide layout has room for everything: inverter details stay open.
@@ -13472,7 +13672,7 @@ class SolarFlowCard extends HTMLElement {
         devices.map((d) => [Math.round(d.power || 0), d.soc, d.offline]),
         gridGuard && [Math.round(gridGuard.max * 10), Math.round(gridGuard.minutes)],
         batteryDay && [Math.round(batteryDay.low.soc), batteryDay.fullAt && Math.round(batteryDay.fullAt / 300000), batteryDay.reserveAt && Math.round(batteryDay.reserveAt / 300000)],
-        consumers && [consumers.items.map((item) => [item.power, isNum(item.today) ? Math.round(item.today * 100) : null]), consumers.other],
+        consumers && [consumers.items.map((item) => [item.power, isNum(item.today) ? Math.round(item.today * 100) : null, isNum(item.cost) ? Math.round(item.cost * 100) : null]), consumers.other],
         Math.floor(now.getTime() / 60000),
       ]);
       if (signature === this._signature) return;
@@ -14739,6 +14939,15 @@ class SolarFlowCardEditor extends HTMLElement {
       </div>
       <p class="hint">${escapeHtml(t.editorImportPriceHint)}</p>
       ${this._periodsHtml(t)}
+      <label><span>${escapeHtml(t.editorConsumerCost)}</span>
+        <select data-consumer-cost>
+          ${[["", t.editorConsumerCostReal], ["tariff", t.editorConsumerCostTariff], ["off", t.editorConsumerCostOff]].map(([value, label]) => {
+            const current = this._config.consumer_cost === false ? "off" : this._config.consumer_cost === "tariff" ? "tariff" : "";
+            return `<option value="${value}" ${current === value ? "selected" : ""}>${escapeHtml(label)}</option>`;
+          }).join("")}
+        </select>
+      </label>
+      <p class="hint">${escapeHtml(t.editorConsumerCostHint)}</p>
       ${mode !== "net_metering" && !priceSetting(this._config.price_import) && (mode === "net_billing" || priceSetting(this._config.price_export)) ? `<p class="warn">${escapeHtml(t.editorNoImportPrice)}</p>` : ""}
       ${mode === "net_billing" ? `
         ${this._picker("price_export", t.editorRcePrice, sensor("price_export"), "sensor", { kind: "price", auto: detected ? { entityId: detected, stateObj: this._hass.states[detected] } : null })}
@@ -15216,6 +15425,7 @@ class SolarFlowCardEditor extends HTMLElement {
     root.querySelector("[data-ev-name]")?.addEventListener("change", (e) => this._setIn("ev", "name", e.target.value.trim() || undefined));
     root.querySelectorAll("[data-ev-text]").forEach((input) => input.addEventListener("change", (e) => this._setIn("ev", input.dataset.evText, e.target.value.trim() || undefined)));
     root.querySelector("[data-ev-mirror]")?.addEventListener("change", (e) => this._setIn("ev", "mirror", e.target.checked || undefined));
+    root.querySelector("[data-consumer-cost]")?.addEventListener("change", (e) => this._set("consumer_cost", e.target.value === "off" ? false : e.target.value || undefined));
     root.querySelector("[data-ut-show]")?.addEventListener("change", (e) => this._set("utilities", e.target.checked ? undefined : false));
     root.querySelectorAll("[data-ut-price]").forEach((input) => input.addEventListener("change", (e) => {
       const value = Number.parseFloat(e.target.value);

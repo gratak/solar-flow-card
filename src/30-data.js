@@ -1996,11 +1996,18 @@ async function loadConsumersToday(hass, list) {
   for (const id of ids) {
     let change = 0;
     let last = null;
+    // Each hour's energy too, for what it cost at that hour's price.
+    const hours = new Map();
     for (const row of response?.[id] || []) {
-      if (statStart(row.start) >= midnight) change += Math.max(0, Number(row.change) || 0);
+      const at = statStart(row.start);
+      if (at >= midnight) {
+        const kwh = Math.max(0, Number(row.change) || 0);
+        change += kwh;
+        hours.set(at, kwh);
+      }
       if (Number.isFinite(Number(row.state))) last = Number(row.state);
     }
-    if (response?.[id]?.length) out[id] = { change, last };
+    if (response?.[id]?.length) out[id] = { change, last, hours };
   }
   return out;
 }
@@ -2019,6 +2026,7 @@ function consumersData(hass, config, live, today, stats) {
     const stat = item.energy ? stats?.[item.energy] : null;
     return {
       name: item.name,
+      energy: item.energy || null,
       entityId: item.power || item.energy,
       power: isNum(watts) ? Math.max(0, watts) : null,
       today: stat ? stat.change + (isNum(now) && isNum(stat.last) ? Math.max(0, now - stat.last) : 0) : null,

@@ -230,6 +230,7 @@ A font installed on your device is used too, with neither option.
 | `virtual_storage` | Virtual storage |
 | `system` | Installation |
 | `consumers` | Consumers: where the home's power goes |
+| `consumer_cost` | real | What each consumer cost today, next to its energy, hour by hour at that hour's price. By default the real cost: in each hour the share the home took from the grid at the purchase price, the rest (solar, battery) at what selling it would have earned. `tariff`: all at the purchase price. `false`: no cost. In the editor under Prices. |
 | `energy` | Energy: period tabs, chart, tiles and summary |
 | `insights` | Today at a glance |
 | `comparison` | Comparison with yesterday, the week, the month and, where the statistics go back that far, the same days of this month a year ago |
