@@ -38,7 +38,7 @@
  * Built from src/*.js by scripts/build.mjs. Edit the sources, not this file.
  */
 (() => {
-const CARD_VERSION = "2.4.0-beta.4";
+const CARD_VERSION = "2.4.0-beta.5";
 // The card's type is custom:home-energy-hub since 2.0.0. The old name stays
 // registered so dashboards with custom:solar-flow-card keep working.
 const CARD_TAG = "home-energy-hub";
@@ -11941,6 +11941,8 @@ const FIT_CSS = `
     .theme-lcars .lc-readout { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px 8px; }
     .theme-lcars .lc-readout span { font-size: 10px; letter-spacing: 0; overflow-wrap: break-word; }
     .theme-lcars .sfc-forecast-stored { grid-column: 1 / -1; white-space: nowrap; text-align: left; }
+    /* Three readings in a row: room for "Temperatura" without breaking it. */
+    .theme-lcars .sfc-phase, .theme-lcars .sfc-meter { padding-inline: 6px; }
     .sfc-tile { gap: 7px; padding-inline: 8px; }
     .sfc-tile-icon { flex-basis: 28px; width: 28px; height: 28px; }
     .theme-aurora .sfc-tile strong { font-size: 13px; }
@@ -12907,6 +12909,8 @@ function sourcesKey(sources) {
 // browser. `collapsed:` in the config sets the starting state; changing it
 // starts over from the new list.
 const COLLAPSED_KEY = "solar-flow-card:collapsed";
+// Labels that shrink rather than break a word in the middle (see _fitWords).
+const FIT_WORDS = ".sfc-tile small, .sfc-summary-item small, .sfc-meter small, .sfc-phase small";
 
 function loadCollapsed(config) {
   const defaults = Array.isArray(config.collapsed) ? config.collapsed.map((id) => String(id).trim().toLowerCase()) : [];
@@ -13042,6 +13046,7 @@ class SolarFlowCard extends HTMLElement {
         if (width === this._width) return;
         this._width = width;
         this._fitPills();
+        this._fitWords();
         if (this._config?.wide !== true) return;
         this._signature = "";
         this._html = null;
@@ -13761,6 +13766,7 @@ class SolarFlowCard extends HTMLElement {
       this._wire(model);
       if (wide && !utility) this._balanceWide();
       if (theme === "diorama" && !utility) this._fitPills();
+      this._fitWords();
     } catch (error) {
       console.error("Home Energy Hub render error", error);
       this._paint(BASE_CSS + THEME_CSS.diorama + FIT_CSS, "sfc", `<div class="sfc-empty"><h2>Home Energy Hub</h2><p>${escapeHtml(error?.message || error)}</p></div>`);
@@ -13827,6 +13833,43 @@ class SolarFlowCard extends HTMLElement {
 
   // Diorama: a value pill on the right of the scene is longer than the room
   // left beside it on a narrow card; move it back inside the scene.
+  // Labels: when a word is wider than its tile (a long word such as
+  // "Samowystarczalność" in spaced capitals on a narrow card), the label
+  // gets smaller, down to 8 px, rather than break in the middle of the word.
+  _fitWords() {
+    const root = this.shadowRoot;
+    if (!root) return;
+    // A tag of its own, so no theme style (".sfc-meter span" and the like)
+    // changes what it measures.
+    const probe = document.createElement("sfc-fit");
+    probe.style.cssText = "position: absolute; visibility: hidden; white-space: nowrap; font: inherit; letter-spacing: inherit; text-transform: inherit;";
+    for (const el of root.querySelectorAll(FIT_WORDS)) {
+      el.style.fontSize = "";
+      const room = el.clientWidth;
+      if (!room) continue;
+      const words = el.textContent.trim().split(/\s+/);
+      const widest = () => {
+        let width = 0;
+        for (const word of words) {
+          probe.textContent = word;
+          el.append(probe);
+          width = Math.max(width, probe.getBoundingClientRect().width);
+          probe.remove();
+        }
+        return width;
+      };
+      let width = widest();
+      if (width <= room + 0.5) continue;
+      // Text does not quite scale in proportion: check and step down.
+      let size = parseFloat(getComputedStyle(el).fontSize);
+      for (let i = 0; i < 6 && width > room + 0.5 && size > 8; i++) {
+        size = Math.max(8, Math.floor((size * (room - 1) * 10) / width) / 10 - (i ? 0.2 : 0));
+        el.style.fontSize = `${size}px`;
+        width = widest();
+      }
+    }
+  }
+
   _fitPills(tries = 0) {
     cancelAnimationFrame(this._pillFrame);
     const scene = this.shadowRoot?.querySelector(".dio-scene");
