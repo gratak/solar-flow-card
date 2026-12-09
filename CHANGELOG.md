@@ -1,5 +1,12 @@
 # Changelog
 
+## 2.4.0-beta.9
+
+- **Billing period**: set your billing period as on the bills (`billing_period: { start, months }`, the first day of a period and how many months each runs; in the editor under Prices and billing). It is then used across the card:
+  - the summary gets a billing period tab: energy, savings and costs of the period so far, and the arrows step back period by period;
+  - the Consumers get the tabs **Today · Week · Billing**: each device's energy and cost today, this week (from Monday) or in the billing period, hour by hour at that hour's price as before;
+  - the gas and water pages get a billing period tab beside 24H, 7D and 30D, against as many days of the period before. Gas and water can have their own billing period (`gas: { billing_period }`), otherwise they use the card's.
+
 ## 2.4.0-beta.8
 
 - The editor's first screen no longer says the quick start asks three questions: it asks a few, depending on what you follow (electricity, gas, water).

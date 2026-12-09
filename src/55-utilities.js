@@ -65,8 +65,10 @@ function utilitySources(prefs, config, hass) {
     // The unit shown: gas in m³ (ft³ in the US) or kWh, water in litres
     // (gallons); prices are per m³, ft³, kWh or gallon, as in Home Assistant.
     const show = energy ? "kWh" : kind === "water" ? (us ? "gal" : "L") : us ? "ft³" : "m³";
+    // The billing period: the meter's own (`gas: { billing_period }`), or the card's.
+    const billing = [own?.billing_period, config.billing_period].find((value) => billingSetting(value)) || null;
     out.push({
-      kind, meters, costs, price, unit: show,
+      kind, meters, costs, price, unit: show, billing,
       units: energy ? { energy: "kWh" } : { volume: show },
       priceUnit: show === "L" ? "m³" : show,
       priceFactor: show === "L" ? 0.001 : 1,
@@ -87,8 +89,12 @@ function utilityStateIn(stateObj, unit) {
   return null;
 }
 
-// Two weeks of hours and two months of days from the statistics.
+// Two weeks of hours and two months of days from the statistics (the days
+// back to the previous billing period's start, when that is earlier).
 async function loadUtility(hass, src, now = new Date()) {
+  const before = src.billing ? billingSpan(src.billing, now, 1)?.start : null;
+  const sinceDays = startOfDay(addDays(now, -60));
+  const dayStart = before && before < sinceDays ? before : sinceDays;
   const ask = (period, start, types) => hass.callWS({
     type: "recorder/statistics_during_period",
     start_time: start.toISOString(),
@@ -98,7 +104,7 @@ async function loadUtility(hass, src, now = new Date()) {
     types,
     units: src.units,
   });
-  const [hourly, daily] = await Promise.all([ask("hour", startOfDay(addDays(now, -14)), ["change", "state"]), ask("day", startOfDay(addDays(now, -60)), ["change"])]);
+  const [hourly, daily] = await Promise.all([ask("hour", startOfDay(addDays(now, -14)), ["change", "state"]), ask("day", dayStart, ["change"])]);
   const sum = (response, ids, field = "change") => {
     const map = new Map();
     for (const id of ids) {
@@ -177,11 +183,17 @@ function utilityModel(src, data, hass, period, now = new Date()) {
   u.cost = costToday;
   const peak = u.hours.reduce((best, v, h) => (isNum(v) && v > (best?.value || 0) ? { at: u.hourAt[h], value: v } : best), null);
   u.peak = peak;
-  // The days of the period (7 or 30, today last) and the same span before.
-  const span = period === "30d" ? 30 : 7;
+  // The days of the period (7 or 30, today last) and the same span before;
+  // the billing period from its first day, against as many days of the one
+  // before.
+  const billing = period === "billing" && src.billing ? billingSpan(src.billing, now) : null;
+  if (period === "billing" && !billing) u.period = "7d";
+  u.billing = Boolean(src.billing);
+  const span = billing ? Math.max(1, Math.round((today - billing.start) / 86400000) + 1) : u.period === "30d" ? 30 : 7;
   const days = (from, count) => Array.from({ length: count }, (_, i) => startOfDay(addDays(now, from + i)));
   u.days = days(1 - span, span).map((start) => ({ start, value: start.getTime() === today.getTime() ? u.today : dayTotal(start) }));
-  const before = days(1 - 2 * span, span).map(dayTotal).filter(isNum);
+  const previous = billing ? billingSpan(src.billing, now, 1).start : null;
+  const before = (previous ? Array.from({ length: span }, (_, i) => startOfDay(addDays(previous, i))) : days(1 - 2 * span, span)).map(dayTotal).filter(isNum);
   u.total = u.days.reduce((total, d) => total + (d.value || 0), 0);
   u.prevTotal = before.length >= span - 1 ? before.reduce((a, b) => a + b, 0) : null;
   u.totalCost = data.dayCost
@@ -305,7 +317,9 @@ function utilityChartHtml(m, u) {
   const unit = u.unit;
   const xs = daily
     ? u.days.map((d, i) => {
-      const text = n <= 7 ? d.start.toLocaleDateString(locale, { weekday: "short" }) : (n - 1 - i) % 7 === 0 ? d.start.toLocaleDateString(locale, { day: "numeric", month: "numeric" }) : "";
+      const text = n <= 7 ? d.start.toLocaleDateString(locale, { weekday: "short" })
+        : n <= 62 ? ((n - 1 - i) % 7 === 0 ? d.start.toLocaleDateString(locale, { day: "numeric", month: "numeric" }) : "")
+        : d.start.getDate() === 1 ? d.start.toLocaleDateString(locale, { month: "short" }) : "";
       return text ? `<span style="left:${(((i + 0.5) / n) * 100).toFixed(2)}%;transform:translateX(-50%)">${escapeHtml(text)}</span>` : "";
     }).join("")
     : [0, 6, 12, 18, 24].map((h) => axisLabel(h / 24, formatClock(new Date(2000, 0, 1, h % 24), locale))).join("");
@@ -319,7 +333,7 @@ function utilityChartHtml(m, u) {
   );
 }
 
-const UTILITY_PERIODS = ["today", "7d", "30d"];
+const UTILITY_PERIODS = ["today", "7d", "30d", "billing"];
 
 function renderUtility(m, u) {
   const { t, locale } = m;
@@ -341,7 +355,7 @@ function renderUtility(m, u) {
     ? fill(Math.abs(delta) < 3 ? t.utilityAsUsual : delta < 0 ? t.utilityLess : t.utilityMore, { pct: formatPercent(Math.abs(delta), locale) }) : "";
   const big = u.unit === "L" && u.today >= 1000;
   const daily = u.period !== "today";
-  const periodName = { today: t.periodToday, "7d": t.utilityLast7, "30d": t.utilityLast30 }[u.period];
+  const periodName = { today: t.periodToday, "7d": t.utilityLast7, "30d": t.utilityLast30, billing: t.periodBilling }[u.period];
   const versus = isNum(u.prevTotal) && u.prevTotal > 0 ? ((u.total - u.prevTotal) / u.prevTotal) * 100 : null;
   const stats = [
     [u.kind, fill(t.utilityTotal, { period: periodName.toLowerCase() }), utilityAmount(u, daily ? u.total : u.today, locale)],
@@ -378,7 +392,7 @@ function renderUtility(m, u) {
         <section class="sfc-section sfc-energy ut-chart">
           <div class="sfc-head"><div><span class="sfc-kicker">${escapeHtml(u.unit)}</span><h3>${escapeHtml(fill(t.utilityUse, { name: label }))}</h3></div></div>
           <div class="sfc-tabs" role="radiogroup" aria-label="${escapeHtml(label)}">
-            ${UTILITY_PERIODS.map((p) => `<button type="button" role="radio" class="sfc-tab ${u.period === p ? "on" : ""}" aria-checked="${u.period === p}" data-utility-period="${p}">${escapeHtml({ today: "24H", "7d": "7D", "30d": "30D" }[p])}</button>`).join("")}
+            ${UTILITY_PERIODS.filter((p) => p !== "billing" || u.billing).map((p) => `<button type="button" role="radio" class="sfc-tab ${u.period === p ? "on" : ""}" aria-checked="${u.period === p}" data-utility-period="${p}">${escapeHtml({ today: "24H", "7d": "7D", "30d": "30D", billing: t.periodBillingShort }[p])}</button>`).join("")}
           </div>
           <div class="sfc-chart">${utilityChartHtml(m, u)}</div>
           <div class="sfc-summary ut-stats">

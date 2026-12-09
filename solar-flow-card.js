@@ -38,7 +38,7 @@
  * Built from src/*.js by scripts/build.mjs. Edit the sources, not this file.
  */
 (() => {
-const CARD_VERSION = "2.4.0-beta.8";
+const CARD_VERSION = "2.4.0-beta.9";
 // The card's type is custom:home-energy-hub since 2.0.0. The old name stays
 // registered so dashboards with custom:solar-flow-card keep working.
 const CARD_TAG = "home-energy-hub";
@@ -49,13 +49,50 @@ const CARD_TYPE = `custom:${CARD_TAG}`;
 const LEGACY_CARD_TYPE = `custom:${LEGACY_CARD_TAG}`;
 const THEMES = ["diorama", "schematic", "aurora", "paper", "lcars", "atlantis", "expanse", "foundation", "galaxy", "gate", "reactor"];
 // Every period a tab can show; `periods:` picks and orders them.
-const PERIODS = ["today", "3d", "7d", "month", "last_month", "year", "all"];
+const PERIODS = ["today", "3d", "7d", "month", "last_month", "billing", "year", "all"];
 const DEFAULT_PERIODS = ["today", "3d", "7d", "month", "all"];
 // Periods charted month by month.
 const MONTHLY_PERIODS = ["year", "all"];
+// The billing period tab is there only with `billing_period:` set, and then
+// among the default tabs too.
 function periodList(config) {
-  const list = Array.isArray(config?.periods) ? [...new Set(config.periods.map((p) => String(p).trim().toLowerCase()).filter((p) => PERIODS.includes(p)))] : [];
-  return list.length ? list : DEFAULT_PERIODS;
+  const billing = Boolean(billingSetting(config?.billing_period));
+  const list = Array.isArray(config?.periods)
+    ? [...new Set(config.periods.map((p) => String(p).trim().toLowerCase()).filter((p) => PERIODS.includes(p) && (p !== "billing" || billing)))]
+    : [];
+  if (list.length) return list;
+  return billing ? ["today", "3d", "7d", "month", "billing", "all"] : DEFAULT_PERIODS;
+}
+
+// `billing_period: { start: "2026-11-15", months: 2 }`: the settlement
+// periods run from that date, each that many months long (1 by default).
+// null when not set or not a date.
+function billingSetting(value) {
+  if (!value || typeof value !== "object") return null;
+  const match = /^(\d{4})-(\d{1,2})-(\d{1,2})$/.exec(String(value.start ?? "").trim());
+  if (!match) return null;
+  const start = new Date(Number(match[1]), Number(match[2]) - 1, Number(match[3]));
+  if (Number.isNaN(start.getTime()) || start.getDate() !== Number(match[3])) return null;
+  const months = Math.round(Number(value.months ?? 1));
+  return { start, months: Number.isFinite(months) && months >= 1 && months <= 24 ? months : 1 };
+}
+
+// The billing period that holds `now`, or `back` periods before it:
+// { start, end } (end: when the next one starts). A start on the 31st falls
+// on the last day of shorter months.
+function billingSpan(value, now = new Date(), back = 0) {
+  const b = billingSetting(value);
+  if (!b) return null;
+  const at = (n) => {
+    const year = b.start.getFullYear();
+    const month = b.start.getMonth() + n * b.months;
+    return new Date(year, month, Math.min(b.start.getDate(), new Date(year, month + 1, 0).getDate()));
+  };
+  let n = Math.floor(((now.getFullYear() - b.start.getFullYear()) * 12 + now.getMonth() - b.start.getMonth()) / b.months);
+  while (at(n) > now) n -= 1;
+  while (at(n + 1) <= now) n += 1;
+  n -= Math.max(0, Math.round(Number(back)) || 0);
+  return { start: at(n), end: at(n + 1) };
 }
 // A flow below this many watts counts as idle.
 const ACTIVE_W = 5;
@@ -104,6 +141,8 @@ const TRANSLATIONS = {
     "periodAllShort": "All",
     "periodLastMonth": "Last month",
     "periodLastMonthShort": "Last mo.",
+    "periodBilling": "Billing period",
+    "periodBillingShort": "Bill",
     "periodYear": "This year",
     "periodYearShort": "Year",
     "since": "since {date}",
@@ -387,11 +426,25 @@ const TRANSLATIONS = {
     "consumerCostOwn": "own solar and battery {kwh} ({cost} not sold)",
     "consumerCostTariff": "at the purchase price",
     "consumerCostNow": "now {rate}",
+    "consumerRangeToday": "Today",
+    "consumerRangeWeek": "Week",
+    "consumerRangeBilling": "Billing",
+    "consumerRangeWeekLong": "this week",
+    "consumerRangeBillingLong": "billing period",
+    "consumersHintPeriod": "now · {period}",
+    "consumersHintPeriodCost": "now · {period} · cost",
     "editorConsumerCost": "Consumers' cost",
     "editorConsumerCostReal": "Real: the grid's share at the purchase price, own energy at its selling price",
     "editorConsumerCostTariff": "At the purchase price",
     "editorConsumerCostOff": "Don't show",
     "editorConsumerCostHint": "What each consumer cost today, hour by hour at that hour's price. Real: in each hour the part the home took from the grid costs the purchase price, the part from the solar panels or the battery what selling it would have earned.",
+    "editorBillingPeriod": "Billing period",
+    "editorBillingStart": "First day of a period",
+    "editorBillingMonths": "Months per period",
+    "editorBillingHint": "As on your bills, e.g. from 15 November every 2 months. Adds a billing period tab to the summary, the consumers and gas and water.",
+    "editorBillingSameHint": "Empty: the same billing period as electricity.",
+    "editorBillingOwnHint": "This meter's own billing period.",
+    "editorBillingNow": "Now: {range}.",
     "consumersOther": "Other",
     "chartFallback": "Hourly averages from the energy statistics. No power history for: {sensors} (excluded from the recorder?)",
     "chartNoHistory": "No history for: {sensors}. Excluded from the recorder?",
@@ -776,6 +829,8 @@ const TRANSLATIONS = {
     "periodAllShort": "Gesamt",
     "periodLastMonth": "Letzter Monat",
     "periodLastMonthShort": "Vormon.",
+    "periodBilling": "Abrechnungszeitraum",
+    "periodBillingShort": "Abr.",
     "periodYear": "Dieses Jahr",
     "periodYearShort": "Jahr",
     "since": "seit {date}",
@@ -1026,11 +1081,25 @@ const TRANSLATIONS = {
     "consumerCostOwn": "eigener Solarstrom und Akku {kwh} ({cost} nicht verkauft)",
     "consumerCostTariff": "zum Bezugspreis",
     "consumerCostNow": "jetzt {rate}",
+    "consumerRangeToday": "Heute",
+    "consumerRangeWeek": "Woche",
+    "consumerRangeBilling": "Abrechnung",
+    "consumerRangeWeekLong": "diese Woche",
+    "consumerRangeBillingLong": "Abrechnungszeitraum",
+    "consumersHintPeriod": "jetzt · {period}",
+    "consumersHintPeriodCost": "jetzt · {period} · Kosten",
     "editorConsumerCost": "Kosten der Verbraucher",
     "editorConsumerCostReal": "Tatsächlich: Netzanteil zum Bezugspreis, eigene Energie zum Verkaufspreis",
     "editorConsumerCostTariff": "Zum Bezugspreis",
     "editorConsumerCostOff": "Nicht anzeigen",
     "editorConsumerCostHint": "Was jeder Verbraucher heute gekostet hat, Stunde für Stunde zum Preis dieser Stunde. Tatsächlich: In jeder Stunde kostet der Teil aus dem Netz den Bezugspreis, der Teil aus Solar oder Akku das, was sein Verkauf gebracht hätte.",
+    "editorBillingPeriod": "Abrechnungszeitraum",
+    "editorBillingStart": "Erster Tag eines Zeitraums",
+    "editorBillingMonths": "Monate pro Zeitraum",
+    "editorBillingHint": "Wie auf deinen Rechnungen, z. B. ab 15. November alle 2 Monate. Fügt der Übersicht, den Verbrauchern sowie Gas und Wasser einen Tab für den Abrechnungszeitraum hinzu.",
+    "editorBillingSameHint": "Leer: derselbe Abrechnungszeitraum wie beim Strom.",
+    "editorBillingOwnHint": "Eigener Abrechnungszeitraum dieses Zählers.",
+    "editorBillingNow": "Aktuell: {range}.",
     "consumersOther": "Sonstige",
     "reactorGrid": "Netzunterstützung",
     "reactorNominal": "Nennleistung",
@@ -1448,6 +1517,8 @@ const TRANSLATIONS = {
     "periodAllShort": "Todo",
     "periodLastMonth": "Mes pasado",
     "periodLastMonthShort": "Mes ant.",
+    "periodBilling": "Periodo de facturación",
+    "periodBillingShort": "Fact.",
     "periodYear": "Este año",
     "periodYearShort": "Año",
     "since": "desde {date}",
@@ -1731,11 +1802,25 @@ const TRANSLATIONS = {
     "consumerCostOwn": "solar y batería propias {kwh} ({cost} sin vender)",
     "consumerCostTariff": "al precio de compra",
     "consumerCostNow": "ahora {rate}",
+    "consumerRangeToday": "Hoy",
+    "consumerRangeWeek": "Semana",
+    "consumerRangeBilling": "Periodo",
+    "consumerRangeWeekLong": "esta semana",
+    "consumerRangeBillingLong": "periodo de facturación",
+    "consumersHintPeriod": "ahora · {period}",
+    "consumersHintPeriodCost": "ahora · {period} · coste",
     "editorConsumerCost": "Coste de los consumidores",
     "editorConsumerCostReal": "Real: la parte de la red al precio de compra, la energía propia a su precio de venta",
     "editorConsumerCostTariff": "Al precio de compra",
     "editorConsumerCostOff": "No mostrar",
     "editorConsumerCostHint": "Cuánto costó hoy cada consumidor, hora a hora al precio de esa hora. Real: en cada hora, la parte tomada de la red cuesta el precio de compra, la parte de los paneles o la batería lo que habría dado venderla.",
+    "editorBillingPeriod": "Periodo de facturación",
+    "editorBillingStart": "Primer día de un periodo",
+    "editorBillingMonths": "Meses por periodo",
+    "editorBillingHint": "Como en tus facturas, p. ej., desde el 15 de noviembre cada 2 meses. Añade una pestaña del periodo de facturación al resumen, a los consumidores y al gas y el agua.",
+    "editorBillingSameHint": "Vacío: el mismo periodo de facturación que la electricidad.",
+    "editorBillingOwnHint": "Periodo de facturación propio de este contador.",
+    "editorBillingNow": "Actual: {range}.",
     "consumersOther": "Otros",
     "chartFallback": "Medias horarias de las estadísticas de energía. Sin historial de potencia para: {sensors} (¿excluidos del recorder?)",
     "chartNoHistory": "Sin historial para: {sensors}. ¿Excluidos del recorder?",
@@ -2120,6 +2205,8 @@ const TRANSLATIONS = {
     "periodAllShort": "Total",
     "periodLastMonth": "Mois dernier",
     "periodLastMonthShort": "M-1",
+    "periodBilling": "Période de facturation",
+    "periodBillingShort": "Fact.",
     "periodYear": "Cette année",
     "periodYearShort": "Année",
     "since": "depuis {date}",
@@ -2403,11 +2490,25 @@ const TRANSLATIONS = {
     "consumerCostOwn": "solaire et batterie {kwh} ({cost} non vendus)",
     "consumerCostTariff": "au prix d’achat",
     "consumerCostNow": "maintenant {rate}",
+    "consumerRangeToday": "Aujourd'hui",
+    "consumerRangeWeek": "Semaine",
+    "consumerRangeBilling": "Période",
+    "consumerRangeWeekLong": "cette semaine",
+    "consumerRangeBillingLong": "période de facturation",
+    "consumersHintPeriod": "maintenant · {period}",
+    "consumersHintPeriodCost": "maintenant · {period} · coût",
     "editorConsumerCost": "Coût des appareils",
     "editorConsumerCostReal": "Réel : la part du réseau au prix d’achat, l’énergie propre à son prix de vente",
     "editorConsumerCostTariff": "Au prix d’achat",
     "editorConsumerCostOff": "Ne pas afficher",
     "editorConsumerCostHint": "Ce que chaque appareil a coûté aujourd’hui, heure par heure au prix de cette heure. Réel : à chaque heure, la part prise au réseau coûte le prix d’achat, la part des panneaux ou de la batterie ce que sa vente aurait rapporté.",
+    "editorBillingPeriod": "Période de facturation",
+    "editorBillingStart": "Premier jour d'une période",
+    "editorBillingMonths": "Mois par période",
+    "editorBillingHint": "Comme sur vos factures, par ex. à partir du 15 novembre tous les 2 mois. Ajoute un onglet de période de facturation au résumé, aux consommateurs, au gaz et à l'eau.",
+    "editorBillingSameHint": "Vide : la même période de facturation que l'électricité.",
+    "editorBillingOwnHint": "Période de facturation propre à ce compteur.",
+    "editorBillingNow": "Actuelle : {range}.",
     "consumersOther": "Autres",
     "chartFallback": "Moyennes horaires des statistiques d'énergie. Aucun historique de puissance pour : {sensors} (exclu de l'enregistreur ?)",
     "chartNoHistory": "Aucun historique pour : {sensors}. Exclu de l'enregistreur ?",
@@ -2792,6 +2893,8 @@ const TRANSLATIONS = {
     "periodAllShort": "Tutto",
     "periodLastMonth": "Mese scorso",
     "periodLastMonthShort": "Mese sc.",
+    "periodBilling": "Periodo di fatturazione",
+    "periodBillingShort": "Fatt.",
     "periodYear": "Quest'anno",
     "periodYearShort": "Anno",
     "since": "dal {date}",
@@ -3075,11 +3178,25 @@ const TRANSLATIONS = {
     "consumerCostOwn": "solare e batteria propri {kwh} ({cost} non venduti)",
     "consumerCostTariff": "al prezzo di acquisto",
     "consumerCostNow": "ora {rate}",
+    "consumerRangeToday": "Oggi",
+    "consumerRangeWeek": "Settimana",
+    "consumerRangeBilling": "Periodo",
+    "consumerRangeWeekLong": "questa settimana",
+    "consumerRangeBillingLong": "periodo di fatturazione",
+    "consumersHintPeriod": "ora · {period}",
+    "consumersHintPeriodCost": "ora · {period} · costo",
     "editorConsumerCost": "Costo dei consumatori",
     "editorConsumerCostReal": "Reale: la quota dalla rete al prezzo di acquisto, l’energia propria al prezzo di vendita",
     "editorConsumerCostTariff": "Al prezzo di acquisto",
     "editorConsumerCostOff": "Non mostrare",
     "editorConsumerCostHint": "Quanto è costato oggi ogni consumatore, ora per ora al prezzo di quell’ora. Reale: in ogni ora la parte presa dalla rete costa il prezzo di acquisto, la parte dai pannelli o dalla batteria quanto avrebbe reso venderla.",
+    "editorBillingPeriod": "Periodo di fatturazione",
+    "editorBillingStart": "Primo giorno di un periodo",
+    "editorBillingMonths": "Mesi per periodo",
+    "editorBillingHint": "Come sulle tue bollette, ad esempio dal 15 novembre ogni 2 mesi. Aggiunge una scheda del periodo di fatturazione al riepilogo, ai consumatori e a gas e acqua.",
+    "editorBillingSameHint": "Vuoto: lo stesso periodo di fatturazione dell'elettricità.",
+    "editorBillingOwnHint": "Periodo di fatturazione proprio di questo contatore.",
+    "editorBillingNow": "Attuale: {range}.",
     "consumersOther": "Altro",
     "chartFallback": "Medie orarie dalle statistiche energetiche. Nessuno storico di potenza per: {sensors} (esclusi dal recorder?)",
     "chartNoHistory": "Nessuno storico per: {sensors}. Esclusi dal recorder?",
@@ -3464,6 +3581,8 @@ const TRANSLATIONS = {
     "periodAllShort": "Alles",
     "periodLastMonth": "Vorige maand",
     "periodLastMonthShort": "Vorige",
+    "periodBilling": "Afrekenperiode",
+    "periodBillingShort": "Afr.",
     "periodYear": "Dit jaar",
     "periodYearShort": "Jaar",
     "since": "sinds {date}",
@@ -3747,11 +3866,25 @@ const TRANSLATIONS = {
     "consumerCostOwn": "eigen zon en batterij {kwh} ({cost} niet verkocht)",
     "consumerCostTariff": "tegen de inkoopprijs",
     "consumerCostNow": "nu {rate}",
+    "consumerRangeToday": "Vandaag",
+    "consumerRangeWeek": "Week",
+    "consumerRangeBilling": "Periode",
+    "consumerRangeWeekLong": "deze week",
+    "consumerRangeBillingLong": "afrekenperiode",
+    "consumersHintPeriod": "nu · {period}",
+    "consumersHintPeriodCost": "nu · {period} · kosten",
     "editorConsumerCost": "Kosten per verbruiker",
     "editorConsumerCostReal": "Werkelijk: het netaandeel tegen de inkoopprijs, eigen energie tegen de verkoopprijs",
     "editorConsumerCostTariff": "Tegen de inkoopprijs",
     "editorConsumerCostOff": "Niet tonen",
     "editorConsumerCostHint": "Wat elke verbruiker vandaag kostte, uur per uur tegen de prijs van dat uur. Werkelijk: in elk uur kost het deel van het net de inkoopprijs, het deel van de zonnepanelen of de batterij wat de verkoop ervan had opgebracht.",
+    "editorBillingPeriod": "Afrekenperiode",
+    "editorBillingStart": "Eerste dag van een periode",
+    "editorBillingMonths": "Maanden per periode",
+    "editorBillingHint": "Zoals op je rekeningen, bijv. vanaf 15 november elke 2 maanden. Voegt een tab voor de afrekenperiode toe aan het overzicht, de verbruikers en gas en water.",
+    "editorBillingSameHint": "Leeg: dezelfde afrekenperiode als stroom.",
+    "editorBillingOwnHint": "Eigen afrekenperiode van deze meter.",
+    "editorBillingNow": "Nu: {range}.",
     "consumersOther": "Overig",
     "chartFallback": "Uurgemiddelden uit de energiestatistieken. Geen vermogenshistorie voor: {sensors} (uitgesloten van de recorder?)",
     "chartNoHistory": "Geen historie voor: {sensors}. Uitgesloten van de recorder?",
@@ -4136,6 +4269,8 @@ const TRANSLATIONS = {
     "periodAllShort": "Całość",
     "periodLastMonth": "Poprzedni miesiąc",
     "periodLastMonthShort": "Poprz.",
+    "periodBilling": "Okres rozliczeniowy",
+    "periodBillingShort": "Rozl.",
     "periodYear": "Ten rok",
     "periodYearShort": "Rok",
     "since": "od {date}",
@@ -4419,11 +4554,25 @@ const TRANSLATIONS = {
     "consumerCostOwn": "z własnego PV i magazynu {kwh} ({cost} niesprzedane)",
     "consumerCostTariff": "po cenie zakupu",
     "consumerCostNow": "teraz {rate}",
+    "consumerRangeToday": "Dziś",
+    "consumerRangeWeek": "Tydzień",
+    "consumerRangeBilling": "Okres",
+    "consumerRangeWeekLong": "ten tydzień",
+    "consumerRangeBillingLong": "okres rozliczeniowy",
+    "consumersHintPeriod": "teraz · {period}",
+    "consumersHintPeriodCost": "teraz · {period} · koszt",
     "editorConsumerCost": "Koszt odbiorników",
     "editorConsumerCostReal": "Rzeczywisty: część z sieci po cenie zakupu, własna energia po cenie sprzedaży",
     "editorConsumerCostTariff": "Po cenie zakupu",
     "editorConsumerCostOff": "Nie pokazuj",
     "editorConsumerCostHint": "Ile kosztował dziś każdy odbiornik, godzina po godzinie po cenie z tej godziny. Rzeczywisty: w każdej godzinie część, którą dom wziął z sieci, kosztuje cenę zakupu, a część z paneli lub magazynu tyle, ile dałaby jej sprzedaż.",
+    "editorBillingPeriod": "Okres rozliczeniowy",
+    "editorBillingStart": "Pierwszy dzień okresu",
+    "editorBillingMonths": "Miesięcy w okresie",
+    "editorBillingHint": "Jak na Twoich rachunkach, np. od 15 listopada co 2 miesiące. Dodaje zakładkę okresu rozliczeniowego w podsumowaniu, odbiornikach oraz gazie i wodzie.",
+    "editorBillingSameHint": "Puste: ten sam okres rozliczeniowy co prąd.",
+    "editorBillingOwnHint": "Własny okres rozliczeniowy tego licznika.",
+    "editorBillingNow": "Teraz: {range}.",
     "consumersOther": "Pozostałe",
     "chartFallback": "Średnie godzinowe ze statystyk energii. Brak historii mocy dla: {sensors} (wyłączone z recordera?)",
     "chartNoHistory": "Brak historii dla: {sensors}. Czy nie są wyłączone z recordera?",
@@ -4808,6 +4957,8 @@ const TRANSLATIONS = {
     "periodAllShort": "Tudo",
     "periodLastMonth": "Mês passado",
     "periodLastMonthShort": "Mês ant.",
+    "periodBilling": "Período de faturação",
+    "periodBillingShort": "Fat.",
     "periodYear": "Este ano",
     "periodYearShort": "Ano",
     "since": "desde {date}",
@@ -5091,11 +5242,25 @@ const TRANSLATIONS = {
     "consumerCostOwn": "solar e bateria próprios {kwh} ({cost} não vendidos)",
     "consumerCostTariff": "ao preço de compra",
     "consumerCostNow": "agora {rate}",
+    "consumerRangeToday": "Hoje",
+    "consumerRangeWeek": "Semana",
+    "consumerRangeBilling": "Período",
+    "consumerRangeWeekLong": "esta semana",
+    "consumerRangeBillingLong": "período de faturação",
+    "consumersHintPeriod": "agora · {period}",
+    "consumersHintPeriodCost": "agora · {period} · custo",
     "editorConsumerCost": "Custo dos consumidores",
     "editorConsumerCostReal": "Real: a parte da rede ao preço de compra, a energia própria ao preço de venda",
     "editorConsumerCostTariff": "Ao preço de compra",
     "editorConsumerCostOff": "Não mostrar",
     "editorConsumerCostHint": "Quanto custou hoje cada consumidor, hora a hora ao preço dessa hora. Real: em cada hora, a parte vinda da rede custa o preço de compra, a parte dos painéis ou da bateria o que a sua venda teria rendido.",
+    "editorBillingPeriod": "Período de faturação",
+    "editorBillingStart": "Primeiro dia de um período",
+    "editorBillingMonths": "Meses por período",
+    "editorBillingHint": "Como nas suas faturas, p.ex. a partir de 15 de novembro a cada 2 meses. Adiciona um separador do período de faturação ao resumo, aos consumidores e ao gás e água.",
+    "editorBillingSameHint": "Vazio: o mesmo período de faturação da eletricidade.",
+    "editorBillingOwnHint": "Período de faturação próprio deste contador.",
+    "editorBillingNow": "Atual: {range}.",
     "consumersOther": "Outros",
     "chartFallback": "Médias horárias das estatísticas de energia. Sem histórico de potência para: {sensors} (excluído do gravador?)",
     "chartNoHistory": "Sem histórico para: {sensors}. Excluído do gravador?",
@@ -6944,10 +7109,20 @@ function pvForecastNote(m) {
 // The statistics behind a period. `offset` steps back by whole periods
 // (browsing with the arrows): a day, three days, a week, a month or a year;
 // a period in the past has an end.
-function statsSpec(period, offset = 0) {
+function statsSpec(period, offset = 0, config = {}) {
   const now = new Date();
   const k = Math.max(0, Math.round(Number(offset)) || 0);
   const span = (start, days) => ({ start, end: k ? addDays(start, days) : undefined });
+  // The billing period (`billing_period:`), a month without it. `until`: when
+  // the period ends, also while it runs.
+  const billing = period === "billing" ? billingSpan(config.billing_period, now, k) : null;
+  if (billing) return { period, start: billing.start, end: k ? billing.end : undefined, until: billing.end, statPeriod: "day", ttl: k ? 60 * 60000 : 15 * 60000 };
+  if (period === "billing") return { ...statsSpec("month", offset), period };
+  // This week, from Monday (the consumers' cost).
+  if (period === "week") {
+    const monday = startOfDay(addDays(now, -((now.getDay() + 6) % 7) - 7 * k));
+    return { period, ...span(monday, 7), statPeriod: "day", ttl: k ? 60 * 60000 : 15 * 60000 };
+  }
   if (period === "today") return { period, ...span(startOfDay(addDays(now, -k)), 1), statPeriod: "hour", ttl: k ? 60 * 60000 : 5 * 60000 };
   if (period === "3d") return { period, ...span(startOfDay(addDays(now, -2 - 3 * k)), 3), statPeriod: "day", ttl: k ? 60 * 60000 : 15 * 60000 };
   if (period === "7d") return { period, ...span(startOfDay(addDays(now, -6 - 7 * k)), 7), statPeriod: "day", ttl: k ? 60 * 60000 : 15 * 60000 };
@@ -6975,6 +7150,12 @@ function periodRangeLabel(spec, locale) {
     return `${day(spec.start, sameMonth ? { day: "numeric" } : { day: "numeric", month: "short" })} – ${day(last, { day: "numeric", month: "short", year: last.getFullYear() !== new Date().getFullYear() ? "numeric" : undefined })}`;
   }
   if (spec.period === "month" || spec.period === "last_month") return day(spec.start, { month: "long", year: "numeric" });
+  if (spec.period === "billing" && spec.until) {
+    // The whole billing period, also while it runs.
+    const end = addDays(spec.until, -1);
+    const year = end.getFullYear() !== new Date().getFullYear() || spec.start.getFullYear() !== end.getFullYear() ? "numeric" : undefined;
+    return `${day(spec.start, { day: "numeric", month: "short", year: spec.start.getFullYear() !== end.getFullYear() ? "numeric" : undefined })} – ${day(end, { day: "numeric", month: "short", year })}`;
+  }
   if (spec.period === "year") return String(spec.start.getFullYear());
   return "";
 }
@@ -7842,12 +8023,13 @@ function consumerList(hass, config) {
   }).filter(Boolean);
 }
 
-// Today's energy of each consumer's counter (kWh by sensor): the hourly
-// statistics since midnight plus what the sensor added since the last hour.
-async function loadConsumersToday(hass, list) {
+// Each consumer's energy since `start` (midnight by default; kWh by
+// sensor): the hourly statistics plus what the sensor added since the last
+// hour.
+async function loadConsumers(hass, list, start = startOfDay(new Date())) {
   const ids = [...new Set(list.map((item) => item.energy).filter(Boolean))];
   if (!ids.length) return {};
-  const midnight = startOfDay(new Date()).getTime();
+  const midnight = start.getTime();
   const response = await hass.callWS({
     type: "recorder/statistics_during_period",
     start_time: new Date(midnight - 3600000).toISOString(),
@@ -8188,6 +8370,7 @@ function periodLabels(t) {
     "7d": ["7D", t.period7d],
     month: [t.periodMonthShort, t.periodMonth],
     last_month: [t.periodLastMonthShort, t.periodLastMonth],
+    billing: [t.periodBillingShort, t.periodBilling],
     year: [t.periodYearShort, t.periodYear],
     all: [t.periodAllShort, t.periodAll],
   };
@@ -8440,8 +8623,16 @@ function pvHoursHtml(m) {
       </div>`;
 }
 
+// What the columns show: the power now, the energy today (this week, the
+// billing period) and what it cost.
+function consumersHint(c, t) {
+  if (!c.range || c.range === "today") return c.costs ? t.consumersHintCost : t.consumersHint;
+  const period = c.range === "week" ? t.consumerRangeWeekLong : t.consumerRangeBillingLong;
+  return fill(c.costs ? t.consumersHintPeriodCost : t.consumersHintPeriod, { period });
+}
+
 // Consumers: each device's power now as a bar against the home's load, its
-// energy today, and what is left as "other".
+// energy today (this week, the billing period), and what is left as "other".
 function consumersHtml(m) {
   const c = m.consumers;
   if (!c) return "";
@@ -8468,8 +8659,13 @@ function consumersHtml(m) {
     <section class="sfc-section sfc-consumers">
       <div class="sfc-head">
         <div><span class="sfc-kicker">${MINI_ICONS.bolt}</span><h3>${escapeHtml(t.consumersTitle)}</h3></div>
-        ${c.counted ? `<span class="sfc-hint">${escapeHtml(c.costs ? t.consumersHintCost : t.consumersHint)}</span>` : ""}
+        ${c.counted ? `<span class="sfc-hint">${escapeHtml(consumersHint(c, t))}</span>` : ""}
       </div>
+      ${c.counted && c.ranges?.length > 1 ? `
+      <div class="sfc-tabs sfc-cons-tabs" role="radiogroup" aria-label="${escapeHtml(t.consumersTitle)}">
+        ${c.ranges.map((range) => `<button type="button" role="radio" class="sfc-tab ${range === c.range ? "on" : ""}" aria-checked="${range === c.range}"
+          data-consumer-range="${range}">${escapeHtml({ today: t.consumerRangeToday, week: t.consumerRangeWeek, billing: t.consumerRangeBilling }[range])}</button>`).join("")}
+      </div>` : ""}
       <div class="sfc-cons-list ${c.powered ? "" : "no-power"} ${c.counted ? "" : "no-energy"}">
         ${c.items.map((item) => row(item, item.nested ? "nested" : "")).join("")}
         ${c.other ? row({ ...c.other, name: t.consumersOther }, "other") : ""}
@@ -9113,10 +9309,13 @@ function energyChartHtml(data, t, locale, hidden) {
   for (let v = 0; v <= top + step / 2; v += step) ticks.push(v);
   const label = (start, i) => {
     if (spec.period === "3d" || spec.period === "7d") return start.toLocaleDateString(locale, { weekday: "short" });
-    if (spec.period === "month" || spec.period === "last_month") {
+    if (spec.period === "month" || spec.period === "last_month" || (spec.period === "billing" && buckets.length <= 62)) {
       const day = start.getDate();
-      return day === 1 || day % 5 === 0 ? String(day) : "";
+      // A billing period across months: the first of a month by its name.
+      if (spec.period === "billing" && (i === 0 || day === 1)) return start.toLocaleDateString(locale, { day: "numeric", month: "short" });
+      return day === 1 || (day % 5 === 0 && (spec.period !== "billing" || day < 30)) ? String(day) : "";
     }
+    if (spec.period === "billing") return start.getDate() === 1 || i === 0 ? start.toLocaleDateString(locale, { month: "short" }) : "";
     if (buckets.length <= 12 || start.getMonth() % 3 === 0) {
       return start.getMonth() === 0 || i === 0
         ? start.toLocaleDateString(locale, { month: "short", year: "2-digit" })
@@ -11154,8 +11353,10 @@ function utilitySources(prefs, config, hass) {
     // The unit shown: gas in m³ (ft³ in the US) or kWh, water in litres
     // (gallons); prices are per m³, ft³, kWh or gallon, as in Home Assistant.
     const show = energy ? "kWh" : kind === "water" ? (us ? "gal" : "L") : us ? "ft³" : "m³";
+    // The billing period: the meter's own (`gas: { billing_period }`), or the card's.
+    const billing = [own?.billing_period, config.billing_period].find((value) => billingSetting(value)) || null;
     out.push({
-      kind, meters, costs, price, unit: show,
+      kind, meters, costs, price, unit: show, billing,
       units: energy ? { energy: "kWh" } : { volume: show },
       priceUnit: show === "L" ? "m³" : show,
       priceFactor: show === "L" ? 0.001 : 1,
@@ -11176,8 +11377,12 @@ function utilityStateIn(stateObj, unit) {
   return null;
 }
 
-// Two weeks of hours and two months of days from the statistics.
+// Two weeks of hours and two months of days from the statistics (the days
+// back to the previous billing period's start, when that is earlier).
 async function loadUtility(hass, src, now = new Date()) {
+  const before = src.billing ? billingSpan(src.billing, now, 1)?.start : null;
+  const sinceDays = startOfDay(addDays(now, -60));
+  const dayStart = before && before < sinceDays ? before : sinceDays;
   const ask = (period, start, types) => hass.callWS({
     type: "recorder/statistics_during_period",
     start_time: start.toISOString(),
@@ -11187,7 +11392,7 @@ async function loadUtility(hass, src, now = new Date()) {
     types,
     units: src.units,
   });
-  const [hourly, daily] = await Promise.all([ask("hour", startOfDay(addDays(now, -14)), ["change", "state"]), ask("day", startOfDay(addDays(now, -60)), ["change"])]);
+  const [hourly, daily] = await Promise.all([ask("hour", startOfDay(addDays(now, -14)), ["change", "state"]), ask("day", dayStart, ["change"])]);
   const sum = (response, ids, field = "change") => {
     const map = new Map();
     for (const id of ids) {
@@ -11266,11 +11471,17 @@ function utilityModel(src, data, hass, period, now = new Date()) {
   u.cost = costToday;
   const peak = u.hours.reduce((best, v, h) => (isNum(v) && v > (best?.value || 0) ? { at: u.hourAt[h], value: v } : best), null);
   u.peak = peak;
-  // The days of the period (7 or 30, today last) and the same span before.
-  const span = period === "30d" ? 30 : 7;
+  // The days of the period (7 or 30, today last) and the same span before;
+  // the billing period from its first day, against as many days of the one
+  // before.
+  const billing = period === "billing" && src.billing ? billingSpan(src.billing, now) : null;
+  if (period === "billing" && !billing) u.period = "7d";
+  u.billing = Boolean(src.billing);
+  const span = billing ? Math.max(1, Math.round((today - billing.start) / 86400000) + 1) : u.period === "30d" ? 30 : 7;
   const days = (from, count) => Array.from({ length: count }, (_, i) => startOfDay(addDays(now, from + i)));
   u.days = days(1 - span, span).map((start) => ({ start, value: start.getTime() === today.getTime() ? u.today : dayTotal(start) }));
-  const before = days(1 - 2 * span, span).map(dayTotal).filter(isNum);
+  const previous = billing ? billingSpan(src.billing, now, 1).start : null;
+  const before = (previous ? Array.from({ length: span }, (_, i) => startOfDay(addDays(previous, i))) : days(1 - 2 * span, span)).map(dayTotal).filter(isNum);
   u.total = u.days.reduce((total, d) => total + (d.value || 0), 0);
   u.prevTotal = before.length >= span - 1 ? before.reduce((a, b) => a + b, 0) : null;
   u.totalCost = data.dayCost
@@ -11394,7 +11605,9 @@ function utilityChartHtml(m, u) {
   const unit = u.unit;
   const xs = daily
     ? u.days.map((d, i) => {
-      const text = n <= 7 ? d.start.toLocaleDateString(locale, { weekday: "short" }) : (n - 1 - i) % 7 === 0 ? d.start.toLocaleDateString(locale, { day: "numeric", month: "numeric" }) : "";
+      const text = n <= 7 ? d.start.toLocaleDateString(locale, { weekday: "short" })
+        : n <= 62 ? ((n - 1 - i) % 7 === 0 ? d.start.toLocaleDateString(locale, { day: "numeric", month: "numeric" }) : "")
+        : d.start.getDate() === 1 ? d.start.toLocaleDateString(locale, { month: "short" }) : "";
       return text ? `<span style="left:${(((i + 0.5) / n) * 100).toFixed(2)}%;transform:translateX(-50%)">${escapeHtml(text)}</span>` : "";
     }).join("")
     : [0, 6, 12, 18, 24].map((h) => axisLabel(h / 24, formatClock(new Date(2000, 0, 1, h % 24), locale))).join("");
@@ -11408,7 +11621,7 @@ function utilityChartHtml(m, u) {
   );
 }
 
-const UTILITY_PERIODS = ["today", "7d", "30d"];
+const UTILITY_PERIODS = ["today", "7d", "30d", "billing"];
 
 function renderUtility(m, u) {
   const { t, locale } = m;
@@ -11430,7 +11643,7 @@ function renderUtility(m, u) {
     ? fill(Math.abs(delta) < 3 ? t.utilityAsUsual : delta < 0 ? t.utilityLess : t.utilityMore, { pct: formatPercent(Math.abs(delta), locale) }) : "";
   const big = u.unit === "L" && u.today >= 1000;
   const daily = u.period !== "today";
-  const periodName = { today: t.periodToday, "7d": t.utilityLast7, "30d": t.utilityLast30 }[u.period];
+  const periodName = { today: t.periodToday, "7d": t.utilityLast7, "30d": t.utilityLast30, billing: t.periodBilling }[u.period];
   const versus = isNum(u.prevTotal) && u.prevTotal > 0 ? ((u.total - u.prevTotal) / u.prevTotal) * 100 : null;
   const stats = [
     [u.kind, fill(t.utilityTotal, { period: periodName.toLowerCase() }), utilityAmount(u, daily ? u.total : u.today, locale)],
@@ -11467,7 +11680,7 @@ function renderUtility(m, u) {
         <section class="sfc-section sfc-energy ut-chart">
           <div class="sfc-head"><div><span class="sfc-kicker">${escapeHtml(u.unit)}</span><h3>${escapeHtml(fill(t.utilityUse, { name: label }))}</h3></div></div>
           <div class="sfc-tabs" role="radiogroup" aria-label="${escapeHtml(label)}">
-            ${UTILITY_PERIODS.map((p) => `<button type="button" role="radio" class="sfc-tab ${u.period === p ? "on" : ""}" aria-checked="${u.period === p}" data-utility-period="${p}">${escapeHtml({ today: "24H", "7d": "7D", "30d": "30D" }[p])}</button>`).join("")}
+            ${UTILITY_PERIODS.filter((p) => p !== "billing" || u.billing).map((p) => `<button type="button" role="radio" class="sfc-tab ${u.period === p ? "on" : ""}" aria-checked="${u.period === p}" data-utility-period="${p}">${escapeHtml({ today: "24H", "7d": "7D", "30d": "30D", billing: t.periodBillingShort }[p])}</button>`).join("")}
           </div>
           <div class="sfc-chart">${utilityChartHtml(m, u)}</div>
           <div class="sfc-summary ut-stats">
@@ -13120,6 +13333,7 @@ class SolarFlowCard extends HTMLElement {
     this._pvDay = null;
     this._utility = "energy";
     this._utilityPeriod = "today";
+    this._consumerRange = "today";
     this._pvHourSel = null;
     this._hiddenSeries = loadHiddenSeries();
     this._collapsed = new Set();
@@ -13217,7 +13431,7 @@ class SolarFlowCard extends HTMLElement {
     if (period === "today" && !offset) return { totals: today, buckets: null, spec: null };
     const ids = ENERGY_ORDER.map((name) => resolved.energy[name]?.entityId).filter(Boolean);
     if (!ids.length || typeof this._hass.callWS !== "function") return { totals: {}, error: true };
-    const spec = statsSpec(period, offset);
+    const spec = statsSpec(period, offset, this._config);
     const entry = this._fetch(`stats|${period}|${sourcesKey(resolved.energy)}|${spec.start.toDateString()}|${spec.end ? spec.end.getTime() : ""}`, spec.ttl, () =>
       loadStatistics(this._hass, spec, resolved.energy)
     );
@@ -13252,8 +13466,8 @@ class SolarFlowCard extends HTMLElement {
       const hourly = (start) => this._fetch(`vs-hours|${ids.join(",")}|${start.getTime()}`, 5 * 60000, () => loadHourlyGrid(this._hass, resolved.energy, start)).data || null;
       const today = startOfDay(now);
       todayHours = hourly(today);
-      if (period !== "today" && !MONTHLY_PERIODS.includes(period) && !statsSpec(period, offset).end) {
-        const start = statsSpec(period).start;
+      if (period !== "today" && !MONTHLY_PERIODS.includes(period) && !statsSpec(period, offset, this._config).end) {
+        const start = statsSpec(period, 0, this._config).start;
         net = hourlyNet(hourly(start), start.getTime(), current);
       }
     }
@@ -13301,7 +13515,7 @@ class SolarFlowCard extends HTMLElement {
     let rows;
     let start;
     let statPeriod = "hour";
-    const ended = period === "today" && !offset ? null : statsSpec(period, offset).end || null;
+    const ended = period === "today" && !offset ? null : statsSpec(period, offset, this._config).end || null;
     // Prices by period need the hours, also for the year and all time.
     if (MONTHLY_PERIODS.includes(period) && !since && prices.import?.schedule) {
       if (!energy.buckets) return { kind, value: null };
@@ -13316,7 +13530,7 @@ class SolarFlowCard extends HTMLElement {
       start = energy.spec.start;
       statPeriod = "month";
     } else {
-      start = since || (period === "today" && !offset ? startOfDay(new Date()) : statsSpec(period, offset).start);
+      start = since || (period === "today" && !offset ? startOfDay(new Date()) : statsSpec(period, offset, this._config).start);
       // Prices by the quarter or half hour (#187): Home Assistant keeps
       // 5-minute statistics for about ten days, so within them each 5 minutes'
       // energy counts at its own price.
@@ -13391,10 +13605,11 @@ class SolarFlowCard extends HTMLElement {
   // from the grid at the purchase price, the rest (solar, battery) at what
   // selling it would have earned. `consumer_cost: tariff` counts everything at
   // the purchase price; `false` shows no cost.
-  _consumerCosts(consumers, stats, resolved, live, today) {
+  // `today`: the home's totals over the range shown (today, this week or the
+  // billing period), `start`: when it began.
+  _consumerCosts(consumers, stats, resolved, live, today, start = startOfDay(new Date())) {
     const mode = this._config.consumer_cost;
     if (!consumers || mode === false || !stats || typeof this._hass.callWS !== "function") return;
-    const start = startOfDay(new Date());
     const pricer = this._hourPricer(start);
     if (!pricer || pricer.loading) return;
     const sources = sourcesKey(resolved.energy);
@@ -13467,7 +13682,7 @@ class SolarFlowCard extends HTMLElement {
     let page = null;
     if (shown) {
       const entry = typeof this._hass.callWS === "function"
-        ? this._fetch(`utility|${shown.kind}|${[...shown.meters, ...shown.costs].join("+")}|${JSON.stringify(shown.units)}`, 5 * 60000, () => loadUtility(this._hass, shown))
+        ? this._fetch(`utility|${shown.kind}|${[...shown.meters, ...shown.costs].join("+")}|${JSON.stringify(shown.units)}|${JSON.stringify(shown.billing)}`, 5 * 60000, () => loadUtility(this._hass, shown))
         : { data: null };
       page = utilityModel(shown, entry.data, this._hass, this._utilityPeriod, now);
     }
@@ -13767,11 +13982,19 @@ class SolarFlowCard extends HTMLElement {
       const heatPump = theme === "schematic" || theme === "diorama" ? heatPumpData(this._hass, config) : null;
       const devices = theme === "schematic" ? devicesData(this._hass, config) : [];
       const consumerSensors = consumerList(this._hass, config);
+      // The consumers' energy and cost today, this week (from Monday) or in
+      // the billing period.
+      const consumerRanges = ["today", "week", ...(billingSetting(config.billing_period) ? ["billing"] : [])];
+      const consumerRange = consumerRanges.includes(this._consumerRange) ? this._consumerRange : "today";
+      const rangeStart = consumerRange === "today" ? startOfDay(new Date()) : statsSpec(consumerRange, 0, config).start;
+      const rangeEnergy = consumerRange === "today" ? { totals: today } : this._periodEnergy(resolved, consumerRange, today);
       const consumerStats = consumerSensors.some((item) => item.energy) && typeof this._hass.callWS === "function"
-        ? this._fetch(`consumers|${consumerSensors.map((item) => item.energy || "").join("+")}|${new Date().toDateString()}`, 5 * 60000, () => loadConsumersToday(this._hass, consumerSensors)).data
+        ? this._fetch(`consumers|${consumerSensors.map((item) => item.energy || "").join("+")}|${rangeStart.getTime()}`, 5 * 60000, () => loadConsumers(this._hass, consumerSensors, rangeStart)).data
         : null;
-      const consumers = consumersData(this._hass, config, live, today, consumerStats);
-      this._consumerCosts(consumers, consumerStats, resolved, live, today);
+      const rangeTotals = rangeEnergy.totals || {};
+      const consumers = consumersData(this._hass, config, live, rangeTotals, consumerStats);
+      this._consumerCosts(consumers, consumerStats, resolved, live, rangeTotals, rangeStart);
+      if (consumers) Object.assign(consumers, { range: consumerRange, ranges: consumerRanges, rangeLoading: !consumerStats || Boolean(rangeEnergy.loading) });
       const insights = this._insights(resolved, today, forecast);
       const weather = ["diorama", "schematic", "reactor"].includes(theme) ? weatherData(this._hass, config) : null;
       // The wide layout has room for everything: inverter details stay open.
@@ -13805,7 +14028,7 @@ class SolarFlowCard extends HTMLElement {
       let utilityPage = null;
       if (utilityShown) {
         const entry = typeof this._hass.callWS === "function"
-          ? this._fetch(`utility|${utilityShown.kind}|${[...utilityShown.meters, ...utilityShown.costs].join("+")}|${JSON.stringify(utilityShown.units)}`, 5 * 60000, () => loadUtility(this._hass, utilityShown))
+          ? this._fetch(`utility|${utilityShown.kind}|${[...utilityShown.meters, ...utilityShown.costs].join("+")}|${JSON.stringify(utilityShown.units)}|${JSON.stringify(utilityShown.billing)}`, 5 * 60000, () => loadUtility(this._hass, utilityShown))
           : { data: null };
         utilityPage = utilityModel(utilityShown, entry.data, this._hass, this._utilityPeriod, now);
       }
@@ -13833,7 +14056,7 @@ class SolarFlowCard extends HTMLElement {
         devices.map((d) => [Math.round(d.power || 0), d.soc, d.offline]),
         gridGuard && [Math.round(gridGuard.max * 10), Math.round(gridGuard.minutes)],
         batteryDay && [Math.round(batteryDay.low.soc), batteryDay.fullAt && Math.round(batteryDay.fullAt / 300000), batteryDay.reserveAt && Math.round(batteryDay.reserveAt / 300000)],
-        consumers && [consumers.items.map((item) => [item.power, isNum(item.today) ? Math.round(item.today * 100) : null, isNum(item.cost) ? Math.round(item.cost * 100) : null]), consumers.other],
+        consumers && [consumers.range, consumers.rangeLoading, consumers.items.map((item) => [item.power, isNum(item.today) ? Math.round(item.today * 100) : null, isNum(item.cost) ? Math.round(item.cost * 100) : null]), consumers.other],
         Math.floor(now.getTime() / 60000),
       ]);
       if (signature === this._signature) return;
@@ -13866,7 +14089,7 @@ class SolarFlowCard extends HTMLElement {
         period,
         periods,
         // The period shown, when the arrows browse: its dates and how far back.
-        browse: browse ? { offset, label: periodRangeLabel(energy.spec || statsSpec(period, offset), locale) } : null,
+        browse: browse ? { offset, label: periodRangeLabel(energy.spec || statsSpec(period, offset, this._config), locale) } : null,
         totals: energy.totals || {},
         energyLoading: Boolean(energy.loading),
         payback,
@@ -14176,6 +14399,14 @@ class SolarFlowCard extends HTMLElement {
       element.addEventListener("click", () => {
         if (element.dataset.utility === model.utility) return;
         this._utility = element.dataset.utility;
+        this._signature = "";
+        this._render();
+      });
+    });
+    root.querySelectorAll("[data-consumer-range]").forEach((element) => {
+      element.addEventListener("click", () => {
+        if (element.dataset.consumerRange === this._consumerRange) return;
+        this._consumerRange = element.dataset.consumerRange;
         this._signature = "";
         this._render();
       });
@@ -15089,6 +15320,30 @@ class SolarFlowCardEditor extends HTMLElement {
 
   // Gas or water (a tab of its own on the card): its meter and price, or the
   // Energy dashboard's.
+  // The billing period: its first day and how many months each one runs.
+  // For gas and water (`kind`) their own, empty for the card's.
+  _billingHtml(t, kind = null) {
+    const holder = kind ? (this._config[kind] && typeof this._config[kind] === "object" ? this._config[kind] : {}) : this._config;
+    const value = holder.billing_period && typeof holder.billing_period === "object" ? holder.billing_period : {};
+    const shown = billingSetting(value) ? value : kind ? this._config.billing_period : null;
+    const span = billingSpan(shown);
+    const range = span ? periodRangeLabel({ period: "billing", start: span.start, until: span.end }, t.locale) : "";
+    const attr = kind ? ` data-billing-kind="${kind}"` : "";
+    const months = Number(value.months) || 1;
+    const hint = kind ? (billingSetting(value) ? t.editorBillingOwnHint : t.editorBillingSameHint) : t.editorBillingHint;
+    return `
+      <div class="box">
+        <span class="title">${escapeHtml(t.editorBillingPeriod)}</span>
+        <div class="grid">
+          <label><span>${escapeHtml(t.editorBillingStart)}</span><input type="date" data-billing="start"${attr} value="${escapeHtml(value.start ?? "")}" /></label>
+          <label><span>${escapeHtml(t.editorBillingMonths)}</span>
+            <select data-billing="months"${attr}>${[1, 2, 3, 4, 6, 12].map((n) => `<option value="${n}" ${months === n ? "selected" : ""}>${n}</option>`).join("")}</select>
+          </label>
+        </div>
+        <p class="hint">${escapeHtml(hint)}${range ? ` ${escapeHtml(fill(t.editorBillingNow, { range }))}` : ""}</p>
+      </div>`;
+  }
+
   _utilityHtml(t, kind) {
     const found = utilitySources(SHARED_CACHE.get("energy-prefs")?.data, { ...this._config, utilities: undefined, [kind]: undefined }, this._hass)
       .filter((u) => u.kind === kind).flatMap((u) => u.meters);
@@ -15100,7 +15355,8 @@ class SolarFlowCardEditor extends HTMLElement {
       <div class="pickers">
         ${this._picker(`${kind}.meter`, kind === "gas" ? t.editorGasMeter : t.editorWaterMeter, own.meter, "sensor", { kind: "any" })}
         <label><span>${escapeHtml(kind === "gas" ? t.editorGasPrice : t.editorWaterPrice)}</span><input type="number" min="0" step="0.01" inputmode="decimal" data-ut-price="${kind}" value="${escapeHtml(typeof price === "number" || /^[\d.]+$/.test(String(price ?? "")) ? price ?? "" : "")}" /></label>
-      </div>`;
+      </div>
+      ${this._billingHtml(t, kind)}`;
   }
 
   // Which media the card shows: electricity, gas, water. Each one chosen gets
@@ -15223,6 +15479,7 @@ class SolarFlowCardEditor extends HTMLElement {
         </select>
       </label>
       <p class="hint">${escapeHtml(t.editorConsumerCostHint)}</p>
+      ${this._billingHtml(t)}
       ${mode !== "net_metering" && !priceSetting(this._config.price_import) && (mode === "net_billing" || priceSetting(this._config.price_export)) ? `<p class="warn">${escapeHtml(t.editorNoImportPrice)}</p>` : ""}
       ${mode === "net_billing" ? `
         ${this._picker("price_export", t.editorRcePrice, sensor("price_export"), "sensor", { kind: "price", auto: detected ? { entityId: detected, stateObj: this._hass.states[detected] } : null })}
@@ -15263,7 +15520,7 @@ class SolarFlowCardEditor extends HTMLElement {
       </div>
       <div class="box">
         <span class="title">${escapeHtml(t.editorPeriods)}</span>
-        <div class="colors">${PERIODS.map((p) => `<label><input type="checkbox" data-period-tab="${p}" ${periodList(this._config).includes(p) ? "checked" : ""} /><span>${escapeHtml(labels[p][1])}</span></label>`).join("")}</div>
+        <div class="colors">${PERIODS.filter((p) => p !== "billing" || billingSetting(this._config.billing_period)).map((p) => `<label><input type="checkbox" data-period-tab="${p}" ${periodList(this._config).includes(p) ? "checked" : ""} /><span>${escapeHtml(labels[p][1])}</span></label>`).join("")}</div>
         <div class="switch"><label for="period_browse">${escapeHtml(t.editorPeriodBrowse)}</label><input id="period_browse" type="checkbox" data-browse-switch ${this._config.period_browse !== false ? "checked" : ""} /></div>
         <div class="switch"><label for="energy_title">${escapeHtml(t.editorEnergyTitle)}</label><input id="energy_title" type="checkbox" data-energy-title ${this._config.energy_title !== false ? "checked" : ""} /></div>
         <p class="hint">${escapeHtml(t.editorEnergyTitleHint)}</p>
@@ -15804,6 +16061,20 @@ class SolarFlowCardEditor extends HTMLElement {
     root.querySelector("[data-ev-mirror]")?.addEventListener("change", (e) => this._setIn("ev", "mirror", e.target.checked || undefined));
     root.querySelector("[data-consumer-cost]")?.addEventListener("change", (e) => this._set("consumer_cost", e.target.value === "off" ? false : e.target.value || undefined));
     root.querySelectorAll("[data-media]").forEach((button) => button.addEventListener("click", () => this._setMedia(button.dataset.media, !this._mediaOn(button.dataset.media))));
+    // billing_period: { start, months } of the card, or of gas or water.
+    root.querySelectorAll("[data-billing]").forEach((input) => input.addEventListener("change", (e) => {
+      const kind = input.dataset.billingKind;
+      const holder = kind ? (this._config[kind] && typeof this._config[kind] === "object" ? this._config[kind] : {}) : this._config;
+      const current = { ...(holder.billing_period && typeof holder.billing_period === "object" ? holder.billing_period : {}) };
+      if (input.dataset.billing === "start") current.start = e.target.value || undefined;
+      else current.months = Number(e.target.value) > 1 ? Number(e.target.value) : undefined;
+      for (const key of Object.keys(current)) if (current[key] === undefined) delete current[key];
+      const next = Object.keys(current).length ? current : undefined;
+      if (kind) this._setIn(kind, "billing_period", next);
+      else this._set("billing_period", next);
+      // The period now under the fields, and the billing tab among the periods.
+      this._render();
+    }));
     root.querySelectorAll("[data-ut-price]").forEach((input) => input.addEventListener("change", (e) => {
       const value = Number.parseFloat(e.target.value);
       this._setIn(input.dataset.utPrice, "price", Number.isFinite(value) && value >= 0 ? value : undefined);
@@ -15824,7 +16095,7 @@ class SolarFlowCardEditor extends HTMLElement {
       const picked = [...root.querySelectorAll("[data-period-tab]")].filter((el) => el.checked).map((el) => el.dataset.periodTab);
       if (!picked.length) { input.checked = true; return; }
       const next = { ...this._config };
-      if (picked.join() === DEFAULT_PERIODS.join()) delete next.periods;
+      if (picked.join() === periodList({ ...this._config, periods: undefined }).join()) delete next.periods;
       else next.periods = picked;
       if (next.period && !picked.includes(next.period)) delete next.period;
       this._emit(next);

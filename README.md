@@ -129,7 +129,7 @@ co2_factor: 0.7
 | `background` | – | `glass`: a translucent, blurred card that lets the dashboard view's background image show through (a nearly solid frosted white in the light Schematic, Diorama and Paper, so they stay readable on a dark dashboard; dark glass in the other themes). Also in the editor. |
 | `wide` | `false` | Wide layout for a wide dashboard (a panel view or a full-width section): the main view and the chart side by side, every section open below in columns, inverter details included. Below about 880 px of card width the card stays compact. Also in the editor. |
 | `show_insights` | with `wide` | "Today at a glance" (solar and consumption peaks with their time, the battery's range today, battery cycles, time without the grid) and a comparison of today with yesterday, the 7-day average and this month. Shown in the wide layout; `true` shows it in the compact layout too, `false` hides it. Also in the editor. |
-| `period` | `today` | Tab shown when the dashboard opens: `today`, `3d`, `7d`, `month` or `all`. |
+| `period` | `today` | Tab shown when the dashboard opens: `today`, `3d`, `7d`, `month`, `billing` or `all`. |
 | `station_id` | first station | DeyeCloud station, when the account has several. |
 | `animation` | `true` | Animated flows. |
 | `load_fonts` | `false` | `true` loads the theme's own fonts from Google Fonts (see [Fonts](#fonts)). By default the card uses fonts already on your device and connects nowhere. Also in the editor. |
@@ -152,14 +152,14 @@ co2_factor: 0.7
 | `price_window` | `3` | With hourly prices: the cheapest hours in a row among the coming ones are named under the Energy prices chart and underlined in it, with the solar forecast for those hours when an hourly PV forecast is available. Coming hours with a negative price are listed too. A number of hours (1–12); `false` turns it off. |
 | `colors` | theme | Your own colours for the charts, tiles and bars: `colors: { solar: "#f5a400", load: "#f26b5b", grid: "#5b8def", battery: "#1fbf86" }` (any of them). Also in the editor under Appearance. The themes' scenes keep their own artwork. |
 | `show_costs` | `false` | With prices set: the summary also shows what the energy bought cost and what the energy sold was worth, next to the savings. |
-| `periods` | `[today, 3d, 7d, month, all]` | The period tabs and their order, from `today`, `3d`, `7d`, `month`, `last_month` (the whole previous month), `year` (this year, month by month) and `all`. Leave one out to hide its tab. Also in the editor under Periods and summary. |
+| `periods` | `[today, 3d, 7d, month, all]` | The period tabs and their order, from `today`, `3d`, `7d`, `month`, `last_month` (the whole previous month), `billing` (the billing period, with `billing_period` set; then among the default tabs too), `year` (this year, month by month) and `all`. Leave one out to hide its tab. Also in the editor under Periods and summary. |
 | `period_browse` | `true` | Arrows under the period tabs to browse earlier periods: the day before, the three days or the week before, earlier months and years. The dates in between return to the current period. `false` hides them. In the editor under Periods and summary → Period tabs. |
 | `energy_title` | `true` | `false` hides the energy section's heading ("24H · Today"), for a compact card. With a single period under `periods` the tabs are hidden by themselves; with `period_browse: false` too, the section shows just the chart, tiles and summary. In the editor under Periods and summary → Period tabs. |
 | `ev` | – | Diorama and Schematic: an electric car beside the house with its charger, a flow while it charges and a pill with the power and charge level: `ev: { power: sensor.wallbox_power, soc: sensor.car_battery, name: Model 3, color: "#b3121b" }` (either sensor is enough; `color` is the paint, pearl white by default). Also in the editor under Devices and consumers → Electric car. Your own car instead of the built-in one: `image: /local/car.webp` (transparent background, the front to the lower left), optionally `image_night:` and `mirror: true` for a car facing the other way. |
 | `heat_pump` | – | Diorama (both scenes) and Schematic: a heat pump beside the house, with its power and a line from the house while it runs: `heat_pump: { power: sensor.heat_pump_power, name: Heat pump }`. In the editor under Devices and consumers. |
 | `devices` | – | Schematic: up to three more things you charge (e-bikes, a scooter, a second car, a mower) in a row under the house, each with a line from the house while it charges: `devices: [{ name: Bike, power: sensor.bike_charge_power, soc: sensor.bike_battery, image: /local/bike.webp }]`. `image` is your own picture (best with a transparent background); without one, `icon` (default `mdi:power-plug-battery`) is shown. In the editor under Devices and consumers → More devices. |
 | `utilities` | `true` | Gas and water tabs at the top of the card, from the Energy dashboard: see [Gas and water](#gas-and-water). `false` hides them. In the editor: the Gas and Water chips at the top. |
-| `gas` | Energy dashboard | The gas meter and its price, to use another meter than the Energy dashboard's: `gas: { meter: sensor.gas_meter, price: 3.62 }`. `false` hides the gas tab. In the editor: the Gas chip at the top and the Gas group. |
+| `gas` | Energy dashboard | The gas meter and its price, to use another meter than the Energy dashboard's: `gas: { meter: sensor.gas_meter, price: 3.62 }`. `false` hides the gas tab. `billing_period` here gives gas its own billing period (otherwise the card's). In the editor: the Gas chip at the top and the Gas group. |
 | `water` | Energy dashboard | The same for water: `water: { meter: sensor.water_meter, price: 16.5 }` (price per m³). `false` hides the water tab. In the editor: the Water chip at the top and the Water group. |
 | `electricity` | `true` | `false`: a card for gas and water only, without electricity (no energy sensors needed), with tabs between gas and water when there are both. In the editor: the Electricity chip at the top. |
 | `diorama_style` | `showroom` | Diorama's scene. `showroom` (the default since 2.2.0): a rendered house in the style of an EV maker's app, by day and by night, with glowing flows from the roof, the battery, the grid line and to the car. `classic`: the drawn isometric house from before 2.2.0, with the sky that follows the time of day and the weather. In the editor under Appearance → Scene. |
@@ -183,6 +183,7 @@ co2_factor: 0.7
 | `price_export` | `0` | Price per kWh sold to the grid, a number or a price sensor (e.g. the hourly RCE price). |
 | `settlement` | – | `net_billing` or `net_metering`: how the energy sent to the grid is settled, see [below](#settlement-net-billing-or-net-metering). Also in the editor. |
 | `billing_factor` | `1.23` | With `net_billing`: what the value of the energy sold is multiplied by for the deposit. |
+| `billing_period` | – | Your billing period, as on the bills: `{ start: "2026-11-15", months: 2 }`, the first day of any period and how many months each runs (1 by default, up to 24). Adds a billing period tab (`billing`) to the summary, a Billing tab to the Consumers and a period tab to the gas and water pages; the arrows step back period by period. In the editor under Prices and billing. |
 | `metering_ratio` | `0.8` / `0.7` | With `net_metering`: what a kWh sent back is worth in kWh bought. |
 | `currency` | by language (`zł`, `€`) | Currency shown with the savings. |
 | `co2_factor` | `0.5` | kg of CO₂ per kWh from the grid (Poland: about `0.7`). |
@@ -231,7 +232,7 @@ A font installed on your device is used too, with neither option.
 | `virtual_storage` | Virtual storage |
 | `system` | Installation |
 | `consumers` | Consumers: where the home's power goes |
-| `consumer_cost` | real | What each consumer cost today, next to its energy, hour by hour at that hour's price. By default the real cost: in each hour the share the home took from the grid at the purchase price, the rest (solar, battery) at what selling it would have earned. `tariff`: all at the purchase price. `false`: no cost. In the editor under Prices. |
+| `consumer_cost` | real | What each consumer cost, next to its energy: today, this week (from Monday) or in the billing period (`billing_period`), by the tabs above the list; hour by hour at that hour's price. By default the real cost: in each hour the share the home took from the grid at the purchase price, the rest (solar, battery) at what selling it would have earned. `tariff`: all at the purchase price. `false`: no cost. In the editor under Prices. |
 | `energy` | Energy: period tabs, chart, tiles and summary |
 | `insights` | Today at a glance |
 | `comparison` | Comparison with yesterday, the week, the month and, where the statistics go back that far, the same days of this month a year ago |
@@ -427,7 +428,7 @@ When the Energy dashboard counts **gas** or **water**, the card gets tabs at the
 
 <img src="docs/utilities.png" alt="The gas page in Diorama and the water page in Aurora" width="560"> Electricity is the card as you know it; Gas and Water each have their own page, without the energy flow:
 - **today's use** in large, against a usual day: "6% less than usual by this time" (the average of the last 7 days up to the same hour), what it has cost so far, and how much of a usual day it is;
-- a **chart** of today's hours against the usual ones (dashed), or of the last 7 or 30 days against a usual day;
+- a **chart** of today's hours against the usual ones (dashed), or of the last 7 or 30 days, or of the billing period so far (with `billing_period` set), against a usual day;
 - the period's **figures**: the total, its cost, the busiest hour or the average a day, the change against the days before, the meter's reading and the price.
 
 Each theme draws it in its own way: an isometric gas boiler or water tank in Diorama and Schematic, a glowing ring in the dark themes, LCARS bars, and an editorial figure with a sparkline in Paper. On a wide card today sits on the left and the chart beside it.
@@ -495,7 +496,7 @@ batteries:
 
 ### Consumers
 
-The **Consumers** section shows where the home's power goes: each device's power now as a bar against the home's consumption, its energy today, and **Other** for what the listed devices do not explain.
+The **Consumers** section shows where the home's power goes: each device's power now as a bar against the home's consumption, its energy today, and **Other** for what the listed devices do not explain. The tabs above the list switch the energy and its cost to **this week** (from Monday) or, with `billing_period` set, the **billing period** so far.
 
 - Without any configuration it lists the *individual devices* of Home Assistant's Energy dashboard (Settings → Dashboards → Energy), with their power sensors where those are set there.
 - Or list the devices yourself, each with a power sensor, an energy counter, or both:
