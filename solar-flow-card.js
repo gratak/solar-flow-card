@@ -38,7 +38,7 @@
  * Built from src/*.js by scripts/build.mjs. Edit the sources, not this file.
  */
 (() => {
-const CARD_VERSION = "2.4.0-beta.9";
+const CARD_VERSION = "2.4.0-beta.10";
 // The card's type is custom:home-energy-hub since 2.0.0. The old name stays
 // registered so dashboards with custom:solar-flow-card keep working.
 const CARD_TAG = "home-energy-hub";
@@ -634,6 +634,9 @@ const TRANSLATIONS = {
     "editorEvImage": "Own car picture (optional)",
     "editorEvImageNight": "Own night picture (optional)",
     "editorEvImageHint": "A picture of your own car instead of the built-in one, e.g. /local/car.webp (in Home Assistant's www folder), with a transparent background, the front to the lower left. Without a night picture the day one is dimmed at night. The paint colour applies to the built-in car only.",
+    "editorHouseImage": "Own house picture (optional)",
+    "editorHouseImageNight": "Own night picture of the house (optional)",
+    "editorHouseImageHint": "A picture of your own house instead of the built-in tile, e.g. /local/house.webp (in Home Assistant's www folder), best with a transparent background and seen from above at an angle. The flow lines end at its edges. Without a night picture the day one is dimmed at night.",
     "editorEvMirror": "Mirror the picture (a car facing the other way)",
     "editorHeatPump": "Heat pump (Diorama, Schematic)",
     "editorHeatPumpHint": "The heat pump beside the house in the Diorama and Schematic, with its power and a line from the house while it runs.",
@@ -1322,6 +1325,9 @@ const TRANSLATIONS = {
     "editorEvImage": "Eigenes Autobild (optional)",
     "editorEvImageNight": "Eigenes Nachtbild (optional)",
     "editorEvImageHint": "Ein Bild deines eigenen Autos statt des eingebauten, z. B. /local/auto.webp (aus dem www-Ordner von Home Assistant), mit transparentem Hintergrund, Front nach links unten. Ohne Nachtbild wird das Tagbild nachts abgedunkelt. Die Lackfarbe gilt nur für das eingebaute Auto.",
+    "editorHouseImage": "Eigenes Hausbild (optional)",
+    "editorHouseImageNight": "Eigenes Nachtbild des Hauses (optional)",
+    "editorHouseImageHint": "Ein Bild deines eigenen Hauses statt der eingebauten Kachel, z. B. /local/haus.webp (aus dem www-Ordner von Home Assistant), am besten mit transparentem Hintergrund und schräg von oben. Die Flusslinien enden an seinen Rändern. Ohne Nachtbild wird das Tagbild nachts abgedunkelt.",
     "editorEvMirror": "Bild spiegeln (Auto in die andere Richtung)",
     "editorHeatPump": "Wärmepumpe (Diorama, Schema)",
     "editorHeatPumpHint": "Die Wärmepumpe neben dem Haus in Diorama und Schema, mit ihrer Leistung und einer Linie vom Haus, solange sie läuft.",
@@ -2010,6 +2016,9 @@ const TRANSLATIONS = {
     "editorEvImage": "Imagen de tu coche (opcional)",
     "editorEvImageNight": "Imagen nocturna (opcional)",
     "editorEvImageHint": "Una imagen de tu propio coche en lugar del incluido, p. ej. /local/coche.webp (carpeta www de Home Assistant), con fondo transparente y el frontal hacia abajo a la izquierda. Sin imagen nocturna, la diurna se oscurece de noche. El color de la pintura solo se aplica al coche incluido.",
+    "editorHouseImage": "Imagen propia de la casa (opcional)",
+    "editorHouseImageNight": "Imagen nocturna de la casa (opcional)",
+    "editorHouseImageHint": "Una imagen de tu casa en lugar del mosaico integrado, p. ej. /local/casa.webp (de la carpeta www de Home Assistant), mejor con fondo transparente y vista desde arriba en ángulo. Las líneas de flujo terminan en sus bordes. Sin imagen nocturna, la diurna se oscurece de noche.",
     "editorEvMirror": "Reflejar la imagen (coche mirando al otro lado)",
     "editorHeatPump": "Bomba de calor (Diorama, Esquema)",
     "editorHeatPumpHint": "La bomba de calor junto a la casa en Diorama y Esquema, con su potencia y una línea desde la casa mientras funciona.",
@@ -2698,6 +2707,9 @@ const TRANSLATIONS = {
     "editorEvImage": "Image de votre voiture (facultatif)",
     "editorEvImageNight": "Image de nuit (facultatif)",
     "editorEvImageHint": "Une image de votre propre voiture à la place de celle intégrée, par ex. /local/voiture.webp (dossier www de Home Assistant), sur fond transparent, l'avant vers le bas à gauche. Sans image de nuit, celle de jour est assombrie la nuit. La couleur de carrosserie ne s'applique qu'à la voiture intégrée.",
+    "editorHouseImage": "Image de votre maison (facultatif)",
+    "editorHouseImageNight": "Image de nuit de la maison (facultatif)",
+    "editorHouseImageHint": "Une image de votre maison à la place de la tuile intégrée, par ex. /local/maison.webp (dans le dossier www de Home Assistant), de préférence sur fond transparent et vue de haut en biais. Les lignes de flux s'arrêtent à ses bords. Sans image de nuit, celle de jour est assombrie la nuit.",
     "editorEvMirror": "Retourner l'image (voiture tournée dans l'autre sens)",
     "editorHeatPump": "Pompe à chaleur (Diorama, Schéma)",
     "editorHeatPumpHint": "La pompe à chaleur à côté de la maison dans Diorama et Schéma, avec sa puissance et une ligne depuis la maison quand elle fonctionne.",
@@ -3386,6 +3398,9 @@ const TRANSLATIONS = {
     "editorEvImage": "Immagine della tua auto (facoltativa)",
     "editorEvImageNight": "Immagine notturna (facoltativa)",
     "editorEvImageHint": "Un'immagine della tua auto al posto di quella integrata, ad es. /local/auto.webp (cartella www di Home Assistant), con sfondo trasparente e il muso in basso a sinistra. Senza immagine notturna, quella diurna viene scurita di notte. Il colore della carrozzeria vale solo per l'auto integrata.",
+    "editorHouseImage": "Immagine della tua casa (facoltativa)",
+    "editorHouseImageNight": "Immagine notturna della casa (facoltativa)",
+    "editorHouseImageHint": "Un'immagine della tua casa al posto della tessera integrata, ad es. /local/casa.webp (dalla cartella www di Home Assistant), meglio con sfondo trasparente e vista dall'alto in diagonale. Le linee di flusso terminano ai suoi bordi. Senza immagine notturna, quella diurna viene scurita di notte.",
     "editorEvMirror": "Rifletti l'immagine (auto rivolta dall'altra parte)",
     "editorHeatPump": "Pompa di calore (Diorama, Schema)",
     "editorHeatPumpHint": "La pompa di calore accanto alla casa in Diorama e Schema, con la sua potenza e una linea dalla casa mentre è in funzione.",
@@ -4074,6 +4089,9 @@ const TRANSLATIONS = {
     "editorEvImage": "Eigen autoafbeelding (optioneel)",
     "editorEvImageNight": "Eigen nachtafbeelding (optioneel)",
     "editorEvImageHint": "Een afbeelding van je eigen auto in plaats van de ingebouwde, bijv. /local/auto.webp (uit de www-map van Home Assistant), met transparante achtergrond, voorkant linksonder. Zonder nachtafbeelding wordt de dagafbeelding 's nachts gedimd. De lakkleur geldt alleen voor de ingebouwde auto.",
+    "editorHouseImage": "Eigen afbeelding van het huis (optioneel)",
+    "editorHouseImageNight": "Eigen nachtafbeelding van het huis (optioneel)",
+    "editorHouseImageHint": "Een afbeelding van je eigen huis in plaats van de ingebouwde tegel, bijv. /local/huis.webp (uit de www-map van Home Assistant), het liefst met een transparante achtergrond en schuin van boven gezien. De stroomlijnen eindigen aan de randen. Zonder nachtafbeelding wordt de dagafbeelding 's nachts gedimd.",
     "editorEvMirror": "Afbeelding spiegelen (auto de andere kant op)",
     "editorHeatPump": "Warmtepomp (Diorama, Schema)",
     "editorHeatPumpHint": "De warmtepomp naast het huis in Diorama en Schema, met haar vermogen en een lijn vanaf het huis zolang ze draait.",
@@ -4762,6 +4780,9 @@ const TRANSLATIONS = {
     "editorEvImage": "Własny obrazek auta (opcjonalnie)",
     "editorEvImageNight": "Własny obrazek nocny (opcjonalnie)",
     "editorEvImageHint": "Zdjęcie Twojego auta zamiast wbudowanego, np. /local/auto.webp (z folderu www Home Assistanta), z przezroczystym tłem, przodem w lewo w dół. Bez obrazka nocnego dzienny jest nocą przyciemniany. Kolor lakieru dotyczy tylko wbudowanego auta.",
+    "editorHouseImage": "Własny obrazek domu (opcjonalnie)",
+    "editorHouseImageNight": "Własny obrazek nocny domu (opcjonalnie)",
+    "editorHouseImageHint": "Obrazek Twojego domu zamiast wbudowanego kafelka, np. /local/dom.webp (z folderu www Home Assistanta), najlepiej z przezroczystym tłem i w widoku z góry pod kątem. Linie przepływu dochodzą do jego krawędzi. Bez obrazka nocnego dzienny jest nocą przyciemniany.",
     "editorEvMirror": "Odbij obrazek (auto zwrócone w drugą stronę)",
     "editorHeatPump": "Pompa ciepła (Diorama, Schemat)",
     "editorHeatPumpHint": "Pompa ciepła obok domu w Dioramie i Schemacie, z jej mocą i linią od domu, gdy pracuje.",
@@ -5450,6 +5471,9 @@ const TRANSLATIONS = {
     "editorEvImage": "Imagem do seu carro (opcional)",
     "editorEvImageNight": "Imagem noturna (opcional)",
     "editorEvImageHint": "Uma imagem do seu próprio carro em vez da incluída, p.ex. /local/carro.webp (pasta www do Home Assistant), com fundo transparente, a frente para baixo à esquerda. Sem imagem noturna, a diurna é escurecida à noite. A cor da pintura aplica-se só ao carro incluído.",
+    "editorHouseImage": "Imagem própria da casa (opcional)",
+    "editorHouseImageNight": "Imagem noturna da casa (opcional)",
+    "editorHouseImageHint": "Uma imagem da sua casa em vez do mosaico integrado, p. ex. /local/casa.webp (da pasta www do Home Assistant), de preferência com fundo transparente e vista de cima em ângulo. As linhas de fluxo terminam nas suas bordas. Sem imagem noturna, a diurna é escurecida à noite.",
     "editorEvMirror": "Espelhar a imagem (carro virado para o outro lado)",
     "editorHeatPump": "Bomba de calor (Diorama, Esquema)",
     "editorHeatPumpHint": "A bomba de calor ao lado da casa no Diorama e no Esquema, com a sua potência e uma linha a partir da casa enquanto funciona.",
@@ -11171,8 +11195,28 @@ function scArrow(x, y, dir, cls) {
   return `<path class="sc-arrow ${cls}" d="${d}"/>`;
 }
 
+// Your own house picture in place of the home tile (`house_image`, #163),
+// fitted into the tile's box (its own ground, no tile under it); at night its own night
+// picture, or the day one dimmed. The flows still end at the box's edges.
+const SC_HOUSE_BOX = [146, 212, 108, 98];
+
+function scHouseImage(m, night) {
+  const day = imageUrl(m.config.house_image);
+  if (!day) return "";
+  const own = imageUrl(m.config.house_image_night);
+  const href = night && own ? own : day;
+  const dim = night && !own;
+  const [x, y, w, h] = SC_HOUSE_BOX;
+  return '<g class="sc-ic sc-house">'
+    + (dim ? '<filter id="sc-house-dim" color-interpolation-filters="sRGB"><feColorMatrix type="matrix" values=".55 0 0 0 0  0 .55 0 0 0  0 0 .6 0 0  0 0 0 1 0"/></filter>' : "")
+    + `<image href="${escapeHtml(href)}" x="${x}" y="${y}" width="${w}" height="${h}" preserveAspectRatio="xMidYMid meet" ${dim ? 'filter="url(#sc-house-dim)"' : ""}/></g>`;
+}
+
 function schematicScene(m) {
   const { t, locale, live, today } = m;
+  const ownHouse = !!imageUrl(m.config.house_image);
+  // With your own house picture the side flows start at its box's edges.
+  const [hl, hr] = ownHouse ? [SC_HOUSE_BOX[0], SC_HOUSE_BOX[0] + SC_HOUSE_BOX[2]] : [166, 234];
   const showSolar = m.config.showSolar;
   const showBattery = m.config.showBattery;
   const P = { pv: [200, 58], grid: [80, 158], battery: [320, 158], home: [200, 274], ev: [322, 274], heatPump: [78, 274] };
@@ -11187,8 +11231,8 @@ function schematicScene(m) {
     showSolar && { cls: "pv", d: "M200 128V210", on: live.solarActive, rev: false, to: [200, 210, "down"], from: [200, 128] },
     { cls: "grid", d: "M128 158H182V214", on: live.importActive || live.exportActive, rev: live.exportActive, to: [182, 214, "down"], back: [128, 158, "left"], from: [128, 158], fromBack: [182, 214] },
     showBattery && { cls: "battery", d: "M272 158H218V218", on: live.chargeActive || live.dischargeActive, rev: live.chargeActive, to: [218, 218, "down"], back: [272, 158, "right"], from: [272, 158], fromBack: [218, 218] },
-    m.ev && { cls: "load", d: "M234 278H272", on: m.ev.charging, rev: false, to: [272, 278, "right"], from: [234, 278] },
-    hp && { cls: "load", d: "M166 278H128", on: hp.active, rev: false, to: [128, 278, "left"], from: [166, 278] },
+    m.ev && { cls: "load", d: `M${hr} 278H272`, on: m.ev.charging, rev: false, to: [272, 278, "right"], from: [hr, 278] },
+    hp && { cls: "load", d: `M${hl} 278H128`, on: hp.active, rev: false, to: [128, 278, "left"], from: [hl, 278] },
     // More devices in a row under the home, fed from a line below its value.
     ...devices.map((d, i) => ({ cls: "load", d: `M200 346V362H${devX[i]}V${SC_DEV_Y - 50}`, on: d.charging, rev: false,
       to: [devX[i], SC_DEV_Y - 50, "down"], from: [200, 346] })),
@@ -11205,7 +11249,7 @@ function schematicScene(m) {
     showSolar && scTile(...P.pv, "pv") + SC_ICONS.pv(...P.pv),
     scTile(...P.grid, "grid") + SC_ICONS.grid(...P.grid),
     showBattery && scTile(...P.battery, "battery") + SC_ICONS.battery(...P.battery, live.soc),
-    scTile(...P.home, "load") + SC_ICONS.home(...P.home, night),
+    ownHouse ? scHouseImage(m, night || m.dark) : scTile(...P.home, "load") + SC_ICONS.home(...P.home, night),
     m.ev && scTile(...P.ev, "ev") + SC_ICONS.ev(...P.ev, m.ev, night || m.dark),
     hp && scTile(...P.heatPump, "load") + SC_ICONS.heatPump(...P.heatPump),
     ...devices.map((d, i) => scTile(devX[i], SC_DEV_Y, "load")
@@ -15091,6 +15135,9 @@ class SolarFlowCardEditor extends HTMLElement {
         ${(this._config.theme || "diorama") === "diorama" && this._config.diorama_style !== "classic" ? `<label><span>${escapeHtml(t.editorShowroomLabels)}</span>
           <select data-select="showroom_labels">${[["", t.editorLabelsBar], ["icons", t.editorLabelsIcons]].map(([value, label]) => `<option value="${value}" ${(this._config.showroom_labels || "") === value ? "selected" : ""}>${escapeHtml(label)}</option>`).join("")}</select>
         </label>` : ""}
+        ${this._config.theme === "schematic" ? `
+          <label><span>${escapeHtml(t.editorHouseImage)}</span><input data-text="house_image" type="text" value="${escapeHtml(this._config.house_image ?? "")}" placeholder="/local/house.webp" /></label>
+          <label><span>${escapeHtml(t.editorHouseImageNight)}</span><input data-text="house_image_night" type="text" value="${escapeHtml(this._config.house_image_night ?? "")}" placeholder="/local/house-night.webp" /></label>` : ""}
         ${DARK_THEMES.includes(this._config.theme || "diorama") ? `<label><span>${escapeHtml(t.editorDarkMode)}</span>
           <select data-select="dark_mode">${[["", t.editorDarkOff], ["auto", t.editorDarkAuto], ["on", t.editorDarkOn]].map(([value, label]) => `<option value="${value}" ${String(this._config.dark_mode === true ? "on" : this._config.dark_mode ?? "") === value ? "selected" : ""}>${escapeHtml(label)}</option>`).join("")}</select>
         </label>` : ""}
@@ -15101,6 +15148,7 @@ class SolarFlowCardEditor extends HTMLElement {
             </select>
           </label>` : ""}
       </div>
+      ${this._config.theme === "schematic" ? `<p class="hint">${escapeHtml(t.editorHouseImageHint)}</p>` : ""}
       ${this._config.electricity === false ? "" : `<div class="box">
         <span class="title">${escapeHtml(t.editorColors)}</span>
         <div class="colors">${Object.keys(COLOR_VARS).map((key) => {

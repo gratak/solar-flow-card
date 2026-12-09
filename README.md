@@ -204,6 +204,7 @@ A font installed on your device is used too, with neither option.
 | `show_energy` | `true` | Energy section: period tabs, chart, tiles and summary. |
 | `show_chart` | `true` | Chart in the energy section. |
 | `show_key_figures` | `true` | Schematic: today's self-sufficiency and self-consumption, the battery level and the PV surplus or deficit beside (or below) the drawing. `false` shows only the drawing. Also in the editor. |
+| `house_image` | – | Schematic: a picture of your own house (or your whole plot) in place of the built-in home tile, e.g. `/local/house.webp` from Home Assistant's www folder, best with a transparent background and seen from above at an angle. The flow lines end at its edges. `house_image_night:` adds a night picture; without one the day picture is dimmed at night. Also in the editor under Appearance. |
 | `show_forecast` | `true` | Battery forecast (needs `battery_capacity`). |
 | `show_system` | `true` | Installation: phases, inverter load, battery temperature/voltage/current, generator (shown when the data exists). |
 | `show_panels` | `true` | Optimizer / panel tiles (shown only when panel data exists). |

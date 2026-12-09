@@ -1637,8 +1637,28 @@ function scArrow(x, y, dir, cls) {
   return `<path class="sc-arrow ${cls}" d="${d}"/>`;
 }
 
+// Your own house picture in place of the home tile (`house_image`, #163),
+// fitted into the tile's box (its own ground, no tile under it); at night its own night
+// picture, or the day one dimmed. The flows still end at the box's edges.
+const SC_HOUSE_BOX = [146, 212, 108, 98];
+
+function scHouseImage(m, night) {
+  const day = imageUrl(m.config.house_image);
+  if (!day) return "";
+  const own = imageUrl(m.config.house_image_night);
+  const href = night && own ? own : day;
+  const dim = night && !own;
+  const [x, y, w, h] = SC_HOUSE_BOX;
+  return '<g class="sc-ic sc-house">'
+    + (dim ? '<filter id="sc-house-dim" color-interpolation-filters="sRGB"><feColorMatrix type="matrix" values=".55 0 0 0 0  0 .55 0 0 0  0 0 .6 0 0  0 0 0 1 0"/></filter>' : "")
+    + `<image href="${escapeHtml(href)}" x="${x}" y="${y}" width="${w}" height="${h}" preserveAspectRatio="xMidYMid meet" ${dim ? 'filter="url(#sc-house-dim)"' : ""}/></g>`;
+}
+
 function schematicScene(m) {
   const { t, locale, live, today } = m;
+  const ownHouse = !!imageUrl(m.config.house_image);
+  // With your own house picture the side flows start at its box's edges.
+  const [hl, hr] = ownHouse ? [SC_HOUSE_BOX[0], SC_HOUSE_BOX[0] + SC_HOUSE_BOX[2]] : [166, 234];
   const showSolar = m.config.showSolar;
   const showBattery = m.config.showBattery;
   const P = { pv: [200, 58], grid: [80, 158], battery: [320, 158], home: [200, 274], ev: [322, 274], heatPump: [78, 274] };
@@ -1653,8 +1673,8 @@ function schematicScene(m) {
     showSolar && { cls: "pv", d: "M200 128V210", on: live.solarActive, rev: false, to: [200, 210, "down"], from: [200, 128] },
     { cls: "grid", d: "M128 158H182V214", on: live.importActive || live.exportActive, rev: live.exportActive, to: [182, 214, "down"], back: [128, 158, "left"], from: [128, 158], fromBack: [182, 214] },
     showBattery && { cls: "battery", d: "M272 158H218V218", on: live.chargeActive || live.dischargeActive, rev: live.chargeActive, to: [218, 218, "down"], back: [272, 158, "right"], from: [272, 158], fromBack: [218, 218] },
-    m.ev && { cls: "load", d: "M234 278H272", on: m.ev.charging, rev: false, to: [272, 278, "right"], from: [234, 278] },
-    hp && { cls: "load", d: "M166 278H128", on: hp.active, rev: false, to: [128, 278, "left"], from: [166, 278] },
+    m.ev && { cls: "load", d: `M${hr} 278H272`, on: m.ev.charging, rev: false, to: [272, 278, "right"], from: [hr, 278] },
+    hp && { cls: "load", d: `M${hl} 278H128`, on: hp.active, rev: false, to: [128, 278, "left"], from: [hl, 278] },
     // More devices in a row under the home, fed from a line below its value.
     ...devices.map((d, i) => ({ cls: "load", d: `M200 346V362H${devX[i]}V${SC_DEV_Y - 50}`, on: d.charging, rev: false,
       to: [devX[i], SC_DEV_Y - 50, "down"], from: [200, 346] })),
@@ -1671,7 +1691,7 @@ function schematicScene(m) {
     showSolar && scTile(...P.pv, "pv") + SC_ICONS.pv(...P.pv),
     scTile(...P.grid, "grid") + SC_ICONS.grid(...P.grid),
     showBattery && scTile(...P.battery, "battery") + SC_ICONS.battery(...P.battery, live.soc),
-    scTile(...P.home, "load") + SC_ICONS.home(...P.home, night),
+    ownHouse ? scHouseImage(m, night || m.dark) : scTile(...P.home, "load") + SC_ICONS.home(...P.home, night),
     m.ev && scTile(...P.ev, "ev") + SC_ICONS.ev(...P.ev, m.ev, night || m.dark),
     hp && scTile(...P.heatPump, "load") + SC_ICONS.heatPump(...P.heatPump),
     ...devices.map((d, i) => scTile(devX[i], SC_DEV_Y, "load")

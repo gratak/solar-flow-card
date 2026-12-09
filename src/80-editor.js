@@ -605,6 +605,9 @@ class SolarFlowCardEditor extends HTMLElement {
         ${(this._config.theme || "diorama") === "diorama" && this._config.diorama_style !== "classic" ? `<label><span>${escapeHtml(t.editorShowroomLabels)}</span>
           <select data-select="showroom_labels">${[["", t.editorLabelsBar], ["icons", t.editorLabelsIcons]].map(([value, label]) => `<option value="${value}" ${(this._config.showroom_labels || "") === value ? "selected" : ""}>${escapeHtml(label)}</option>`).join("")}</select>
         </label>` : ""}
+        ${this._config.theme === "schematic" ? `
+          <label><span>${escapeHtml(t.editorHouseImage)}</span><input data-text="house_image" type="text" value="${escapeHtml(this._config.house_image ?? "")}" placeholder="/local/house.webp" /></label>
+          <label><span>${escapeHtml(t.editorHouseImageNight)}</span><input data-text="house_image_night" type="text" value="${escapeHtml(this._config.house_image_night ?? "")}" placeholder="/local/house-night.webp" /></label>` : ""}
         ${DARK_THEMES.includes(this._config.theme || "diorama") ? `<label><span>${escapeHtml(t.editorDarkMode)}</span>
           <select data-select="dark_mode">${[["", t.editorDarkOff], ["auto", t.editorDarkAuto], ["on", t.editorDarkOn]].map(([value, label]) => `<option value="${value}" ${String(this._config.dark_mode === true ? "on" : this._config.dark_mode ?? "") === value ? "selected" : ""}>${escapeHtml(label)}</option>`).join("")}</select>
         </label>` : ""}
@@ -615,6 +618,7 @@ class SolarFlowCardEditor extends HTMLElement {
             </select>
           </label>` : ""}
       </div>
+      ${this._config.theme === "schematic" ? `<p class="hint">${escapeHtml(t.editorHouseImageHint)}</p>` : ""}
       ${this._config.electricity === false ? "" : `<div class="box">
         <span class="title">${escapeHtml(t.editorColors)}</span>
         <div class="colors">${Object.keys(COLOR_VARS).map((key) => {
