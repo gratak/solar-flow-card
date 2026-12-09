@@ -36,11 +36,18 @@ function editorStrings(hass, config) {
 // (EDITOR_DEFAULT_ON) or off unless set (the rest).
 const EDITOR_DEFAULT_ON = ["show_key_figures", "show_solar", "show_battery", "battery_day", "show_chart", "show_weather", "show_self_sufficiency", "show_self_use", "show_savings", "show_co2", "show_yield", "animation"];
 const EDITOR_SWITCH_GROUPS = {
-  look: [["clear_flow", "editorClearFlow"], ["show_key_figures", "editorShowKeyFigures"], ["wide", "editorWide"], ["background", "editorGlass", "glass"], ["animation", "editorAnimation"], ["load_fonts", "editorFonts"], ["collapsible", "editorCollapsible"], ["show_chart", "editorShowChart"], ["show_weather", "editorShowWeather"]],
+  look: [["clear_flow", "editorClearFlow"], ["show_key_figures", "editorShowKeyFigures"], ["show_weather", "editorShowWeather"]],
+  layout: [["wide", "editorWide"], ["background", "editorGlass", "glass"], ["animation", "editorAnimation"], ["load_fonts", "editorFonts"], ["collapsible", "editorCollapsible"]],
   install: [["show_solar", "editorSolar"], ["show_battery", "editorBattery"], ["battery_day", "editorBatteryDay"], ["panels_average", "editorPanelsAverage", "per_string"]],
-  summary: [["show_self_sufficiency", "editorShowSelfSufficiency"], ["show_self_use", "editorShowSelfUse"], ["show_savings", "editorShowSavings"], ["show_costs", "editorShowCosts"], ["show_co2", "editorShowCo2"], ["show_yield", "editorShowYield"], ["show_insights", "editorInsights"]],
+  summary: [["show_chart", "editorShowChart"], ["show_self_sufficiency", "editorShowSelfSufficiency"], ["show_self_use", "editorShowSelfUse"], ["show_savings", "editorShowSavings"], ["show_costs", "editorShowCosts"], ["show_co2", "editorShowCo2"], ["show_yield", "editorShowYield"], ["show_insights", "editorInsights"]],
   sensors: [["invert_grid", "editorInvertGrid"], ["invert_battery", "editorInvertBattery"]],
 };
+
+// The media chips at the top of the editor and the wizard's first step.
+const MEDIA_ICON = { energy: "⚡", gas: "🔥", water: "💧" };
+
+// Switches for one theme's look: shown only with those themes.
+const THEME_SWITCHES = { clear_flow: ["diorama"], show_key_figures: ["schematic"], show_weather: ["diorama", "schematic", "reactor"] };
 
 // The sensors under `entities:`, in groups: [config key, label].
 function editorEntityGroups(t) {
@@ -354,6 +361,7 @@ class SolarFlowCardEditor extends HTMLElement {
     else if (group === "gas" || group === "water") this._setIn(group, key, value);
     else if (group === "wizard") {
       if (key === "priceSensor") this._wizard.priceSensor = value || "";
+      else if (UTILITY_KINDS.includes(key)) this._wizard[key].meter = value || "";
       else this._wizard.entities = { ...this._wizard.entities, [key]: value || undefined };
     }
     else this._set(group, value);
@@ -401,7 +409,8 @@ class SolarFlowCardEditor extends HTMLElement {
   }
 
   _switches(t, group) {
-    return EDITOR_SWITCH_GROUPS[group].map(([key, label, value]) => `
+    const theme = this._config.theme || "diorama";
+    return EDITOR_SWITCH_GROUPS[group].filter(([key]) => !THEME_SWITCHES[key] || THEME_SWITCHES[key].includes(theme)).map(([key, label, value]) => `
       <div class="switch"><label for="sw-${key}">${escapeHtml(t[label])}</label>
         <input id="sw-${key}" data-switch="${key}" data-on="${escapeHtml(String(value ?? true))}" type="checkbox" ${this._switchOn(key, value) ? "checked" : ""} /></div>`).join("");
   }
@@ -571,14 +580,13 @@ class SolarFlowCardEditor extends HTMLElement {
     const open = this._open.has(id);
     return `
       <details data-group="${id}" ${open ? "open" : ""}>
-        <summary>${escapeHtml(t.editorGroups[id])}</summary>
+        <summary>${MEDIA_ICON[id] ? `${MEDIA_ICON[id]} ` : ""}${escapeHtml(t.editorGroups[id])}</summary>
         <div class="body">${open ? body() : ""}</div>
       </details>`;
   }
 
   _lookHtml(t) {
     const stations = deyeStations(this._hass);
-    const labels = periodLabels(t);
     return `
       <div class="themes">${THEMES.map((theme) => `
         <button type="button" data-theme="${theme}" class="${(this._config.theme || "diorama") === theme ? "on" : ""}">${escapeHtml(t.themeNames[theme])}</button>`).join("")}
@@ -600,9 +608,6 @@ class SolarFlowCardEditor extends HTMLElement {
         ${DARK_THEMES.includes(this._config.theme || "diorama") ? `<label><span>${escapeHtml(t.editorDarkMode)}</span>
           <select data-select="dark_mode">${[["", t.editorDarkOff], ["auto", t.editorDarkAuto], ["on", t.editorDarkOn]].map(([value, label]) => `<option value="${value}" ${String(this._config.dark_mode === true ? "on" : this._config.dark_mode ?? "") === value ? "selected" : ""}>${escapeHtml(label)}</option>`).join("")}</select>
         </label>` : ""}
-        <label><span>${escapeHtml(t.editorPeriod)}</span>
-          <select data-select="period">${periodList(this._config).map((p) => `<option value="${p === "today" ? "" : p}" ${(this._config.period || "today") === p ? "selected" : ""}>${escapeHtml(labels[p][1])}</option>`).join("")}</select>
-        </label>
         ${stations.length > 1 ? `
           <label><span>${escapeHtml(t.editorStation)}</span>
             <select data-select="station_id"><option value="">${escapeHtml(t.auto)}</option>
@@ -610,23 +615,21 @@ class SolarFlowCardEditor extends HTMLElement {
             </select>
           </label>` : ""}
       </div>
-      <div class="box">
-        <span class="title">${escapeHtml(t.editorPeriods)}</span>
-        <div class="colors">${PERIODS.map((p) => `<label><input type="checkbox" data-period-tab="${p}" ${periodList(this._config).includes(p) ? "checked" : ""} /><span>${escapeHtml(labels[p][1])}</span></label>`).join("")}</div>
-        <div class="switch"><label for="period_browse">${escapeHtml(t.editorPeriodBrowse)}</label><input id="period_browse" type="checkbox" data-browse-switch ${this._config.period_browse !== false ? "checked" : ""} /></div>
-        <div class="switch"><label for="energy_title">${escapeHtml(t.editorEnergyTitle)}</label><input id="energy_title" type="checkbox" data-energy-title ${this._config.energy_title !== false ? "checked" : ""} /></div>
-        <p class="hint">${escapeHtml(t.editorEnergyTitleHint)}</p>
-      </div>
-      <div class="box">
+      ${this._config.electricity === false ? "" : `<div class="box">
         <span class="title">${escapeHtml(t.editorColors)}</span>
         <div class="colors">${Object.keys(COLOR_VARS).map((key) => {
           const value = this._config.colors?.[key];
           return `<label><input type="color" data-color="${key}" value="${escapeHtml(/^#[0-9a-f]{6}$/i.test(value || "") ? value : "#888888")}" class="${value ? "" : "unset"}" /><span>${escapeHtml(t.editorColorNames[key])}</span></label>`;
         }).join("")}</div>
         ${this._config.colors ? `<button type="button" class="link" data-reset-colors>${escapeHtml(t.editorColorsReset)}</button>` : `<p class="hint">${escapeHtml(t.editorColorsHint)}</p>`}
-      </div>
+      </div>`}
       ${this._switches(t, "look")}
-      ${this._config.load_fonts === true ? `<p class="warn">${escapeHtml(t.editorFontsHint)}</p>` : ""}`;
+      ${THEME_SWITCHES.show_weather.includes(this._config.theme || "diorama") && this._config.show_weather !== false ? this._picker("weather_entity", t.editorWeather, this._config.weather_entity, "weather") : ""}
+      <div class="box">
+        <span class="title">${escapeHtml(t.editorLayout)}</span>
+        ${this._switches(t, "layout")}
+        ${this._config.load_fonts === true ? `<p class="warn">${escapeHtml(t.editorFontsHint)}</p>` : ""}
+      </div>`;
   }
 
   // The config with the Energy dashboard's sensors for what is left empty
@@ -788,6 +791,12 @@ class SolarFlowCardEditor extends HTMLElement {
         ["name", "text", t.editorItemName], ["solar_power", "power", t.editorInvSolarPower], ["solar_energy", "energy", t.editorInvSolarEnergy],
         ["power", "power", t.editorInvPower], ["rated_power", "number", t.editorInvRated],
       ])}
+      ${this._listHtml(t, "panels", t.editorPanels, t.editorPanelsHint, [["entity", "energy", t.editorPanelEnergy], ["power", "power", t.editorPanelPower], ["name", "text", t.editorItemName]])}`;
+  }
+
+  // The devices drawn in the scene and the consumers listed with their use.
+  _devicesHtml(t) {
+    return `
       ${(() => {
         const ev = this._config.ev && typeof this._config.ev === "object" ? this._config.ev : {};
         return `<details class="box" data-box="ev" ${this._boxOpen("ev", Boolean(ev.power || ev.soc)) ? "open" : ""}>
@@ -816,38 +825,82 @@ class SolarFlowCardEditor extends HTMLElement {
           </div>
         </details>`;
       })()}
-      ${this._utilitiesHtml(t)}
       ${this._listHtml(t, "devices", t.editorDevices, t.editorDevicesHint, [
         ["name", "text", t.editorItemName], ["power", "power", t.editorDevPower], ["soc", "soc", t.editorDevSoc],
         ["image", "text", t.editorDevImage], ["icon", "text", t.editorDevIcon],
       ])}
-      ${this._listHtml(t, "consumers", t.editorConsumers, t.editorConsumersHint, [["name", "text", t.editorItemName], ["power", "power", t.editorConsPower], ["energy", "energy", t.editorConsEnergy]])}
-      ${this._listHtml(t, "panels", t.editorPanels, t.editorPanelsHint, [["entity", "energy", t.editorPanelEnergy], ["power", "power", t.editorPanelPower], ["name", "text", t.editorItemName]])}`;
+      ${this._listHtml(t, "consumers", t.editorConsumers, t.editorConsumersHint, [["name", "text", t.editorItemName], ["power", "power", t.editorConsPower], ["energy", "energy", t.editorConsEnergy]])}`;
   }
 
-  // Gas and water (the tabs at the top of the card): their meters and prices,
-  // or the Energy dashboard's.
-  _utilitiesHtml(t) {
-    const on = this._config.utilities !== false;
-    const found = utilitySources(SHARED_CACHE.get("energy-prefs")?.data, { ...this._config, utilities: undefined, gas: undefined, water: undefined }, this._hass)
-      .flatMap((u) => u.meters);
-    const set = (kind) => (this._config[kind] && typeof this._config[kind] === "object" ? this._config[kind] : {});
-    const gas = set("gas");
-    const water = set("water");
-    const price = (kind, value) => `<label><span>${escapeHtml(kind === "gas" ? t.editorGasPrice : t.editorWaterPrice)}</span><input type="number" min="0" step="0.01" inputmode="decimal" data-ut-price="${kind}" value="${escapeHtml(typeof value === "number" || /^[\d.]+$/.test(String(value ?? "")) ? value ?? "" : "")}" /></label>`;
+  // Gas or water (a tab of its own on the card): its meter and price, or the
+  // Energy dashboard's.
+  _utilityHtml(t, kind) {
+    const found = utilitySources(SHARED_CACHE.get("energy-prefs")?.data, { ...this._config, utilities: undefined, [kind]: undefined }, this._hass)
+      .filter((u) => u.kind === kind).flatMap((u) => u.meters);
+    const own = this._config[kind] && typeof this._config[kind] === "object" ? this._config[kind] : {};
+    const price = own.price;
     return `
-      <details class="box" data-box="utilities" ${this._boxOpen("utilities", Boolean(gas.meter || water.meter)) ? "open" : ""}>
-        <summary class="title">${escapeHtml(t.editorUtilities)}</summary>
-        <p class="hint">${escapeHtml(t.editorUtilitiesHint)}</p>
-        <div class="switch"><label for="ut-show">${escapeHtml(t.editorUtilitiesShow)}</label><input id="ut-show" data-ut-show type="checkbox" ${on ? "checked" : ""} /></div>
-        ${found.length ? `<p class="note">${escapeHtml(fill(t.editorUtilitiesFound, { list: found.join(", ") }))}</p>` : ""}
-        ${on ? `<div class="pickers">
-          ${this._picker("gas.meter", t.editorGasMeter, gas.meter, "sensor", { kind: "any" })}
-          ${price("gas", gas.price)}
-          ${this._picker("water.meter", t.editorWaterMeter, water.meter, "sensor", { kind: "any" })}
-          ${price("water", water.price)}
-        </div>` : ""}
-      </details>`;
+      <p class="hint">${escapeHtml(t.editorMeterHint)}</p>
+      ${found.length ? `<p class="note">${escapeHtml(fill(t.editorUtilitiesFound, { list: found.join(", ") }))}</p>` : ""}
+      <div class="pickers">
+        ${this._picker(`${kind}.meter`, kind === "gas" ? t.editorGasMeter : t.editorWaterMeter, own.meter, "sensor", { kind: "any" })}
+        <label><span>${escapeHtml(kind === "gas" ? t.editorGasPrice : t.editorWaterPrice)}</span><input type="number" min="0" step="0.01" inputmode="decimal" data-ut-price="${kind}" value="${escapeHtml(typeof price === "number" || /^[\d.]+$/.test(String(price ?? "")) ? price ?? "" : "")}" /></label>
+      </div>`;
+  }
+
+  // Which media the card shows: electricity, gas, water. Each one chosen gets
+  // a tab on the card and its own settings below.
+  _mediaOn(kind) {
+    const config = this._config;
+    if (kind === "energy") return config.electricity !== false;
+    if (config.utilities === false || config[kind] === false) return false;
+    if (this._media?.has(kind)) return true;
+    if (config[kind] && typeof config[kind] === "object") return true;
+    return utilitySources(SHARED_CACHE.get("energy-prefs")?.data, { ...config, [kind]: undefined }, this._hass).some((u) => u.kind === kind);
+  }
+
+  _setMedia(kind, on) {
+    const next = { ...this._config };
+    const kinds = ["energy", ...UTILITY_KINDS];
+    // One medium at least stays.
+    if (!on && kinds.filter((k) => k !== kind && this._mediaOn(k)).length === 0) return this._render();
+    this._media ||= new Set();
+    this._mediaKept ||= {};
+    if (kind === "energy") {
+      if (on) delete next.electricity;
+      else next.electricity = false;
+    } else if (on) {
+      this._media.add(kind);
+      // `utilities: false` hid both: the other one stays hidden.
+      if (next.utilities === false) {
+        delete next.utilities;
+        for (const other of UTILITY_KINDS) if (other !== kind) next[other] = false;
+      }
+      if (next[kind] === false) {
+        if (this._mediaKept[kind]) next[kind] = this._mediaKept[kind];
+        else delete next[kind];
+      }
+      this._open.add(kind);
+    } else {
+      this._media.delete(kind);
+      // Its meter and price, kept for this session should it come back.
+      if (next[kind] && typeof next[kind] === "object") this._mediaKept[kind] = next[kind];
+      next[kind] = false;
+    }
+    this._emit(next);
+    this._render();
+  }
+
+  _mediaHtml(t) {
+    const names = { energy: t.utilityEnergy, gas: t.utility_gas, water: t.utility_water };
+    return `
+      <div class="media">
+        <span class="title">${escapeHtml(t.editorMedia)}</span>
+        <div class="chips">${Object.keys(names).map((kind) => `
+          <button type="button" class="chip ${this._mediaOn(kind) ? "on" : ""}" data-media="${kind}" aria-pressed="${this._mediaOn(kind)}">${MEDIA_ICON[kind]} ${escapeHtml(names[kind])}</button>`).join("")}
+        </div>
+        <p class="hint">${escapeHtml(t.editorMediaHint)}</p>
+      </div>`;
   }
 
   // A list of objects: one box per item with its fields, Add and Remove.
@@ -872,7 +925,7 @@ class SolarFlowCardEditor extends HTMLElement {
       </details>`;
   }
 
-  _summaryHtml(t) {
+  _pricesHtml(t) {
     const mode = this._config.settlement || "";
     const sensor = (key) => priceSetting(this._config[key])?.entity || "";
     const number = (key, label) => this._numbers(t, [[key, label, "0.01"]]);
@@ -902,7 +955,6 @@ class SolarFlowCardEditor extends HTMLElement {
           <label><span>${escapeHtml(t.editorMeteringRatio)}</span>
             <select data-select="metering_ratio">${ratioOption("", fill(t.editorMeteringAuto, { ratio }))}${ratioOption("0.8", "0,8")}${ratioOption("0.7", "0,7")}</select>
           </label>` : ""}
-        ${number("co2_factor", "editorCo2")}
         <label><span>${escapeHtml(t.editorCurrency)}</span><input data-text="currency" type="text" value="${escapeHtml(this._config.currency ?? "")}" placeholder="${escapeHtml(t.currency)}" /></label>
       </div>
       <p class="hint">${escapeHtml(t.editorImportPriceHint)}</p>
@@ -941,6 +993,26 @@ class SolarFlowCardEditor extends HTMLElement {
           <div class="pickers">${this._picker("price_import", t.editorPriceImportSensor, sensor("price_import"), "sensor", { kind: "price" })}</div>
           ${surcharge}
         </details>`}
+`;
+  }
+
+  // The periods, the chart and the summary under it, and the payback.
+  _summaryHtml(t) {
+    const labels = periodLabels(t);
+    return `
+      <div class="grid">
+        <label><span>${escapeHtml(t.editorPeriod)}</span>
+          <select data-select="period">${periodList(this._config).map((p) => `<option value="${p === "today" ? "" : p}" ${(this._config.period || "today") === p ? "selected" : ""}>${escapeHtml(labels[p][1])}</option>`).join("")}</select>
+        </label>
+        ${this._numbers(t, [["co2_factor", "editorCo2", "0.01"]])}
+      </div>
+      <div class="box">
+        <span class="title">${escapeHtml(t.editorPeriods)}</span>
+        <div class="colors">${PERIODS.map((p) => `<label><input type="checkbox" data-period-tab="${p}" ${periodList(this._config).includes(p) ? "checked" : ""} /><span>${escapeHtml(labels[p][1])}</span></label>`).join("")}</div>
+        <div class="switch"><label for="period_browse">${escapeHtml(t.editorPeriodBrowse)}</label><input id="period_browse" type="checkbox" data-browse-switch ${this._config.period_browse !== false ? "checked" : ""} /></div>
+        <div class="switch"><label for="energy_title">${escapeHtml(t.editorEnergyTitle)}</label><input id="energy_title" type="checkbox" data-energy-title ${this._config.energy_title !== false ? "checked" : ""} /></div>
+        <p class="hint">${escapeHtml(t.editorEnergyTitleHint)}</p>
+      </div>
       ${this._switches(t, "summary")}
       <div class="box">
         <span class="title">${escapeHtml(t.paybackTitle)}</span>
@@ -1041,8 +1113,7 @@ class SolarFlowCardEditor extends HTMLElement {
 
   _moreHtml(t) {
     return `
-      ${this._listHtml(t, "inverter_details", t.editorDetails, t.editorDetailsHint, [["entity", "any", t.editorSensor], ["name", "text", t.editorDetailName]])}
-      ${this._picker("weather_entity", t.editorWeather, this._config.weather_entity, "weather")}
+      ${this._config.electricity === false ? "" : this._listHtml(t, "inverter_details", t.editorDetails, t.editorDetailsHint, [["entity", "any", t.editorSensor], ["name", "text", t.editorDetailName]])}
       <label><span>${escapeHtml(t.editorFontUrl)}</span><input data-text="font_url" type="text" value="${escapeHtml(this._config.font_url ?? "")}" placeholder="/local/fonts/solar-flow-card.css" /></label>
       <label><span>${escapeHtml(t.editorTimeZone)}</span><input data-text="time_zone" type="text" value="${escapeHtml(this._config.time_zone ?? "")}" placeholder="${escapeHtml(this._hass?.config?.time_zone || "Europe/Warsaw")}" /></label>
       <p class="hint">${escapeHtml(t.editorTimeZoneHint)}</p>`;
@@ -1055,20 +1126,50 @@ class SolarFlowCardEditor extends HTMLElement {
     const source = deyeStations(this._hass).length ? "deye" : energyAuto(energy, this._hass) ? "energy" : integrations.length ? `int:${integrations[0].platform}` : "manual";
     const importPrice = priceSetting(this._config.price_import);
     this._wizard = {
-      step: 1, source, entities: null, daily: true,
+      source, entities: null, daily: true,
       prices: this._config.settlement === "net_billing" ? "billing" : importPrice?.entity ? "sensor" : importPrice ? "fixed" : "none",
       priceImport: importPrice?.value ?? "", priceExport: priceSetting(this._config.price_export)?.value ?? "", priceSensor: importPrice?.entity || "",
       theme: this._config.theme || "diorama", preset: Array.isArray(this._config.sections) && this._config.sections.length === 1 ? "chart" : "full",
+      // First the media, then a step or two for each one chosen.
+      at: 0, media: ["energy", ...UTILITY_KINDS].filter((kind) => this._mediaOn(kind)),
+      gas: { meter: "", price: "" }, water: { meter: "", price: "" },
     };
     this._withAuto();
     this._render();
   }
 
+  _wizardSteps() {
+    const media = this._wizard.media;
+    return ["media", ...(media.includes("energy") ? ["source", "prices"] : []), ...UTILITY_KINDS.filter((kind) => media.includes(kind)), "look"];
+  }
+
   _wizardHtml(t) {
     const w = this._wizard;
+    const steps = this._wizardSteps();
+    const step = steps[w.at];
     const choice = (group, value, title, note, on) => `<button type="button" class="choice ${on ? "on" : ""}" data-wiz="${group}" data-value="${escapeHtml(value)}"><b>${escapeHtml(title)}</b>${note ? `<small>${escapeHtml(note)}</small>` : ""}</button>`;
+    const found = (kind) => utilitySources(SHARED_CACHE.get("energy-prefs")?.data, { ...this._config, utilities: undefined, [kind]: undefined }, this._hass)
+      .filter((u) => u.kind === kind).flatMap((u) => u.meters);
     let body = "";
-    if (w.step === 1) {
+    if (step === "media") {
+      const notes = { energy: t.wizardMediaEnergy, gas: t.wizardMediaMeter, water: t.wizardMediaMeter };
+      body = `<p class="hint">${escapeHtml(t.wizardMediaHint)}</p><div class="choices">
+        ${["energy", ...UTILITY_KINDS].map((kind) => {
+          const list = kind === "energy" ? [] : found(kind);
+          return `<button type="button" class="choice ${w.media.includes(kind) ? "on" : ""}" data-wiz-media="${kind}" aria-pressed="${w.media.includes(kind)}">
+            <b>${MEDIA_ICON[kind]} ${escapeHtml(kind === "energy" ? t.utilityEnergy : t[`utility_${kind}`])}</b>
+            <small>${escapeHtml(list.length ? fill(t.editorUtilitiesFound, { list: list.join(", ") }) : notes[kind])}</small></button>`;
+        }).join("")}
+      </div>`;
+    } else if (UTILITY_KINDS.includes(step)) {
+      const list = found(step);
+      body = `<p class="hint">${escapeHtml(t.wizardMeterHint)}</p>
+        ${list.length ? `<p class="note">${escapeHtml(fill(t.wizardMeterFound, { list: list.join(", ") }))}</p>` : ""}
+        <div class="pickers">
+          ${this._picker(`wizard.${step}`, step === "gas" ? t.editorGasMeter : t.editorWaterMeter, w[step].meter, "sensor", { kind: "any" })}
+          <label><span>${escapeHtml(step === "gas" ? t.editorGasPrice : t.editorWaterPrice)}</span><input type="number" min="0" step="0.01" inputmode="decimal" data-wiz-price="${step}" value="${escapeHtml(String(w[step].price))}" /></label>
+        </div>`;
+    } else if (step === "source") {
       const stations = deyeStations(this._hass);
       const auto = energyAuto(SHARED_CACHE.get("energy-prefs")?.data, this._hass);
       const integrations = energyIntegrations(this._hass);
@@ -1091,7 +1192,7 @@ class SolarFlowCardEditor extends HTMLElement {
             <option value="" ${w.daily ? "" : "selected"}>${escapeHtml(t.editorEnergyTotal)}</option></select></label>
           <p class="hint">${escapeHtml(INTEGRATION_SIGNS[w.source.slice(4)] ? t.wizardSignsSet : t.wizardSignsCheck)}</p>`;
       }
-    } else if (w.step === 2) {
+    } else if (step === "prices") {
       const rce = detectRcePrice(this._hass);
       body = `<div class="choices">
         ${choice("prices", "none", t.wizardNoPrices, "", w.prices === "none")}
@@ -1105,15 +1206,17 @@ class SolarFlowCardEditor extends HTMLElement {
     } else {
       const labels = { simple: [t.wizardSimple, t.wizardSimpleNote], full: [t.wizardFull, t.wizardFullNote], battery: [t.wizardBattery, t.wizardBatteryNote], chart: [t.wizardChart, t.wizardChartNote] };
       body = `<div class="themes">${THEMES.map((theme) => `<button type="button" data-wiz="theme" data-value="${theme}" class="${w.theme === theme ? "on" : ""}">${escapeHtml(t.themeNames[theme])}</button>`).join("")}</div>
-        <div class="choices">${Object.keys(WIZARD_PRESETS).map((key) => choice("preset", key, labels[key][0], labels[key][1], w.preset === key)).join("")}</div>`;
+        ${w.media.includes("energy") ? `<div class="choices">${Object.keys(WIZARD_PRESETS).map((key) => choice("preset", key, labels[key][0], labels[key][1], w.preset === key)).join("")}</div>` : ""}`;
     }
-    const titles = [t.wizardStepSource, t.wizardStepPrices, t.wizardStepLook];
+    const titles = { media: t.wizardStepMedia, source: t.wizardStepSource, prices: t.wizardStepPrices, gas: `${MEDIA_ICON.gas} ${t.utility_gas}`, water: `${MEDIA_ICON.water} ${t.utility_water}`, look: t.wizardStepLook };
+    const first = w.at === 0;
+    const last = w.at === steps.length - 1;
     return `<div class="wizard">
-      <div><span class="steps">${escapeHtml(fill(t.wizardStepOf, { n: w.step, total: 3 }))}</span><h3>${escapeHtml(titles[w.step - 1])}</h3></div>
+      <div><span class="steps">${escapeHtml(fill(t.wizardStepOf, { n: w.at + 1, total: steps.length }))}</span><h3>${escapeHtml(titles[step])}</h3></div>
       ${body}
       <div class="wiz-nav">
-        <button type="button" data-wiz-nav="${w.step === 1 ? "close" : "back"}">${escapeHtml(w.step === 1 ? t.wizardCancel : t.wizardBack)}</button>
-        <button type="button" class="primary" data-wiz-nav="${w.step === 3 ? "finish" : "next"}">${escapeHtml(w.step === 3 ? t.wizardFinish : t.wizardNext)}</button>
+        <button type="button" data-wiz-nav="${first ? "close" : "back"}">${escapeHtml(first ? t.wizardCancel : t.wizardBack)}</button>
+        <button type="button" class="primary" data-wiz-nav="${last ? "finish" : "next"}">${escapeHtml(last ? t.wizardFinish : t.wizardNext)}</button>
       </div>
     </div>`;
   }
@@ -1123,6 +1226,31 @@ class SolarFlowCardEditor extends HTMLElement {
   _finishWizard() {
     const w = this._wizard;
     const next = { ...this._config, theme: w.theme };
+    const energy = w.media.includes("energy");
+    const number = (v) => (Number.isFinite(Number.parseFloat(v)) ? Number.parseFloat(v) : undefined);
+    // Gas and water: the meter and price given, or the Energy dashboard's; one
+    // not chosen is switched off (it would show from the Energy dashboard).
+    delete next.utilities;
+    for (const kind of UTILITY_KINDS) {
+      const own = next[kind] && typeof next[kind] === "object" ? { ...next[kind] } : {};
+      if (w.media.includes(kind)) {
+        if (w[kind].meter) own.meter = w[kind].meter;
+        if (number(w[kind].price) !== undefined) own.price = number(w[kind].price);
+        next[kind] = Object.keys(own).length ? own : undefined;
+      } else {
+        const shown = utilitySources(SHARED_CACHE.get("energy-prefs")?.data, { ...next, [kind]: undefined }, this._hass).some((u) => u.kind === kind);
+        next[kind] = shown || Object.keys(own).length ? false : undefined;
+      }
+    }
+    if (!energy) {
+      next.electricity = false;
+      for (const key of Object.keys(next)) if (next[key] === undefined) delete next[key];
+      this._wizard = null;
+      this._emit(next);
+      this._render();
+      return;
+    }
+    delete next.electricity;
     if (w.source.startsWith("int:") || w.source === "manual") {
       next.entities = { ...(this._config.entities || {}), ...Object.fromEntries(Object.entries(w.entities || {}).filter(([, id]) => id)) };
       if (!Object.keys(next.entities).length) delete next.entities;
@@ -1131,7 +1259,6 @@ class SolarFlowCardEditor extends HTMLElement {
       Object.assign(next, INTEGRATION_SIGNS[w.source.slice(4)] || {});
     }
     for (const key of ["price_import", "price_export", "settlement"]) delete next[key];
-    const number = (v) => (Number.isFinite(Number.parseFloat(v)) ? Number.parseFloat(v) : undefined);
     if (w.prices === "fixed") Object.assign(next, { price_import: number(w.priceImport), price_export: number(w.priceExport) });
     if (w.prices === "billing") Object.assign(next, { settlement: "net_billing", price_import: number(w.priceImport) });
     if (w.prices === "sensor" && w.priceSensor) next.price_import = w.priceSensor;
@@ -1147,6 +1274,8 @@ class SolarFlowCardEditor extends HTMLElement {
   _render() {
     if (!this.shadowRoot) return;
     const t = stringsFor(languageOf(this._hass, this._config));
+    // The Energy dashboard's settings: its gas and water meters for the chips.
+    if (this._hass) this._withAuto();
     const ids = (domain) => Object.keys(this._hass?.states || {}).filter((id) => id.startsWith(`${domain}.`)).sort();
     this.shadowRoot.innerHTML = `
       <style>
@@ -1206,6 +1335,7 @@ class SolarFlowCardEditor extends HTMLElement {
         .wizard { display: grid; gap: 12px; padding: 14px; border: 2px solid var(--primary-color, #03a9f4); border-radius: 14px; }
         .wizard h3 { margin: 0; font-size: 16px; }
         .wizard .steps { color: var(--secondary-text-color, #727272); font-size: 12px; }
+        .wizard .note { margin: 0; color: var(--secondary-text-color, #727272); font-size: 12px; }
         .choices { display: grid; gap: 8px; }
         .choice { display: grid; gap: 2px; padding: 10px 12px; border: 1px solid var(--divider-color, rgba(127,127,127,.35)); border-radius: 10px;
           background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
@@ -1214,6 +1344,14 @@ class SolarFlowCardEditor extends HTMLElement {
         .wiz-nav { display: flex; justify-content: space-between; gap: 8px; }
         .wiz-nav button { padding: 8px 16px; border-radius: 999px; border: 1px solid var(--divider-color, rgba(127,127,127,.35)); background: none; color: inherit; font: inherit; cursor: pointer; }
         .wiz-nav button.primary { border-color: var(--primary-color, #03a9f4); background: var(--primary-color, #03a9f4); color: var(--text-primary-color, #fff); font-weight: 600; }
+        .media { display: grid; gap: 6px; }
+        .media .title { font-weight: 600; font-size: 14px; }
+        .chips { display: flex; flex-wrap: wrap; gap: 8px; }
+        .chip { padding: 8px 14px; border: 1px solid var(--divider-color, rgba(127,127,127,.35)); border-radius: 999px; background: none;
+          color: inherit; font: inherit; font-weight: 600; cursor: pointer; }
+        .chip.on { border-color: var(--primary-color, #03a9f4); background: var(--primary-color, #03a9f4); color: var(--text-primary-color, #fff); }
+        .media-head { margin: 8px 0 -4px; color: var(--secondary-text-color, #727272); font-size: 12px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; }
+        .media-head:empty { margin: 4px 0 -4px; border-top: 1px solid var(--divider-color, rgba(127,127,127,.25)); }
         .link { justify-self: start; padding: 0; border: 0; background: none; color: var(--primary-color, #03a9f4); font: inherit; font-size: 13px; cursor: pointer; }
       </style>
       <datalist id="sfc-sensor">${ids("sensor").map((id) => `<option value="${escapeHtml(id)}"></option>`).join("")}</datalist>
@@ -1228,15 +1366,22 @@ class SolarFlowCardEditor extends HTMLElement {
             <button type="button" data-wiz-ask="no">${escapeHtml(t.wizardAskNo)}</button>
             <button type="button" class="primary" data-wiz-ask="yes">✨ ${escapeHtml(t.wizardAskYes)}</button>
           </div>
-        </div>` : this._wizard ? this._wizardHtml(t) : `<button type="button" class="wiz-open" data-wizard-open>✨ ${escapeHtml(t.wizardOpen)}</button>`}
+        </div>` : this._wizard ? this._wizardHtml(t) : `${this._mediaHtml(t)}<button type="button" class="wiz-open" data-wizard-open>✨ ${escapeHtml(t.wizardOpen)}</button>`}
         ${this._wizard || this._askWizard ? "" : `
         ${this._group("look", t, () => this._lookHtml(t))}
+        ${this._mediaOn("energy") ? `
+        <p class="media-head">${MEDIA_ICON.energy} ${escapeHtml(t.utilityEnergy)}</p>
         ${this._group("sensors", t, () => this._sensorsHtml(t))}
         ${this._group("sections", t, () => this._sectionsHtml(t))}
         ${this._group("install", t, () => this._installHtml(t))}
+        ${this._group("devices", t, () => this._devicesHtml(t))}
+        ${this._group("prices", t, () => this._pricesHtml(t))}
         ${this._group("summary", t, () => this._summaryHtml(t))}
-        ${this._group("vstore", t, () => this._vstoreHtml(t))}
         ${this._group("forecast", t, () => this._forecastHtml(t))}
+        ${this._group("vstore", t, () => this._vstoreHtml(t))}` : ""}
+        ${UTILITY_KINDS.some((kind) => this._mediaOn(kind)) ? `<p class="media-head"></p>` : ""}
+        ${UTILITY_KINDS.filter((kind) => this._mediaOn(kind)).map((kind) => this._group(kind, t, () => this._utilityHtml(t, kind))).join("")}
+        <p class="media-head"></p>
         ${this._group("more", t, () => this._moreHtml(t))}`}
       </div>`;
     this._wire(this.shadowRoot);
@@ -1375,13 +1520,22 @@ class SolarFlowCardEditor extends HTMLElement {
       this._wizard[button.dataset.wiz] = button.dataset.value;
       this._render();
     }));
+    root.querySelectorAll("[data-wiz-media]").forEach((button) => button.addEventListener("click", () => {
+      const media = this._wizard.media;
+      const kind = button.dataset.wizMedia;
+      // One medium at least.
+      if (media.includes(kind)) { if (media.length > 1) media.splice(media.indexOf(kind), 1); }
+      else media.push(kind);
+      this._render();
+    }));
+    root.querySelectorAll("[data-wiz-price]").forEach((input) => input.addEventListener("change", (e) => { this._wizard[input.dataset.wizPrice].price = e.target.value; }));
     root.querySelectorAll("[data-wiz-input]").forEach((input) => input.addEventListener("change", (e) => { this._wizard[input.dataset.wizInput] = e.target.value; }));
     root.querySelector("[data-wiz-daily]")?.addEventListener("change", (e) => { this._wizard.daily = Boolean(e.target.value); });
     root.querySelectorAll("[data-wiz-nav]").forEach((button) => button.addEventListener("click", () => {
       const action = button.dataset.wizNav;
       if (action === "close") this._wizard = null;
-      else if (action === "back") this._wizard.step -= 1;
-      else if (action === "next") this._wizard.step += 1;
+      else if (action === "back") this._wizard.at -= 1;
+      else if (action === "next") this._wizard.at += 1;
       else return this._finishWizard();
       this._render();
     }));
@@ -1394,7 +1548,7 @@ class SolarFlowCardEditor extends HTMLElement {
     root.querySelectorAll("[data-ev-text]").forEach((input) => input.addEventListener("change", (e) => this._setIn("ev", input.dataset.evText, e.target.value.trim() || undefined)));
     root.querySelector("[data-ev-mirror]")?.addEventListener("change", (e) => this._setIn("ev", "mirror", e.target.checked || undefined));
     root.querySelector("[data-consumer-cost]")?.addEventListener("change", (e) => this._set("consumer_cost", e.target.value === "off" ? false : e.target.value || undefined));
-    root.querySelector("[data-ut-show]")?.addEventListener("change", (e) => this._set("utilities", e.target.checked ? undefined : false));
+    root.querySelectorAll("[data-media]").forEach((button) => button.addEventListener("click", () => this._setMedia(button.dataset.media, !this._mediaOn(button.dataset.media))));
     root.querySelectorAll("[data-ut-price]").forEach((input) => input.addEventListener("change", (e) => {
       const value = Number.parseFloat(e.target.value);
       this._setIn(input.dataset.utPrice, "price", Number.isFinite(value) && value >= 0 ? value : undefined);

@@ -4,6 +4,13 @@
 
 - **Inverter details without a second copy from DeyeCloud** (#205): with the DeyeCloud integration installed beside another one (such as Deye local) and the card's solar power and inverter readings (the PV string sensors or `inverter_details:`) from the other one, DeyeCloud's readings of the same inverter are no longer added below them. Cards that read the solar power from DeyeCloud show both as before.
 
+## 2.4.0-beta.6
+
+- **Electricity, gas, water: chosen at the top of the editor.** The chips **⚡ Electricity · 🔥 Gas · 💧 Water** at the top of the editor choose what the card shows; each one chosen gets a tab on the card and its own settings below (gas and water from the Energy dashboard are chosen by themselves). Gas and water each have their own group with the meter and the price.
+- **A card for gas and water only**: `electricity: false` (the Electricity chip off) shows the gas and water pages alone, with tabs between them when there are both; no energy sensors are needed.
+- **The quick start asks first what to follow** (electricity, gas, water), then a step for each: for electricity where the data comes from and the prices, for gas and water the meter and its price, and last the look.
+- **A tidier editor**: Appearance keeps the theme, the title, the language and colours, with only the chosen theme's own options (the Diorama arrows, the Schematic key figures, the weather with its entity) and the layout switches in a box of their own. The electricity groups follow under one heading; Installation is split into Installation and **Devices and consumers** (car, heat pump, more devices, consumers), Summary and prices into **Prices and billing** and **Periods and summary** (the period tabs, the chart, the summary tiles, CO₂, payback). Every option is still in the editor.
+
 ## 2.4.0-beta.5
 
 - **Labels no longer break in the middle of a word**: on narrow cards a long word in a tile, summary or reading label ("Samowystarczalność", "Rozładowanie", "Temperatura") broke across lines, most of all in LCARS with its spaced capitals ("ROZŁADOWANI / E"). Such a label now gets a little smaller instead, down to 8 px, and the tiles in the same row keep one size. In LCARS the three readings in a row get narrower margins. The long German compounds ("Batterietemperatur") break after "Batterie-".
