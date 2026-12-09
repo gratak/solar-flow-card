@@ -139,6 +139,7 @@ class SolarFlowCard extends HTMLElement {
     this._pvDay = null;
     this._utility = "energy";
     this._utilityPeriod = "today";
+    this._consumerRange = "today";
     this._pvHourSel = null;
     this._hiddenSeries = loadHiddenSeries();
     this._collapsed = new Set();
@@ -236,7 +237,7 @@ class SolarFlowCard extends HTMLElement {
     if (period === "today" && !offset) return { totals: today, buckets: null, spec: null };
     const ids = ENERGY_ORDER.map((name) => resolved.energy[name]?.entityId).filter(Boolean);
     if (!ids.length || typeof this._hass.callWS !== "function") return { totals: {}, error: true };
-    const spec = statsSpec(period, offset);
+    const spec = statsSpec(period, offset, this._config);
     const entry = this._fetch(`stats|${period}|${sourcesKey(resolved.energy)}|${spec.start.toDateString()}|${spec.end ? spec.end.getTime() : ""}`, spec.ttl, () =>
       loadStatistics(this._hass, spec, resolved.energy)
     );
@@ -271,8 +272,8 @@ class SolarFlowCard extends HTMLElement {
       const hourly = (start) => this._fetch(`vs-hours|${ids.join(",")}|${start.getTime()}`, 5 * 60000, () => loadHourlyGrid(this._hass, resolved.energy, start)).data || null;
       const today = startOfDay(now);
       todayHours = hourly(today);
-      if (period !== "today" && !MONTHLY_PERIODS.includes(period) && !statsSpec(period, offset).end) {
-        const start = statsSpec(period).start;
+      if (period !== "today" && !MONTHLY_PERIODS.includes(period) && !statsSpec(period, offset, this._config).end) {
+        const start = statsSpec(period, 0, this._config).start;
         net = hourlyNet(hourly(start), start.getTime(), current);
       }
     }
@@ -320,7 +321,7 @@ class SolarFlowCard extends HTMLElement {
     let rows;
     let start;
     let statPeriod = "hour";
-    const ended = period === "today" && !offset ? null : statsSpec(period, offset).end || null;
+    const ended = period === "today" && !offset ? null : statsSpec(period, offset, this._config).end || null;
     // Prices by period need the hours, also for the year and all time.
     if (MONTHLY_PERIODS.includes(period) && !since && prices.import?.schedule) {
       if (!energy.buckets) return { kind, value: null };
@@ -335,7 +336,7 @@ class SolarFlowCard extends HTMLElement {
       start = energy.spec.start;
       statPeriod = "month";
     } else {
-      start = since || (period === "today" && !offset ? startOfDay(new Date()) : statsSpec(period, offset).start);
+      start = since || (period === "today" && !offset ? startOfDay(new Date()) : statsSpec(period, offset, this._config).start);
       // Prices by the quarter or half hour (#187): Home Assistant keeps
       // 5-minute statistics for about ten days, so within them each 5 minutes'
       // energy counts at its own price.
@@ -410,10 +411,11 @@ class SolarFlowCard extends HTMLElement {
   // from the grid at the purchase price, the rest (solar, battery) at what
   // selling it would have earned. `consumer_cost: tariff` counts everything at
   // the purchase price; `false` shows no cost.
-  _consumerCosts(consumers, stats, resolved, live, today) {
+  // `today`: the home's totals over the range shown (today, this week or the
+  // billing period), `start`: when it began.
+  _consumerCosts(consumers, stats, resolved, live, today, start = startOfDay(new Date())) {
     const mode = this._config.consumer_cost;
     if (!consumers || mode === false || !stats || typeof this._hass.callWS !== "function") return;
-    const start = startOfDay(new Date());
     const pricer = this._hourPricer(start);
     if (!pricer || pricer.loading) return;
     const sources = sourcesKey(resolved.energy);
@@ -486,7 +488,7 @@ class SolarFlowCard extends HTMLElement {
     let page = null;
     if (shown) {
       const entry = typeof this._hass.callWS === "function"
-        ? this._fetch(`utility|${shown.kind}|${[...shown.meters, ...shown.costs].join("+")}|${JSON.stringify(shown.units)}`, 5 * 60000, () => loadUtility(this._hass, shown))
+        ? this._fetch(`utility|${shown.kind}|${[...shown.meters, ...shown.costs].join("+")}|${JSON.stringify(shown.units)}|${JSON.stringify(shown.billing)}`, 5 * 60000, () => loadUtility(this._hass, shown))
         : { data: null };
       page = utilityModel(shown, entry.data, this._hass, this._utilityPeriod, now);
     }
@@ -786,11 +788,19 @@ class SolarFlowCard extends HTMLElement {
       const heatPump = theme === "schematic" || theme === "diorama" ? heatPumpData(this._hass, config) : null;
       const devices = theme === "schematic" ? devicesData(this._hass, config) : [];
       const consumerSensors = consumerList(this._hass, config);
+      // The consumers' energy and cost today, this week (from Monday) or in
+      // the billing period.
+      const consumerRanges = ["today", "week", ...(billingSetting(config.billing_period) ? ["billing"] : [])];
+      const consumerRange = consumerRanges.includes(this._consumerRange) ? this._consumerRange : "today";
+      const rangeStart = consumerRange === "today" ? startOfDay(new Date()) : statsSpec(consumerRange, 0, config).start;
+      const rangeEnergy = consumerRange === "today" ? { totals: today } : this._periodEnergy(resolved, consumerRange, today);
       const consumerStats = consumerSensors.some((item) => item.energy) && typeof this._hass.callWS === "function"
-        ? this._fetch(`consumers|${consumerSensors.map((item) => item.energy || "").join("+")}|${new Date().toDateString()}`, 5 * 60000, () => loadConsumersToday(this._hass, consumerSensors)).data
+        ? this._fetch(`consumers|${consumerSensors.map((item) => item.energy || "").join("+")}|${rangeStart.getTime()}`, 5 * 60000, () => loadConsumers(this._hass, consumerSensors, rangeStart)).data
         : null;
-      const consumers = consumersData(this._hass, config, live, today, consumerStats);
-      this._consumerCosts(consumers, consumerStats, resolved, live, today);
+      const rangeTotals = rangeEnergy.totals || {};
+      const consumers = consumersData(this._hass, config, live, rangeTotals, consumerStats);
+      this._consumerCosts(consumers, consumerStats, resolved, live, rangeTotals, rangeStart);
+      if (consumers) Object.assign(consumers, { range: consumerRange, ranges: consumerRanges, rangeLoading: !consumerStats || Boolean(rangeEnergy.loading) });
       const insights = this._insights(resolved, today, forecast);
       const weather = ["diorama", "schematic", "reactor"].includes(theme) ? weatherData(this._hass, config) : null;
       // The wide layout has room for everything: inverter details stay open.
@@ -824,7 +834,7 @@ class SolarFlowCard extends HTMLElement {
       let utilityPage = null;
       if (utilityShown) {
         const entry = typeof this._hass.callWS === "function"
-          ? this._fetch(`utility|${utilityShown.kind}|${[...utilityShown.meters, ...utilityShown.costs].join("+")}|${JSON.stringify(utilityShown.units)}`, 5 * 60000, () => loadUtility(this._hass, utilityShown))
+          ? this._fetch(`utility|${utilityShown.kind}|${[...utilityShown.meters, ...utilityShown.costs].join("+")}|${JSON.stringify(utilityShown.units)}|${JSON.stringify(utilityShown.billing)}`, 5 * 60000, () => loadUtility(this._hass, utilityShown))
           : { data: null };
         utilityPage = utilityModel(utilityShown, entry.data, this._hass, this._utilityPeriod, now);
       }
@@ -852,7 +862,7 @@ class SolarFlowCard extends HTMLElement {
         devices.map((d) => [Math.round(d.power || 0), d.soc, d.offline]),
         gridGuard && [Math.round(gridGuard.max * 10), Math.round(gridGuard.minutes)],
         batteryDay && [Math.round(batteryDay.low.soc), batteryDay.fullAt && Math.round(batteryDay.fullAt / 300000), batteryDay.reserveAt && Math.round(batteryDay.reserveAt / 300000)],
-        consumers && [consumers.items.map((item) => [item.power, isNum(item.today) ? Math.round(item.today * 100) : null, isNum(item.cost) ? Math.round(item.cost * 100) : null]), consumers.other],
+        consumers && [consumers.range, consumers.rangeLoading, consumers.items.map((item) => [item.power, isNum(item.today) ? Math.round(item.today * 100) : null, isNum(item.cost) ? Math.round(item.cost * 100) : null]), consumers.other],
         Math.floor(now.getTime() / 60000),
       ]);
       if (signature === this._signature) return;
@@ -885,7 +895,7 @@ class SolarFlowCard extends HTMLElement {
         period,
         periods,
         // The period shown, when the arrows browse: its dates and how far back.
-        browse: browse ? { offset, label: periodRangeLabel(energy.spec || statsSpec(period, offset), locale) } : null,
+        browse: browse ? { offset, label: periodRangeLabel(energy.spec || statsSpec(period, offset, this._config), locale) } : null,
         totals: energy.totals || {},
         energyLoading: Boolean(energy.loading),
         payback,
@@ -1195,6 +1205,14 @@ class SolarFlowCard extends HTMLElement {
       element.addEventListener("click", () => {
         if (element.dataset.utility === model.utility) return;
         this._utility = element.dataset.utility;
+        this._signature = "";
+        this._render();
+      });
+    });
+    root.querySelectorAll("[data-consumer-range]").forEach((element) => {
+      element.addEventListener("click", () => {
+        if (element.dataset.consumerRange === this._consumerRange) return;
+        this._consumerRange = element.dataset.consumerRange;
         this._signature = "";
         this._render();
       });

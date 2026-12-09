@@ -1087,10 +1087,20 @@ function pvForecastNote(m) {
 // The statistics behind a period. `offset` steps back by whole periods
 // (browsing with the arrows): a day, three days, a week, a month or a year;
 // a period in the past has an end.
-function statsSpec(period, offset = 0) {
+function statsSpec(period, offset = 0, config = {}) {
   const now = new Date();
   const k = Math.max(0, Math.round(Number(offset)) || 0);
   const span = (start, days) => ({ start, end: k ? addDays(start, days) : undefined });
+  // The billing period (`billing_period:`), a month without it. `until`: when
+  // the period ends, also while it runs.
+  const billing = period === "billing" ? billingSpan(config.billing_period, now, k) : null;
+  if (billing) return { period, start: billing.start, end: k ? billing.end : undefined, until: billing.end, statPeriod: "day", ttl: k ? 60 * 60000 : 15 * 60000 };
+  if (period === "billing") return { ...statsSpec("month", offset), period };
+  // This week, from Monday (the consumers' cost).
+  if (period === "week") {
+    const monday = startOfDay(addDays(now, -((now.getDay() + 6) % 7) - 7 * k));
+    return { period, ...span(monday, 7), statPeriod: "day", ttl: k ? 60 * 60000 : 15 * 60000 };
+  }
   if (period === "today") return { period, ...span(startOfDay(addDays(now, -k)), 1), statPeriod: "hour", ttl: k ? 60 * 60000 : 5 * 60000 };
   if (period === "3d") return { period, ...span(startOfDay(addDays(now, -2 - 3 * k)), 3), statPeriod: "day", ttl: k ? 60 * 60000 : 15 * 60000 };
   if (period === "7d") return { period, ...span(startOfDay(addDays(now, -6 - 7 * k)), 7), statPeriod: "day", ttl: k ? 60 * 60000 : 15 * 60000 };
@@ -1118,6 +1128,12 @@ function periodRangeLabel(spec, locale) {
     return `${day(spec.start, sameMonth ? { day: "numeric" } : { day: "numeric", month: "short" })} – ${day(last, { day: "numeric", month: "short", year: last.getFullYear() !== new Date().getFullYear() ? "numeric" : undefined })}`;
   }
   if (spec.period === "month" || spec.period === "last_month") return day(spec.start, { month: "long", year: "numeric" });
+  if (spec.period === "billing" && spec.until) {
+    // The whole billing period, also while it runs.
+    const end = addDays(spec.until, -1);
+    const year = end.getFullYear() !== new Date().getFullYear() || spec.start.getFullYear() !== end.getFullYear() ? "numeric" : undefined;
+    return `${day(spec.start, { day: "numeric", month: "short", year: spec.start.getFullYear() !== end.getFullYear() ? "numeric" : undefined })} – ${day(end, { day: "numeric", month: "short", year })}`;
+  }
   if (spec.period === "year") return String(spec.start.getFullYear());
   return "";
 }
@@ -1985,12 +2001,13 @@ function consumerList(hass, config) {
   }).filter(Boolean);
 }
 
-// Today's energy of each consumer's counter (kWh by sensor): the hourly
-// statistics since midnight plus what the sensor added since the last hour.
-async function loadConsumersToday(hass, list) {
+// Each consumer's energy since `start` (midnight by default; kWh by
+// sensor): the hourly statistics plus what the sensor added since the last
+// hour.
+async function loadConsumers(hass, list, start = startOfDay(new Date())) {
   const ids = [...new Set(list.map((item) => item.energy).filter(Boolean))];
   if (!ids.length) return {};
-  const midnight = startOfDay(new Date()).getTime();
+  const midnight = start.getTime();
   const response = await hass.callWS({
     type: "recorder/statistics_during_period",
     start_time: new Date(midnight - 3600000).toISOString(),

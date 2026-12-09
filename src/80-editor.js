@@ -834,6 +834,30 @@ class SolarFlowCardEditor extends HTMLElement {
 
   // Gas or water (a tab of its own on the card): its meter and price, or the
   // Energy dashboard's.
+  // The billing period: its first day and how many months each one runs.
+  // For gas and water (`kind`) their own, empty for the card's.
+  _billingHtml(t, kind = null) {
+    const holder = kind ? (this._config[kind] && typeof this._config[kind] === "object" ? this._config[kind] : {}) : this._config;
+    const value = holder.billing_period && typeof holder.billing_period === "object" ? holder.billing_period : {};
+    const shown = billingSetting(value) ? value : kind ? this._config.billing_period : null;
+    const span = billingSpan(shown);
+    const range = span ? periodRangeLabel({ period: "billing", start: span.start, until: span.end }, t.locale) : "";
+    const attr = kind ? ` data-billing-kind="${kind}"` : "";
+    const months = Number(value.months) || 1;
+    const hint = kind ? (billingSetting(value) ? t.editorBillingOwnHint : t.editorBillingSameHint) : t.editorBillingHint;
+    return `
+      <div class="box">
+        <span class="title">${escapeHtml(t.editorBillingPeriod)}</span>
+        <div class="grid">
+          <label><span>${escapeHtml(t.editorBillingStart)}</span><input type="date" data-billing="start"${attr} value="${escapeHtml(value.start ?? "")}" /></label>
+          <label><span>${escapeHtml(t.editorBillingMonths)}</span>
+            <select data-billing="months"${attr}>${[1, 2, 3, 4, 6, 12].map((n) => `<option value="${n}" ${months === n ? "selected" : ""}>${n}</option>`).join("")}</select>
+          </label>
+        </div>
+        <p class="hint">${escapeHtml(hint)}${range ? ` ${escapeHtml(fill(t.editorBillingNow, { range }))}` : ""}</p>
+      </div>`;
+  }
+
   _utilityHtml(t, kind) {
     const found = utilitySources(SHARED_CACHE.get("energy-prefs")?.data, { ...this._config, utilities: undefined, [kind]: undefined }, this._hass)
       .filter((u) => u.kind === kind).flatMap((u) => u.meters);
@@ -845,7 +869,8 @@ class SolarFlowCardEditor extends HTMLElement {
       <div class="pickers">
         ${this._picker(`${kind}.meter`, kind === "gas" ? t.editorGasMeter : t.editorWaterMeter, own.meter, "sensor", { kind: "any" })}
         <label><span>${escapeHtml(kind === "gas" ? t.editorGasPrice : t.editorWaterPrice)}</span><input type="number" min="0" step="0.01" inputmode="decimal" data-ut-price="${kind}" value="${escapeHtml(typeof price === "number" || /^[\d.]+$/.test(String(price ?? "")) ? price ?? "" : "")}" /></label>
-      </div>`;
+      </div>
+      ${this._billingHtml(t, kind)}`;
   }
 
   // Which media the card shows: electricity, gas, water. Each one chosen gets
@@ -968,6 +993,7 @@ class SolarFlowCardEditor extends HTMLElement {
         </select>
       </label>
       <p class="hint">${escapeHtml(t.editorConsumerCostHint)}</p>
+      ${this._billingHtml(t)}
       ${mode !== "net_metering" && !priceSetting(this._config.price_import) && (mode === "net_billing" || priceSetting(this._config.price_export)) ? `<p class="warn">${escapeHtml(t.editorNoImportPrice)}</p>` : ""}
       ${mode === "net_billing" ? `
         ${this._picker("price_export", t.editorRcePrice, sensor("price_export"), "sensor", { kind: "price", auto: detected ? { entityId: detected, stateObj: this._hass.states[detected] } : null })}
@@ -1008,7 +1034,7 @@ class SolarFlowCardEditor extends HTMLElement {
       </div>
       <div class="box">
         <span class="title">${escapeHtml(t.editorPeriods)}</span>
-        <div class="colors">${PERIODS.map((p) => `<label><input type="checkbox" data-period-tab="${p}" ${periodList(this._config).includes(p) ? "checked" : ""} /><span>${escapeHtml(labels[p][1])}</span></label>`).join("")}</div>
+        <div class="colors">${PERIODS.filter((p) => p !== "billing" || billingSetting(this._config.billing_period)).map((p) => `<label><input type="checkbox" data-period-tab="${p}" ${periodList(this._config).includes(p) ? "checked" : ""} /><span>${escapeHtml(labels[p][1])}</span></label>`).join("")}</div>
         <div class="switch"><label for="period_browse">${escapeHtml(t.editorPeriodBrowse)}</label><input id="period_browse" type="checkbox" data-browse-switch ${this._config.period_browse !== false ? "checked" : ""} /></div>
         <div class="switch"><label for="energy_title">${escapeHtml(t.editorEnergyTitle)}</label><input id="energy_title" type="checkbox" data-energy-title ${this._config.energy_title !== false ? "checked" : ""} /></div>
         <p class="hint">${escapeHtml(t.editorEnergyTitleHint)}</p>
@@ -1549,6 +1575,20 @@ class SolarFlowCardEditor extends HTMLElement {
     root.querySelector("[data-ev-mirror]")?.addEventListener("change", (e) => this._setIn("ev", "mirror", e.target.checked || undefined));
     root.querySelector("[data-consumer-cost]")?.addEventListener("change", (e) => this._set("consumer_cost", e.target.value === "off" ? false : e.target.value || undefined));
     root.querySelectorAll("[data-media]").forEach((button) => button.addEventListener("click", () => this._setMedia(button.dataset.media, !this._mediaOn(button.dataset.media))));
+    // billing_period: { start, months } of the card, or of gas or water.
+    root.querySelectorAll("[data-billing]").forEach((input) => input.addEventListener("change", (e) => {
+      const kind = input.dataset.billingKind;
+      const holder = kind ? (this._config[kind] && typeof this._config[kind] === "object" ? this._config[kind] : {}) : this._config;
+      const current = { ...(holder.billing_period && typeof holder.billing_period === "object" ? holder.billing_period : {}) };
+      if (input.dataset.billing === "start") current.start = e.target.value || undefined;
+      else current.months = Number(e.target.value) > 1 ? Number(e.target.value) : undefined;
+      for (const key of Object.keys(current)) if (current[key] === undefined) delete current[key];
+      const next = Object.keys(current).length ? current : undefined;
+      if (kind) this._setIn(kind, "billing_period", next);
+      else this._set("billing_period", next);
+      // The period now under the fields, and the billing tab among the periods.
+      this._render();
+    }));
     root.querySelectorAll("[data-ut-price]").forEach((input) => input.addEventListener("change", (e) => {
       const value = Number.parseFloat(e.target.value);
       this._setIn(input.dataset.utPrice, "price", Number.isFinite(value) && value >= 0 ? value : undefined);
@@ -1569,7 +1609,7 @@ class SolarFlowCardEditor extends HTMLElement {
       const picked = [...root.querySelectorAll("[data-period-tab]")].filter((el) => el.checked).map((el) => el.dataset.periodTab);
       if (!picked.length) { input.checked = true; return; }
       const next = { ...this._config };
-      if (picked.join() === DEFAULT_PERIODS.join()) delete next.periods;
+      if (picked.join() === periodList({ ...this._config, periods: undefined }).join()) delete next.periods;
       else next.periods = picked;
       if (next.period && !picked.includes(next.period)) delete next.period;
       this._emit(next);

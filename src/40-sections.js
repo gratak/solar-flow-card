@@ -28,6 +28,7 @@ function periodLabels(t) {
     "7d": ["7D", t.period7d],
     month: [t.periodMonthShort, t.periodMonth],
     last_month: [t.periodLastMonthShort, t.periodLastMonth],
+    billing: [t.periodBillingShort, t.periodBilling],
     year: [t.periodYearShort, t.periodYear],
     all: [t.periodAllShort, t.periodAll],
   };
@@ -280,8 +281,16 @@ function pvHoursHtml(m) {
       </div>`;
 }
 
+// What the columns show: the power now, the energy today (this week, the
+// billing period) and what it cost.
+function consumersHint(c, t) {
+  if (!c.range || c.range === "today") return c.costs ? t.consumersHintCost : t.consumersHint;
+  const period = c.range === "week" ? t.consumerRangeWeekLong : t.consumerRangeBillingLong;
+  return fill(c.costs ? t.consumersHintPeriodCost : t.consumersHintPeriod, { period });
+}
+
 // Consumers: each device's power now as a bar against the home's load, its
-// energy today, and what is left as "other".
+// energy today (this week, the billing period), and what is left as "other".
 function consumersHtml(m) {
   const c = m.consumers;
   if (!c) return "";
@@ -308,8 +317,13 @@ function consumersHtml(m) {
     <section class="sfc-section sfc-consumers">
       <div class="sfc-head">
         <div><span class="sfc-kicker">${MINI_ICONS.bolt}</span><h3>${escapeHtml(t.consumersTitle)}</h3></div>
-        ${c.counted ? `<span class="sfc-hint">${escapeHtml(c.costs ? t.consumersHintCost : t.consumersHint)}</span>` : ""}
+        ${c.counted ? `<span class="sfc-hint">${escapeHtml(consumersHint(c, t))}</span>` : ""}
       </div>
+      ${c.counted && c.ranges?.length > 1 ? `
+      <div class="sfc-tabs sfc-cons-tabs" role="radiogroup" aria-label="${escapeHtml(t.consumersTitle)}">
+        ${c.ranges.map((range) => `<button type="button" role="radio" class="sfc-tab ${range === c.range ? "on" : ""}" aria-checked="${range === c.range}"
+          data-consumer-range="${range}">${escapeHtml({ today: t.consumerRangeToday, week: t.consumerRangeWeek, billing: t.consumerRangeBilling }[range])}</button>`).join("")}
+      </div>` : ""}
       <div class="sfc-cons-list ${c.powered ? "" : "no-power"} ${c.counted ? "" : "no-energy"}">
         ${c.items.map((item) => row(item, item.nested ? "nested" : "")).join("")}
         ${c.other ? row({ ...c.other, name: t.consumersOther }, "other") : ""}
@@ -953,10 +967,13 @@ function energyChartHtml(data, t, locale, hidden) {
   for (let v = 0; v <= top + step / 2; v += step) ticks.push(v);
   const label = (start, i) => {
     if (spec.period === "3d" || spec.period === "7d") return start.toLocaleDateString(locale, { weekday: "short" });
-    if (spec.period === "month" || spec.period === "last_month") {
+    if (spec.period === "month" || spec.period === "last_month" || (spec.period === "billing" && buckets.length <= 62)) {
       const day = start.getDate();
-      return day === 1 || day % 5 === 0 ? String(day) : "";
+      // A billing period across months: the first of a month by its name.
+      if (spec.period === "billing" && (i === 0 || day === 1)) return start.toLocaleDateString(locale, { day: "numeric", month: "short" });
+      return day === 1 || (day % 5 === 0 && (spec.period !== "billing" || day < 30)) ? String(day) : "";
     }
+    if (spec.period === "billing") return start.getDate() === 1 || i === 0 ? start.toLocaleDateString(locale, { month: "short" }) : "";
     if (buckets.length <= 12 || start.getMonth() % 3 === 0) {
       return start.getMonth() === 0 || i === 0
         ? start.toLocaleDateString(locale, { month: "short", year: "2-digit" })
