@@ -201,13 +201,15 @@ function utilityAmount(u, value, locale, digits = u.digits) {
 // The tabs at the top of the card: Electricity | Gas | Water.
 function utilityTabsHtml(m) {
   const list = m.utilities;
-  if (!list?.length) return "";
+  // Without electricity (`electricity: false`) the tabs are gas and water
+  // alone: none for one of them.
+  if (!list?.length || (m.electricity === false && list.length < 2)) return "";
   const { t } = m;
   const tab = (id, label) => `
     <button type="button" role="radio" class="sfc-tab ${m.utility === id ? "on" : ""}" aria-checked="${m.utility === id}" data-utility="${id}">${escapeHtml(label)}</button>`;
   return `
     <div class="sfc-tabs sfc-utiltabs" role="radiogroup" aria-label="${escapeHtml(t.utilities)}">
-      ${tab("energy", t.utilityEnergy)}${list.map((u) => tab(u.kind, t[`utility_${u.kind}`])).join("")}
+      ${m.electricity === false ? "" : tab("energy", t.utilityEnergy)}${list.map((u) => tab(u.kind, t[`utility_${u.kind}`])).join("")}
     </div>`;
 }
 

@@ -476,6 +476,43 @@ class SolarFlowCard extends HTMLElement {
     consumers.costs = true;
   }
 
+  // A card without electricity: the gas and water pages alone, with tabs
+  // between them when there are both.
+  _renderUtilitiesOnly(config, prefs, language, t) {
+    const theme = config.theme;
+    const now = new Date();
+    const utilities = utilitySources(prefs?.data, config, this._hass);
+    const shown = utilities.find((u) => u.kind === this._utility) || utilities[0] || null;
+    let page = null;
+    if (shown) {
+      const entry = typeof this._hass.callWS === "function"
+        ? this._fetch(`utility|${shown.kind}|${[...shown.meters, ...shown.costs].join("+")}|${JSON.stringify(shown.units)}`, 5 * 60000, () => loadUtility(this._hass, shown))
+        : { data: null };
+      page = utilityModel(shown, entry.data, this._hass, this._utilityPeriod, now);
+    }
+    // The Energy dashboard's meters come with its settings: wait for them.
+    const waiting = !shown && Boolean(prefs?.loading);
+    const signature = JSON.stringify(["utilities", language, config, darkMode(config, this._hass), utilities.map((u) => u.kind), waiting,
+      page && [page.kind, page.period, page.loading, page.hours?.map((v) => (isNum(v) ? Math.round(v * 1000) : null)), page.total, page.meter, page.price], Math.floor(now.getTime() / 60000)]);
+    if (signature === this._signature) return;
+    this._signature = signature;
+    const css = BASE_CSS + THEME_CSS[theme] + UTILITY_CSS + FIT_CSS + colorCss(config);
+    const classes = ["sfc", `theme-${theme}`, darkMode(config, this._hass) && "dark", config.animation === false && "no-anim", config.background === "glass" && "glass", "utility"].filter(Boolean).join(" ");
+    if (!page) {
+      this._paint(css, classes, waiting ? `<div class="sfc-empty"><p>${escapeHtml(t.chartLoading)}</p></div>`
+        : `<div class="sfc-empty"><h2>${escapeHtml(t.noUtilities)}</h2><p>${escapeHtml(t.noUtilitiesHelp)}</p></div>`);
+      return;
+    }
+    const model = {
+      t, locale: t.locale, now, theme, dark: darkMode(config, this._hass), name: config.title || "",
+      config: { ...config, collapsible: config.collapsible === true }, utilities, utility: shown.kind, electricity: false,
+    };
+    if (!this._paint(css, classes, utilityTabsHtml(model) + renderUtility(model, page))) return;
+    this._syncAnimations();
+    this._wire(model);
+    this._fitWords();
+  }
+
   // Payback: the savings for all time, whatever period is shown.
   _payback(resolved, today) {
     const setup = paybackConfig(this._config);
@@ -667,6 +704,8 @@ class SolarFlowCard extends HTMLElement {
       const theme = config.theme;
       ensureThemeFonts(config);
       setTimeZone(config, this._hass);
+      // `electricity: false`: a card for gas and water only.
+      if (config.electricity === false) return this._renderUtilitiesOnly(config, prefs, language, t);
       const resolved = resolveEntities(this._hass, config);
       if (!hasAnyEntity(resolved)) {
         const signature = `empty|${language}|${theme}`;
