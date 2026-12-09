@@ -38,7 +38,7 @@
  * Built from src/*.js by scripts/build.mjs. Edit the sources, not this file.
  */
 (() => {
-const CARD_VERSION = "2.4.0-beta.7";
+const CARD_VERSION = "2.4.0-beta.8";
 // The card's type is custom:home-energy-hub since 2.0.0. The old name stays
 // registered so dashboards with custom:solar-flow-card keep working.
 const CARD_TAG = "home-energy-hub";
@@ -398,7 +398,7 @@ const TRANSLATIONS = {
     "editorRenamed": "This card is now called Home Energy Hub. Its type changes from custom:solar-flow-card to custom:home-energy-hub with your next change here; the old type keeps working too.",
     "wizardOpen": "Quick start",
     "wizardAsk": "How do you want to set up the card?",
-    "wizardAskNote": "The quick start finds your sensors and asks three questions. You can also set every option yourself, and open the quick start later from the top of the editor.",
+    "wizardAskNote": "The quick start finds your sensors and asks a few questions. You can also set every option yourself, and open the quick start later from the top of the editor.",
     "wizardAskYes": "Quick start",
     "wizardAskNo": "Set up myself",
     "wizardStepOf": "Step {n} of {total}",
@@ -1070,7 +1070,7 @@ const TRANSLATIONS = {
     "editorRenamed": "Diese Karte heißt jetzt Home Energy Hub. Mit deiner nächsten Änderung hier wird ihr Typ von custom:solar-flow-card zu custom:home-energy-hub; der alte Typ funktioniert weiterhin.",
     "wizardOpen": "Schnellstart",
     "wizardAsk": "Wie möchtest du die Karte einrichten?",
-    "wizardAskNote": "Der Schnellstart findet deine Sensoren und stellt drei Fragen. Du kannst auch alles selbst einstellen und den Schnellstart später oben im Editor öffnen.",
+    "wizardAskNote": "Der Schnellstart findet deine Sensoren und stellt ein paar Fragen. Du kannst auch alles selbst einstellen und den Schnellstart später oben im Editor öffnen.",
     "wizardAskYes": "Schnellstart",
     "wizardAskNo": "Selbst einrichten",
     "wizardStepOf": "Schritt {n} von {total}",
@@ -1742,7 +1742,7 @@ const TRANSLATIONS = {
     "editorRenamed": "Esta tarjeta ahora se llama Home Energy Hub. Su tipo cambia de custom:solar-flow-card a custom:home-energy-hub con tu próximo cambio aquí; el tipo antiguo también sigue funcionando.",
     "wizardOpen": "Inicio rápido",
     "wizardAsk": "¿Cómo quieres configurar la tarjeta?",
-    "wizardAskNote": "El inicio rápido encuentra tus sensores y te hace tres preguntas. También puedes ajustar cada opción por tu cuenta y abrir el inicio rápido más tarde desde la parte superior del editor.",
+    "wizardAskNote": "El inicio rápido encuentra tus sensores y te hace unas pocas preguntas. También puedes ajustar cada opción por tu cuenta y abrir el inicio rápido más tarde desde la parte superior del editor.",
     "wizardAskYes": "Inicio rápido",
     "wizardAskNo": "Configurar a mano",
     "wizardStepOf": "Paso {n} de {total}",
@@ -2414,7 +2414,7 @@ const TRANSLATIONS = {
     "editorRenamed": "Cette carte s'appelle désormais Home Energy Hub. Son type passe de custom:solar-flow-card à custom:home-energy-hub lors de votre prochaine modification ici ; l'ancien type continue aussi de fonctionner.",
     "wizardOpen": "Démarrage rapide",
     "wizardAsk": "Comment voulez-vous configurer la carte ?",
-    "wizardAskNote": "Le démarrage rapide trouve vos capteurs et pose trois questions. Vous pouvez aussi tout régler vous-même et ouvrir le démarrage rapide plus tard en haut de l'éditeur.",
+    "wizardAskNote": "Le démarrage rapide trouve vos capteurs et pose quelques questions. Vous pouvez aussi tout régler vous-même et ouvrir le démarrage rapide plus tard en haut de l'éditeur.",
     "wizardAskYes": "Démarrage rapide",
     "wizardAskNo": "Je configure moi-même",
     "wizardStepOf": "Étape {n} sur {total}",
@@ -3086,7 +3086,7 @@ const TRANSLATIONS = {
     "editorRenamed": "La scheda ora si chiama Home Energy Hub. Al prossimo aggiornamento il tipo passerà da custom:solar-flow-card a custom:home-energy-hub; il vecchio tipo continuerà a funzionare.",
     "wizardOpen": "Configurazione rapida",
     "wizardAsk": "Come vuoi configurare la scheda?",
-    "wizardAskNote": "La configurazione rapida trova i sensori e ti pone tre domande. Puoi anche impostare tutte le opzioni manualmente e riaprirla in seguito dalla parte superiore dell'editor.",
+    "wizardAskNote": "La configurazione rapida trova i sensori e ti pone alcune domande. Puoi anche impostare tutte le opzioni manualmente e riaprirla in seguito dalla parte superiore dell'editor.",
     "wizardAskYes": "Configurazione rapida",
     "wizardAskNo": "Configura manualmente",
     "wizardStepOf": "Passaggio {n} di {total}",
@@ -3758,7 +3758,7 @@ const TRANSLATIONS = {
     "editorRenamed": "Deze kaart heet nu Home Energy Hub. Bij je volgende wijziging hier verandert het type van custom:solar-flow-card naar custom:home-energy-hub; het oude type blijft ook werken.",
     "wizardOpen": "Snelle start",
     "wizardAsk": "Hoe wil je de kaart instellen?",
-    "wizardAskNote": "De snelle start zoekt je sensoren en stelt drie vragen. Je kunt ook alles zelf instellen en de snelle start later bovenaan de editor openen.",
+    "wizardAskNote": "De snelle start zoekt je sensoren en stelt een paar vragen. Je kunt ook alles zelf instellen en de snelle start later bovenaan de editor openen.",
     "wizardAskYes": "Snelle start",
     "wizardAskNo": "Zelf instellen",
     "wizardStepOf": "Stap {n} van {total}",
@@ -4430,7 +4430,7 @@ const TRANSLATIONS = {
     "editorRenamed": "Ta karta nazywa się teraz Home Energy Hub. Przy następnej zmianie tutaj jej typ zmieni się z custom:solar-flow-card na custom:home-energy-hub; stary typ też dalej działa.",
     "wizardOpen": "Szybki start",
     "wizardAsk": "Jak chcesz ustawić kartę?",
-    "wizardAskNote": "Szybki start sam znajdzie czujniki i zada trzy pytania. Możesz też ustawić wszystko samodzielnie, a szybki start otworzyć później z góry edytora.",
+    "wizardAskNote": "Szybki start sam znajdzie czujniki i zada kilka pytań. Możesz też ustawić wszystko samodzielnie, a szybki start otworzyć później z góry edytora.",
     "wizardAskYes": "Szybki start",
     "wizardAskNo": "Ustawię sam",
     "wizardStepOf": "Krok {n} z {total}",
@@ -5102,7 +5102,7 @@ const TRANSLATIONS = {
     "editorRenamed": "Este cartão agora chama-se Home Energy Hub. O seu tipo muda de custom:solar-flow-card para custom:home-energy-hub com a próxima alteração aqui; o tipo antigo continua a funcionar.",
     "wizardOpen": "Início rápido",
     "wizardAsk": "Como quer configurar o cartão?",
-    "wizardAskNote": "O início rápido encontra os seus sensores e faz três perguntas. Também pode configurar tudo sozinho e abrir o início rápido mais tarde no topo do editor.",
+    "wizardAskNote": "O início rápido encontra os seus sensores e faz algumas perguntas. Também pode configurar tudo sozinho e abrir o início rápido mais tarde no topo do editor.",
     "wizardAskYes": "Início rápido",
     "wizardAskNo": "Configurar eu mesmo",
     "wizardStepOf": "Passo {n} de {total}",
