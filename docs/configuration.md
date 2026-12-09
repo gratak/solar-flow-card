@@ -99,7 +99,7 @@ inverter_details:
   - sensor.inverter_device_status
 ```
 
-Without any of these (and without DeyeCloud) the card shows no inverter details and no link to them.
+Without any of these (and without DeyeCloud) the card shows no inverter details and no link to them. With DeyeCloud, these show above DeyeCloud's own inverter readings. When the solar power comes from another integration (for example Deye local, with DeyeCloud installed too), DeyeCloud's readings are left out, so the same inverter is not shown twice; a DeyeCloud reading you want to keep can be added to `inverter_details:`.
 
 ## Helpers
 
