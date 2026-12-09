@@ -1551,9 +1551,17 @@ function gridReadingMeaning(key, unit) {
   return { id: `${load ? "load" : "grid"}-${phase}`, kind: load ? "loadVoltage" : "voltage", phase, order: (load ? 3 : 0) + phase };
 }
 
+// DeyeCloud's inverter readings are added beside the card's own only while
+// the card's solar power comes from DeyeCloud. With both integrations
+// installed and the solar read from the other one (Deye local), they would
+// repeat the same inverter (#205).
 function inverterReadings(resolved, hass, config = {}) {
   const own = configuredInverter(hass, config);
-  return own ? [own, ...deyeInverterReadings(resolved)] : deyeInverterReadings(resolved);
+  if (!own) return deyeInverterReadings(resolved);
+  const solar = resolved.live?.solar;
+  const ids = solar ? solar.entityIds || [solar.entityId] : [];
+  const fromDeye = ids.some((id) => resolved.candidates.some(([entityId]) => entityId === id));
+  return fromDeye ? [own, ...deyeInverterReadings(resolved)] : [own];
 }
 
 function deyeInverterReadings(resolved) {

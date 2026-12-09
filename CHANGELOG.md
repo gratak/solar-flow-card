@@ -1,5 +1,9 @@
 # Changelog
 
+## 2.4.0-beta.7
+
+- **Inverter details without a second copy from DeyeCloud** (#205): with the DeyeCloud integration installed beside another one (such as Deye local) and the card's solar power and inverter readings (the PV string sensors or `inverter_details:`) from the other one, DeyeCloud's readings of the same inverter are no longer added below them. Cards that read the solar power from DeyeCloud show both as before.
+
 ## 2.4.0-beta.6
 
 - **Electricity, gas, water: chosen at the top of the editor.** The chips **⚡ Electricity · 🔥 Gas · 💧 Water** at the top of the editor choose what the card shows; each one chosen gets a tab on the card and its own settings below (gas and water from the Energy dashboard are chosen by themselves). Gas and water each have their own group with the meter and the price.

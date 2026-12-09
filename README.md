@@ -206,7 +206,7 @@ A font installed on your device is used too, with neither option.
 | `show_forecast` | `true` | Battery forecast (needs `battery_capacity`). |
 | `show_system` | `true` | Installation: phases, inverter load, battery temperature/voltage/current, generator (shown when the data exists). |
 | `show_panels` | `true` | Optimizer / panel tiles (shown only when panel data exists). |
-| `inverter_details` | – | Any sensors to show in the Inverter details, e.g. the temperature or status of an inverter that is not DeyeCloud. See the [configuration guide](docs/configuration.md#installation-section-all-optional). |
+| `inverter_details` | – | Any sensors to show in the Inverter details, e.g. the temperature or status of an inverter that is not DeyeCloud. When the solar power is not from DeyeCloud, they replace DeyeCloud's inverter readings. See the [configuration guide](docs/configuration.md#installation-section-all-optional). |
 | `virtual_storage` | – | Virtual storage with hourly net balancing, see [below](#virtual-storage-hourly-net-balancing). |
 | `pv_forecast` | – | PV production forecast from Solcast, Forecast.Solar or similar sensors, see [below](#pv-production-forecast). |
 | `sections` | all | Which parts the card shows and in what order, see [Choosing and ordering sections](#choosing-and-ordering-sections). |
