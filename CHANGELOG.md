@@ -1,5 +1,9 @@
 # Changelog
 
+## 2.4.0-beta.10
+
+- **Your own house picture in the Schematic** (#163): `house_image: /local/house.webp` shows your house (or your whole plot) in place of the built-in home tile, optionally with `house_image_night:` (otherwise the day picture is dimmed at night). The flow lines end at the picture's edges, the values stay where they are. In the editor under Appearance when the Schematic theme is chosen.
+
 ## 2.4.0-beta.9
 
 - **Billing period**: set your billing period as on the bills (`billing_period: { start, months }`, the first day of a period and how many months each runs; in the editor under Prices and billing). It is then used across the card:
