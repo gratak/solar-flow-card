@@ -334,7 +334,7 @@
   "editorRenamed": "Deze kaart heet nu Home Energy Hub. Bij je volgende wijziging hier verandert het type van custom:solar-flow-card naar custom:home-energy-hub; het oude type blijft ook werken.",
   "wizardOpen": "Snelle start",
   "wizardAsk": "Hoe wil je de kaart instellen?",
-  "wizardAskNote": "De snelle start zoekt je sensoren en stelt drie vragen. Je kunt ook alles zelf instellen en de snelle start later bovenaan de editor openen.",
+  "wizardAskNote": "De snelle start zoekt je sensoren en stelt een paar vragen. Je kunt ook alles zelf instellen en de snelle start later bovenaan de editor openen.",
   "wizardAskYes": "Snelle start",
   "wizardAskNo": "Zelf instellen",
   "wizardStepOf": "Stap {n} van {total}",

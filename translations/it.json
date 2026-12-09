@@ -334,7 +334,7 @@
   "editorRenamed": "La scheda ora si chiama Home Energy Hub. Al prossimo aggiornamento il tipo passerà da custom:solar-flow-card a custom:home-energy-hub; il vecchio tipo continuerà a funzionare.",
   "wizardOpen": "Configurazione rapida",
   "wizardAsk": "Come vuoi configurare la scheda?",
-  "wizardAskNote": "La configurazione rapida trova i sensori e ti pone tre domande. Puoi anche impostare tutte le opzioni manualmente e riaprirla in seguito dalla parte superiore dell'editor.",
+  "wizardAskNote": "La configurazione rapida trova i sensori e ti pone alcune domande. Puoi anche impostare tutte le opzioni manualmente e riaprirla in seguito dalla parte superiore dell'editor.",
   "wizardAskYes": "Configurazione rapida",
   "wizardAskNo": "Configura manualmente",
   "wizardStepOf": "Passaggio {n} di {total}",

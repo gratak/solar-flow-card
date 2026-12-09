@@ -1,5 +1,9 @@
 # Changelog
 
+## 2.4.0-beta.8
+
+- The editor's first screen no longer says the quick start asks three questions: it asks a few, depending on what you follow (electricity, gas, water).
+
 ## 2.4.0-beta.7
 
 - **Inverter details without a second copy from DeyeCloud** (#205): with the DeyeCloud integration installed beside another one (such as Deye local) and the card's solar power and inverter readings (the PV string sensors or `inverter_details:`) from the other one, DeyeCloud's readings of the same inverter are no longer added below them. Cards that read the solar power from DeyeCloud show both as before.
