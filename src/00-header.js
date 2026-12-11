@@ -37,7 +37,7 @@
  *
  * Built from src/*.js by scripts/build.mjs. Edit the sources, not this file.
  */
-const CARD_VERSION = "2.4.0-beta.12";
+const CARD_VERSION = "2.4.0-beta.13";
 // The card's type is custom:home-energy-hub since 2.0.0. The old name stays
 // registered so dashboards with custom:solar-flow-card keep working.
 const CARD_TAG = "home-energy-hub";
@@ -73,19 +73,26 @@ function billingSetting(value) {
   const start = new Date(Number(match[1]), Number(match[2]) - 1, Number(match[3]));
   if (Number.isNaN(start.getTime()) || start.getDate() !== Number(match[3])) return null;
   const months = Math.round(Number(value.months ?? 1));
-  return { start, months: Number.isFinite(months) && months >= 1 && months <= 24 ? months : 1 };
+  // from_month_end: every period starts as many days before the end of its
+  // month as the first one (the 19th of November, 11 days before the end,
+  // then the 20th of December and the 17th of February).
+  const fromEnd = value.from_month_end === true;
+  const toEnd = new Date(start.getFullYear(), start.getMonth() + 1, 0).getDate() - start.getDate();
+  return { start, months: Number.isFinite(months) && months >= 1 && months <= 24 ? months : 1, fromEnd, toEnd };
 }
 
 // The billing period that holds `now`, or `back` periods before it:
 // { start, end } (end: when the next one starts). A start on the 31st falls
-// on the last day of shorter months.
+// on the last day of shorter months; with from_month_end, the same number of
+// days before the end of each month.
 function billingSpan(value, now = new Date(), back = 0) {
   const b = billingSetting(value);
   if (!b) return null;
   const at = (n) => {
     const year = b.start.getFullYear();
     const month = b.start.getMonth() + n * b.months;
-    return new Date(year, month, Math.min(b.start.getDate(), new Date(year, month + 1, 0).getDate()));
+    const last = new Date(year, month + 1, 0).getDate();
+    return new Date(year, month, b.fromEnd ? Math.max(1, last - b.toEnd) : Math.min(b.start.getDate(), last));
   };
   let n = Math.floor(((now.getFullYear() - b.start.getFullYear()) * 12 + now.getMonth() - b.start.getMonth()) / b.months);
   while (at(n) > now) n -= 1;
