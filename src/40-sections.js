@@ -402,6 +402,31 @@ function consumerPopupHtml(p, t, locale, currency) {
     const legend = p.real ? `<div class="sfc-pop-legend"><span class="grid">${escapeHtml(t.popupLegendGrid)}</span><span class="own">${escapeHtml(t.popupLegendOwn)}</span></div>` : "";
     const standby = p.standby ? `<p class="sfc-pop-note sfc-pop-standby">${escapeHtml(fill(isNum(p.standby.costYear) ? t.popupStandby : t.popupStandbyNoCost, {
       power: p.standby.watts < 9.95 ? `${formatNumber(p.standby.watts, locale, 1)} W` : formatPower(p.standby.watts, locale), kwh: energy(p.standby.kwhYear), cost: isNum(p.standby.costYear) ? money(p.standby.costYear) : "" }))}</p>` : "";
+    // Runs (`cycles: true`): how many, on average, the last ones, an odd one.
+    let cycles = "";
+    const c = p.cycles;
+    if (c?.loading) {
+      cycles = `<div class="sfc-pop-cycles"><h4>${escapeHtml(t.popupCyclesTitle)}</h4><p class="sfc-pop-note">${escapeHtml(t.chartLoading)}</p></div>`;
+    } else if (c) {
+      const length = (minutes) => formatDuration(minutes / 60, t);
+      const started = (at) => {
+        const d = new Date(at);
+        return `${d.toDateString() === new Date().toDateString() ? t.consumerRangeToday : day(d, { weekday: "short", day: "numeric", month: "short" })}, ${formatClock(d, locale)}`;
+      };
+      const line = (r) => `<li class="${r.flag || ""}"><span>${escapeHtml(started(r.start))}</span><span>${escapeHtml(length(r.minutes))}</span><span>${escapeHtml(energy(r.kwh))}${r.approx ? "*" : ""}</span>${isNum(r.cost) ? `<span>${escapeHtml(money(r.cost))}</span>` : "<span></span>"}</li>`;
+      const avg = isNum(c.kwh) ? tile("", energy(c.kwh), t.popupCycleAverage, [isNum(c.cost) ? money(c.cost) : "", isNum(c.minutes) ? length(c.minutes) : ""].filter(Boolean).join(" · ")) : "";
+      const odd = c.odd ? `<p class="sfc-pop-warn">${escapeHtml(fill(c.odd.flag === "low" ? t.popupCycleLow : t.popupCycleHigh, { when: started(c.odd.start), kwh: energy(c.odd.kwh), usual: energy(c.odd.usual) }))}</p>` : "";
+      cycles = `
+      <div class="sfc-pop-cycles">
+        <h4>${escapeHtml(t.popupCyclesTitle)}</h4>
+        ${c.running ? `<p class="sfc-pop-run">${escapeHtml(fill(t.popupCycleRunning, { time: formatClock(new Date(c.running.start), locale), duration: length(c.running.minutes), kwh: energy(c.running.kwh) }))}</p>` : ""}
+        ${odd}
+        <div class="sfc-pop-tiles">${tile("", String(c.count), t.popupCycleCount)}${avg}</div>
+        ${c.list.length ? `<ul class="sfc-pop-runs">${c.list.map(line).join("")}</ul>` : `<p class="sfc-pop-note">${escapeHtml(t.popupCyclesNone)}</p>`}
+        ${c.last ? `<p class="sfc-pop-note">${escapeHtml(fill(t.popupCycleLast, { when: started(c.last.start), duration: length(c.last.minutes), kwh: energy(c.last.kwh) }))}</p>` : ""}
+        ${c.approx ? `<p class="sfc-pop-note">${escapeHtml(t.popupCyclesApprox)}</p>` : ""}
+      </div>`;
+    }
     body = `
       <div class="sfc-pop-tiles">${tiles}</div>
       <div class="sfc-pop-chart">
@@ -410,6 +435,7 @@ function consumerPopupHtml(p, t, locale, currency) {
         ${legend}
         <p class="sfc-pop-barinfo">${escapeHtml(picked ? info(picked) : t.popupBarHint)}</p>
       </div>
+      ${cycles}
       ${standby}`;
   }
   return `

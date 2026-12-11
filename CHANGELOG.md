@@ -1,5 +1,9 @@
 # Changelog
 
+## 2.4.0-beta.12
+
+- **Cycles of a consumer**: `cycles: true` on a consumer (a dishwasher, a washing machine; in the editor for each consumer) counts its cycles in its pop-up: how many ran in the range, their average energy, cost and length, the last five with what each cost, the cycle running now, and a warning when a cycle used under half (or over 1.8 times) the usual energy, such as a dishwasher that did not heat. A cycle runs while the device draws more than `cycle_threshold` watts (5) and pauses shorter than `cycle_gap` minutes (20) do not end it. From the 5-minute statistics (about the last 10 days), older cycles approximately from the hourly ones.
+
 ## 2.4.0-beta.11
 
 - **A pop-up for each consumer**: a tap on a consumer (also on Other) opens a pop-up instead of the sensor's details: its power now, and for **Today · 7D · 30D · Billing** its energy (against as long a stretch before), what it cost, how much came from your own energy, its share of the home's use and its average per day, with the hours or days as bars split into grid and own energy (a tap on a bar shows it). Below, its standby power and what it costs a year. A hold on the consumer, or the ⓘ in the pop-up, opens the sensor; `consumer_tap: more-info` brings back the old tap.

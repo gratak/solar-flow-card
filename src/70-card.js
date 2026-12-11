@@ -605,8 +605,10 @@ class SolarFlowCard extends HTMLElement {
       }
     }
     const price = costing ? costing.price("import", null) : null;
+    const cycles = !other && item.cycles ? this._cycleModel(item, hours, costing, start, now) : null;
     return {
       ...base,
+      cycles,
       energy,
       change: prev > 0.01 ? ((energy - prev) / prev) * 100 : null,
       cost,
@@ -616,6 +618,59 @@ class SolarFlowCard extends HTMLElement {
       daily,
       bars,
       standby: !other && isNum(standby) && standby >= 0.3 ? { watts: standby, kwhYear: standby * 8.76, costYear: isNum(price) ? standby * 8.76 * price : null } : null,
+    };
+  }
+
+  // A device's runs (`cycles: true`): from its 5-minute statistics (about
+  // the last 10 days), before them from the hourly ones (approximately).
+  // How many ran in the range, their average energy, cost and length, the
+  // last ones with what each cost, the one running, and a run that used far
+  // less (under half) or far more (over 1.8 times) than the median of the
+  // others, once there are 3 others to compare with.
+  _cycleModel(item, hours, costing, start, now) {
+    const entry = this._fetch(`short-term|${item.power || ""}|${item.energy || ""}`, 5 * 60000, () => loadShortTerm(this._hass, item));
+    if (!entry.data) return { loading: true };
+    const st = entry.data;
+    const from = st.from ?? now;
+    const slots = [];
+    for (const [at, kwh] of [...hours].sort((a, b) => a[0] - b[0])) if (at + 3600000 <= from) slots.push({ at, minutes: 60, watts: kwh * 1000, kwh });
+    const fives = [...new Set([...(st.power?.keys() || []), ...(st.energy?.keys() || [])])].sort((a, b) => a - b);
+    for (const at of fives) {
+      const watts = st.power?.has(at) ? st.power.get(at) : (st.energy.get(at) || 0) * 12000;
+      const kwh = st.energy?.has(at) ? st.energy.get(at) : watts / 12000;
+      slots.push({ at, minutes: 5, watts, kwh: Math.max(0, kwh) });
+    }
+    const all = detectCycles(slots, item.cycles, now);
+    const done = all.filter((c) => !c.running);
+    const running = all.find((c) => c.running) || null;
+    const median = (values) => {
+      const v = [...values].sort((a, b) => a - b);
+      return v.length % 2 ? v[(v.length - 1) / 2] : (v[v.length / 2 - 1] + v[v.length / 2]) / 2;
+    };
+    const describe = (c) => {
+      const others = done.filter((o) => o !== c).map((o) => o.kwh);
+      const usual = others.length >= 3 ? median(others) : null;
+      const ratio = usual ? c.kwh / usual : null;
+      return {
+        start: c.start, minutes: (c.end - c.start) / 60000, kwh: c.kwh, approx: c.approx,
+        cost: costing && c.start >= start ? costing.costOf(c.hours).cost : null,
+        usual, flag: !isNum(ratio) ? null : ratio < 0.5 ? "low" : ratio > 1.8 ? "high" : null,
+      };
+    };
+    const inRange = done.filter((c) => c.start >= start).map(describe);
+    const mean = (key) => (inRange.length && inRange.every((c) => isNum(c[key])) ? inRange.reduce((sum, c) => sum + c[key], 0) / inRange.length : null);
+    const last = done.length ? describe(done[done.length - 1]) : null;
+    return {
+      count: inRange.length,
+      kwh: mean("kwh"),
+      minutes: mean("minutes"),
+      cost: mean("cost"),
+      list: inRange.slice(-5).reverse(),
+      last: last && !inRange.some((c) => c.start === last.start) ? last : null,
+      running: running ? { start: running.start, minutes: (now - running.start) / 60000, kwh: running.kwh } : null,
+      // The latest odd run, in the range or the last one.
+      odd: [...inRange].reverse().find((c) => c.flag) || (last?.flag ? last : null),
+      approx: inRange.some((c) => c.approx),
     };
   }
 
