@@ -833,7 +833,12 @@ class SolarFlowCardEditor extends HTMLElement {
         ["name", "text", t.editorItemName], ["power", "power", t.editorDevPower], ["soc", "soc", t.editorDevSoc],
         ["image", "text", t.editorDevImage], ["icon", "text", t.editorDevIcon],
       ])}
-      ${this._listHtml(t, "consumers", t.editorConsumers, t.editorConsumersHint, [["name", "text", t.editorItemName], ["power", "power", t.editorConsPower], ["energy", "energy", t.editorConsEnergy]])}
+      ${this._listHtml(t, "consumers", t.editorConsumers, `${t.editorConsumersHint} ${t.editorConsCyclesHint}`, [
+        ["name", "text", t.editorItemName], ["power", "power", t.editorConsPower], ["energy", "energy", t.editorConsEnergy],
+        ["cycles", "switch", t.editorConsCycles],
+        ["cycle_threshold", "number", t.editorConsCycleThreshold, (item) => item.cycles === true],
+        ["cycle_gap", "number", t.editorConsCycleGap, (item) => item.cycles === true],
+      ])}
       <div class="grid"><label><span>${escapeHtml(t.editorConsumerTap)}</span>
         <select data-select="consumer_tap">${[["", t.editorConsumerTapPopup], ["more-info", t.editorConsumerTapInfo]].map(([value, label]) => `<option value="${value}" ${(this._config.consumer_tap === "more-info" ? "more-info" : "") === value ? "selected" : ""}>${escapeHtml(label)}</option>`).join("")}</select>
       </label></div>`;
@@ -944,7 +949,9 @@ class SolarFlowCardEditor extends HTMLElement {
         <p class="hint">${escapeHtml(hint)}</p>
         ${items.map((item, i) => `
           <div class="item">
-            <div class="pickers">${fields.map(([key, type, label]) => {
+            <div class="pickers">${fields.map(([key, type, label, shown]) => {
+              // A field shown only with another one set (a cycle's threshold with `cycles`).
+              if (shown && !shown(item)) return "";
               const path = `list.${group}.${i}.${key}`;
               if (type === "text") return `<label><span>${escapeHtml(label)}</span><input type="text" data-item="${path}" value="${escapeHtml(item[key] ?? "")}" /></label>`;
               if (type === "number") return `<label><span>${escapeHtml(label)}</span><input type="number" min="0" step="0.1" inputmode="decimal" data-item="${path}" value="${escapeHtml(item[key] ?? "")}" /></label>`;

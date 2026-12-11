@@ -470,6 +470,16 @@ const BASE_CSS = `
   .sfc-pop-note { margin: 12px 0 0; font-size: 12px; color: var(--sfc-muted); }
   .sfc-pop-standby { font-weight: 700; }
   .sfc [data-consumer] { cursor: pointer; }
+  .sfc-pop-cycles { margin-top: 14px; }
+  .sfc-pop-cycles h4 { margin: 0 0 8px; font-size: 14px; }
+  .sfc-pop-run { margin: 0 0 8px; padding: 8px 10px; border-radius: 10px; font-size: 12px; font-weight: 700; background: color-mix(in srgb, var(--sfc-good) 14%, transparent); color: var(--sfc-text); }
+  .sfc-pop-warn { margin: 0 0 8px; padding: 8px 10px; border-radius: 10px; font-size: 12px; font-weight: 700; background: color-mix(in srgb, var(--sfc-bad) 14%, transparent); color: var(--sfc-text); }
+  .sfc-pop-warn::before { content: "⚠ "; color: var(--sfc-bad); }
+  .sfc-pop-runs { list-style: none; margin: 8px 0 0; padding: 0; font-size: 12px; }
+  .sfc-pop-runs li { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr) minmax(0, .9fr) minmax(0, .8fr); gap: 6px; padding: 6px 2px; border-top: 1px solid var(--sfc-border); }
+  .sfc-pop-runs li span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .sfc-pop-runs li span:not(:first-child) { text-align: right; font-weight: 700; }
+  .sfc-pop-runs li.low span:nth-child(3), .sfc-pop-runs li.high span:nth-child(3) { color: var(--sfc-bad); }
 `;
 
 // Narrow cards, after the themes' own rules: a value is never cut short and

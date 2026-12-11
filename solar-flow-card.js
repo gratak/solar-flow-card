@@ -38,7 +38,7 @@
  * Built from src/*.js by scripts/build.mjs. Edit the sources, not this file.
  */
 (() => {
-const CARD_VERSION = "2.4.0-beta.11";
+const CARD_VERSION = "2.4.0-beta.12";
 // The card's type is custom:home-energy-hub since 2.0.0. The old name stays
 // registered so dashboards with custom:solar-flow-card keep working.
 const CARD_TAG = "home-energy-hub";
@@ -453,6 +453,19 @@ const TRANSLATIONS = {
     "popupStandby": "Standby: {power} · ≈ {kwh} and {cost} a year",
     "popupStandbyNoCost": "Standby: {power} · ≈ {kwh} a year",
     "popupBillingHint": "The Billing tab appears once the billing period is set in the editor: Prices and billing.",
+    "popupCyclesTitle": "Cycles",
+    "popupCycleCount": "Cycles in this range",
+    "popupCycleAverage": "Average per cycle",
+    "popupCycleRunning": "Running since {time} · {duration} · {kwh}",
+    "popupCycleLow": "Unusually low: the cycle on {when} used {kwh}, usually {usual}. Did it heat?",
+    "popupCycleHigh": "Unusually high: the cycle on {when} used {kwh}, usually {usual}.",
+    "popupCyclesNone": "No finished cycles in this range.",
+    "popupCycleLast": "Last cycle: {when} · {duration} · {kwh}",
+    "popupCyclesApprox": "* Cycles from before about 10 days ago come from hourly data, approximately.",
+    "editorConsCycles": "Count cycles (dishwasher, washing machine)",
+    "editorConsCycleThreshold": "Running above (W, default 5)",
+    "editorConsCycleGap": "Pause that ends a cycle (min, default 20)",
+    "editorConsCyclesHint": "Cycles: the device runs while it draws more than the threshold, and shorter pauses (such as drying) do not end a cycle. The consumer's pop-up shows how many cycles ran, their average energy, cost and length, and warns of an unusual one.",
     "popupInfo": "Entity details",
     "popupClose": "Close",
     "editorConsumerTap": "Tapping a consumer",
@@ -1138,6 +1151,19 @@ const TRANSLATIONS = {
     "popupStandby": "Standby: {power} · ≈ {kwh} und {cost} pro Jahr",
     "popupStandbyNoCost": "Standby: {power} · ≈ {kwh} pro Jahr",
     "popupBillingHint": "Der Tab „Abrechnung“ erscheint, sobald im Editor der Abrechnungszeitraum eingestellt ist: Preise und Abrechnung.",
+    "popupCyclesTitle": "Zyklen",
+    "popupCycleCount": "Zyklen in diesem Zeitraum",
+    "popupCycleAverage": "Im Schnitt pro Zyklus",
+    "popupCycleRunning": "Läuft seit {time} · {duration} · {kwh}",
+    "popupCycleLow": "Ungewöhnlich wenig: Der Zyklus am {when} brauchte {kwh}, sonst {usual}. Hat er geheizt?",
+    "popupCycleHigh": "Ungewöhnlich viel: Der Zyklus am {when} brauchte {kwh}, sonst {usual}.",
+    "popupCyclesNone": "Keine abgeschlossenen Zyklen in diesem Zeitraum.",
+    "popupCycleLast": "Letzter Zyklus: {when} · {duration} · {kwh}",
+    "popupCyclesApprox": "* Zyklen von vor etwa 10 Tagen stammen aus Stundenwerten, ungefähr.",
+    "editorConsCycles": "Zyklen zählen (Spülmaschine, Waschmaschine)",
+    "editorConsCycleThreshold": "Läuft ab (W, Standard 5)",
+    "editorConsCycleGap": "Pause, die einen Zyklus beendet (min, Standard 20)",
+    "editorConsCyclesHint": "Zyklen: Das Gerät läuft, solange es mehr als die Schwelle zieht; kürzere Pausen (etwa das Trocknen) beenden keinen Zyklus. Das Fenster des Verbrauchers zeigt Anzahl, durchschnittlichen Verbrauch, Kosten und Dauer und warnt bei einem ungewöhnlichen Zyklus.",
     "popupInfo": "Entitätsdetails",
     "popupClose": "Schließen",
     "editorConsumerTap": "Tippen auf einen Verbraucher",
@@ -1889,6 +1915,19 @@ const TRANSLATIONS = {
     "popupStandby": "En espera: {power} · ≈ {kwh} y {cost} al año",
     "popupStandbyNoCost": "En espera: {power} · ≈ {kwh} al año",
     "popupBillingHint": "La pestaña Periodo aparece cuando se configura el periodo de facturación en el editor: Precios y facturación.",
+    "popupCyclesTitle": "Ciclos",
+    "popupCycleCount": "Ciclos en este periodo",
+    "popupCycleAverage": "Media por ciclo",
+    "popupCycleRunning": "En marcha desde {time} · {duration} · {kwh}",
+    "popupCycleLow": "Inusualmente bajo: el ciclo del {when} consumió {kwh}, normalmente {usual}. ¿Calentó?",
+    "popupCycleHigh": "Inusualmente alto: el ciclo del {when} consumió {kwh}, normalmente {usual}.",
+    "popupCyclesNone": "No hay ciclos terminados en este periodo.",
+    "popupCycleLast": "Último ciclo: {when} · {duration} · {kwh}",
+    "popupCyclesApprox": "* Los ciclos de hace más de unos 10 días salen de datos horarios, de forma aproximada.",
+    "editorConsCycles": "Contar ciclos (lavavajillas, lavadora)",
+    "editorConsCycleThreshold": "En marcha por encima de (W, 5 por defecto)",
+    "editorConsCycleGap": "Pausa que termina un ciclo (min, 20 por defecto)",
+    "editorConsCyclesHint": "Ciclos: el aparato funciona mientras consume más que el umbral, y las pausas más cortas (como el secado) no terminan el ciclo. La ventana del consumidor muestra cuántos ciclos hubo, su consumo, coste y duración medios, y avisa de un ciclo inusual.",
     "popupInfo": "Detalles de la entidad",
     "popupClose": "Cerrar",
     "editorConsumerTap": "Al tocar un consumidor",
@@ -2607,6 +2646,19 @@ const TRANSLATIONS = {
     "popupStandby": "Veille : {power} · ≈ {kwh} et {cost} par an",
     "popupStandbyNoCost": "Veille : {power} · ≈ {kwh} par an",
     "popupBillingHint": "L'onglet Période apparaît une fois la période de facturation définie dans l'éditeur : Prix et facturation.",
+    "popupCyclesTitle": "Cycles",
+    "popupCycleCount": "Cycles sur la période",
+    "popupCycleAverage": "Moyenne par cycle",
+    "popupCycleRunning": "En cours depuis {time} · {duration} · {kwh}",
+    "popupCycleLow": "Anormalement bas : le cycle du {when} a consommé {kwh}, d'habitude {usual}. A-t-il chauffé ?",
+    "popupCycleHigh": "Anormalement élevé : le cycle du {when} a consommé {kwh}, d'habitude {usual}.",
+    "popupCyclesNone": "Aucun cycle terminé sur cette période.",
+    "popupCycleLast": "Dernier cycle : {when} · {duration} · {kwh}",
+    "popupCyclesApprox": "* Les cycles d'il y a plus de 10 jours environ viennent des données horaires, approximativement.",
+    "editorConsCycles": "Compter les cycles (lave-vaisselle, lave-linge)",
+    "editorConsCycleThreshold": "En marche au-delà de (W, 5 par défaut)",
+    "editorConsCycleGap": "Pause qui termine un cycle (min, 20 par défaut)",
+    "editorConsCyclesHint": "Cycles : l'appareil fonctionne tant qu'il consomme plus que le seuil, et les pauses plus courtes (comme le séchage) ne terminent pas un cycle. La fenêtre du consommateur indique le nombre de cycles, leur consommation moyenne, leur coût et leur durée, et signale un cycle inhabituel.",
     "popupInfo": "Détails de l'entité",
     "popupClose": "Fermer",
     "editorConsumerTap": "Toucher un consommateur",
@@ -3325,6 +3377,19 @@ const TRANSLATIONS = {
     "popupStandby": "Standby: {power} · ≈ {kwh} e {cost} all'anno",
     "popupStandbyNoCost": "Standby: {power} · ≈ {kwh} all'anno",
     "popupBillingHint": "La scheda Periodo compare dopo aver impostato il periodo di fatturazione nell'editor: Prezzi e fatturazione.",
+    "popupCyclesTitle": "Cicli",
+    "popupCycleCount": "Cicli nel periodo",
+    "popupCycleAverage": "Media per ciclo",
+    "popupCycleRunning": "In corso dalle {time} · {duration} · {kwh}",
+    "popupCycleLow": "Insolitamente basso: il ciclo del {when} ha consumato {kwh}, di solito {usual}. Ha scaldato?",
+    "popupCycleHigh": "Insolitamente alto: il ciclo del {when} ha consumato {kwh}, di solito {usual}.",
+    "popupCyclesNone": "Nessun ciclo concluso in questo periodo.",
+    "popupCycleLast": "Ultimo ciclo: {when} · {duration} · {kwh}",
+    "popupCyclesApprox": "* I cicli di oltre circa 10 giorni fa derivano dai dati orari, in modo approssimato.",
+    "editorConsCycles": "Conta i cicli (lavastoviglie, lavatrice)",
+    "editorConsCycleThreshold": "In funzione sopra (W, predefinito 5)",
+    "editorConsCycleGap": "Pausa che chiude un ciclo (min, predefinito 20)",
+    "editorConsCyclesHint": "Cicli: l'apparecchio è in funzione finché assorbe più della soglia, e le pause più brevi (come l'asciugatura) non chiudono il ciclo. La finestra dell'utenza mostra il numero di cicli, consumo, costo e durata medi e segnala un ciclo insolito.",
     "popupInfo": "Dettagli dell'entità",
     "popupClose": "Chiudi",
     "editorConsumerTap": "Tocco su un'utenza",
@@ -4043,6 +4108,19 @@ const TRANSLATIONS = {
     "popupStandby": "Stand-by: {power} · ≈ {kwh} en {cost} per jaar",
     "popupStandbyNoCost": "Stand-by: {power} · ≈ {kwh} per jaar",
     "popupBillingHint": "Het tabblad Periode verschijnt zodra de factuurperiode is ingesteld in de editor: Prijzen en afrekening.",
+    "popupCyclesTitle": "Cycli",
+    "popupCycleCount": "Cycli in deze periode",
+    "popupCycleAverage": "Gemiddeld per cyclus",
+    "popupCycleRunning": "Loopt sinds {time} · {duration} · {kwh}",
+    "popupCycleLow": "Ongewoon weinig: de cyclus van {when} gebruikte {kwh}, meestal {usual}. Heeft hij verwarmd?",
+    "popupCycleHigh": "Ongewoon veel: de cyclus van {when} gebruikte {kwh}, meestal {usual}.",
+    "popupCyclesNone": "Geen afgeronde cycli in deze periode.",
+    "popupCycleLast": "Laatste cyclus: {when} · {duration} · {kwh}",
+    "popupCyclesApprox": "* Cycli van langer dan ca. 10 dagen geleden komen uit uurgegevens, bij benadering.",
+    "editorConsCycles": "Cycli tellen (vaatwasser, wasmachine)",
+    "editorConsCycleThreshold": "Actief boven (W, standaard 5)",
+    "editorConsCycleGap": "Pauze die een cyclus beëindigt (min, standaard 20)",
+    "editorConsCyclesHint": "Cycli: het apparaat draait zolang het meer dan de drempel verbruikt; kortere pauzes (zoals drogen) beëindigen geen cyclus. Het venster van de verbruiker toont het aantal cycli, het gemiddelde verbruik, de kosten en de duur, en waarschuwt bij een ongewone cyclus.",
     "popupInfo": "Entiteitsdetails",
     "popupClose": "Sluiten",
     "editorConsumerTap": "Tikken op een verbruiker",
@@ -4761,6 +4839,19 @@ const TRANSLATIONS = {
     "popupStandby": "Czuwanie: {power} · ≈ {kwh} i {cost} rocznie",
     "popupStandbyNoCost": "Czuwanie: {power} · ≈ {kwh} rocznie",
     "popupBillingHint": "Zakładka „Okres” pojawi się po ustawieniu okresu rozliczeniowego w edytorze: Ceny i rozliczenie.",
+    "popupCyclesTitle": "Cykle",
+    "popupCycleCount": "Cykli w tym okresie",
+    "popupCycleAverage": "Średnio na cykl",
+    "popupCycleRunning": "Trwa od {time} · {duration} · {kwh}",
+    "popupCycleLow": "Nietypowo mało: cykl {when} zużył {kwh}, zwykle {usual}. Czy grzanie zadziałało?",
+    "popupCycleHigh": "Nietypowo dużo: cykl {when} zużył {kwh}, zwykle {usual}.",
+    "popupCyclesNone": "Brak zakończonych cykli w tym okresie.",
+    "popupCycleLast": "Ostatni cykl: {when} · {duration} · {kwh}",
+    "popupCyclesApprox": "* Cykle sprzed ok. 10 dni karta liczy z danych godzinowych, w przybliżeniu.",
+    "editorConsCycles": "Licz cykle (zmywarka, pralka)",
+    "editorConsCycleThreshold": "Próg pracy (W, domyślnie 5)",
+    "editorConsCycleGap": "Przerwa kończąca cykl (min, domyślnie 20)",
+    "editorConsCyclesHint": "Cykle: urządzenie pracuje, gdy bierze więcej niż próg, a krótsze przerwy (np. suszenie) nie kończą cyklu. W okienku odbiornika widać liczbę cykli, średnie zużycie, koszt i czas cyklu oraz ostrzeżenie o nietypowym cyklu.",
     "popupInfo": "Szczegóły encji",
     "popupClose": "Zamknij",
     "editorConsumerTap": "Dotknięcie odbiornika",
@@ -5479,6 +5570,19 @@ const TRANSLATIONS = {
     "popupStandby": "Em espera: {power} · ≈ {kwh} e {cost} por ano",
     "popupStandbyNoCost": "Em espera: {power} · ≈ {kwh} por ano",
     "popupBillingHint": "O separador Período aparece depois de definir o período de faturação no editor: Preços e faturação.",
+    "popupCyclesTitle": "Ciclos",
+    "popupCycleCount": "Ciclos neste período",
+    "popupCycleAverage": "Média por ciclo",
+    "popupCycleRunning": "A decorrer desde {time} · {duration} · {kwh}",
+    "popupCycleLow": "Invulgarmente baixo: o ciclo de {when} gastou {kwh}, normalmente {usual}. Aqueceu?",
+    "popupCycleHigh": "Invulgarmente alto: o ciclo de {when} gastou {kwh}, normalmente {usual}.",
+    "popupCyclesNone": "Não há ciclos concluídos neste período.",
+    "popupCycleLast": "Último ciclo: {when} · {duration} · {kwh}",
+    "popupCyclesApprox": "* Os ciclos de há mais de cerca de 10 dias vêm de dados horários, de forma aproximada.",
+    "editorConsCycles": "Contar ciclos (máquina de lavar loiça, de roupa)",
+    "editorConsCycleThreshold": "A funcionar acima de (W, 5 por omissão)",
+    "editorConsCycleGap": "Pausa que termina um ciclo (min, 20 por omissão)",
+    "editorConsCyclesHint": "Ciclos: o aparelho funciona enquanto consome mais do que o limiar, e pausas mais curtas (como a secagem) não terminam o ciclo. A janela do consumidor mostra quantos ciclos houve, o consumo, custo e duração médios, e avisa de um ciclo invulgar.",
     "popupInfo": "Detalhes da entidade",
     "popupClose": "Fechar",
     "editorConsumerTap": "Ao tocar num consumidor",
@@ -8252,14 +8356,14 @@ function consumerList(hass, config) {
   const known = (id) => (typeof id === "string" && states[id] ? id : null);
   const own = Array.isArray(config.consumers);
   const source = own
-    ? config.consumers.filter((item) => item && typeof item === "object").map((item) => ({ name: item.name, power: item.power, energy: item.energy, parent: null }))
+    ? config.consumers.filter((item) => item && typeof item === "object").map((item) => ({ name: item.name, power: item.power, energy: item.energy, parent: null, cycles: cycleSetting(item) }))
     : config._energy?.devices || [];
   return source.map((item) => {
     const power = known(item.power);
     const energy = known(item.energy);
     if (!power && !energy) return null;
     const stateObj = states[power || energy];
-    return { name: item.name ? String(item.name) : stateObj.attributes?.friendly_name || power || energy, power, energy, parent: item.parent || null };
+    return { name: item.name ? String(item.name) : stateObj.attributes?.friendly_name || power || energy, power, energy, parent: item.parent || null, cycles: item.cycles || null };
   }).filter(Boolean);
 }
 
@@ -8329,6 +8433,73 @@ async function loadStandby(hass, powerId) {
   const means = (response?.[powerId] || []).map((row) => Number(row.mean)).filter(Number.isFinite).sort((a, b) => a - b);
   if (means.length < 288) return null;
   return Math.max(0, means[Math.floor(means.length * 0.1)]);
+}
+
+// Cycles of a device that runs in programmes (a dishwasher, a washing
+// machine; `cycles: true` on a consumer): it runs while it draws more than
+// `cycle_threshold` watts (5 W), and pauses shorter than `cycle_gap`
+// minutes (20) do not end a run.
+function cycleSetting(item) {
+  if (item.cycles !== true) return null;
+  return { threshold: positiveNumber(item.cycle_threshold) ?? 5, gap: positiveNumber(item.cycle_gap) ?? 20 };
+}
+
+// A device's 5-minute statistics (Home Assistant keeps them about 10 days):
+// its mean power and its energy each 5 minutes, { from, power: Map,
+// energy: Map } (ms -> W, kWh).
+async function loadShortTerm(hass, item) {
+  const ids = [item.power, item.energy].filter(Boolean);
+  const response = await hass.callWS({
+    type: "recorder/statistics_during_period",
+    start_time: new Date(Date.now() - 10 * 864e5).toISOString(),
+    end_time: new Date().toISOString(),
+    statistic_ids: ids,
+    period: "5minute",
+    types: ["mean", "change"],
+    units: { power: "W", energy: "kWh" },
+  });
+  const read = (id, key) => (id ? new Map((response?.[id] || []).filter((row) => Number.isFinite(Number(row[key]))).map((row) => [statStart(row.start), Number(row[key])])) : null);
+  const power = read(item.power, "mean");
+  const energy = read(item.energy, "change");
+  const starts = [...(power?.keys() || []), ...(energy?.keys() || [])];
+  return { from: starts.length ? Math.min(...starts) : null, power: power?.size ? power : null, energy: energy?.size ? energy : null };
+}
+
+// The runs in a device's slots ({ at, minutes, watts, kwh }, oldest first):
+// each { start, end, kwh, hours: Map(hour -> kWh), approx (from hourly
+// statistics), running (still on, or paused shorter than the gap) }.
+// Blips shorter than 15 minutes or under 20 Wh are not runs.
+function detectCycles(slots, setting, now = Date.now()) {
+  const out = [];
+  let run = null;
+  let idle = 0;
+  const finish = () => {
+    if (run && (run.end - run.start >= 15 * 60000 || run.approx) && run.kwh >= 0.02) out.push(run);
+    run = null;
+  };
+  for (const slot of slots) {
+    if (slot.watts > setting.threshold) {
+      if (!run) run = { start: slot.at, end: slot.at, kwh: 0, hours: new Map(), approx: false };
+      run.end = slot.at + slot.minutes * 60000;
+      idle = 0;
+    } else if (run) {
+      idle += slot.minutes;
+      if (idle >= setting.gap) { finish(); idle = 0; }
+    }
+    if (run) {
+      run.kwh += slot.kwh;
+      const hour = new Date(slot.at);
+      hour.setMinutes(0, 0, 0);
+      run.hours.set(hour.getTime(), (run.hours.get(hour.getTime()) || 0) + slot.kwh);
+      if (slot.minutes >= 60) run.approx = true;
+    }
+  }
+  if (run) {
+    const running = now - run.end < setting.gap * 60000;
+    if (running) out.push({ ...run, running: true });
+    else finish();
+  }
+  return out;
 }
 
 // The consumers with their power now and energy today, the biggest first,
@@ -9016,6 +9187,31 @@ function consumerPopupHtml(p, t, locale, currency) {
     const legend = p.real ? `<div class="sfc-pop-legend"><span class="grid">${escapeHtml(t.popupLegendGrid)}</span><span class="own">${escapeHtml(t.popupLegendOwn)}</span></div>` : "";
     const standby = p.standby ? `<p class="sfc-pop-note sfc-pop-standby">${escapeHtml(fill(isNum(p.standby.costYear) ? t.popupStandby : t.popupStandbyNoCost, {
       power: p.standby.watts < 9.95 ? `${formatNumber(p.standby.watts, locale, 1)} W` : formatPower(p.standby.watts, locale), kwh: energy(p.standby.kwhYear), cost: isNum(p.standby.costYear) ? money(p.standby.costYear) : "" }))}</p>` : "";
+    // Runs (`cycles: true`): how many, on average, the last ones, an odd one.
+    let cycles = "";
+    const c = p.cycles;
+    if (c?.loading) {
+      cycles = `<div class="sfc-pop-cycles"><h4>${escapeHtml(t.popupCyclesTitle)}</h4><p class="sfc-pop-note">${escapeHtml(t.chartLoading)}</p></div>`;
+    } else if (c) {
+      const length = (minutes) => formatDuration(minutes / 60, t);
+      const started = (at) => {
+        const d = new Date(at);
+        return `${d.toDateString() === new Date().toDateString() ? t.consumerRangeToday : day(d, { weekday: "short", day: "numeric", month: "short" })}, ${formatClock(d, locale)}`;
+      };
+      const line = (r) => `<li class="${r.flag || ""}"><span>${escapeHtml(started(r.start))}</span><span>${escapeHtml(length(r.minutes))}</span><span>${escapeHtml(energy(r.kwh))}${r.approx ? "*" : ""}</span>${isNum(r.cost) ? `<span>${escapeHtml(money(r.cost))}</span>` : "<span></span>"}</li>`;
+      const avg = isNum(c.kwh) ? tile("", energy(c.kwh), t.popupCycleAverage, [isNum(c.cost) ? money(c.cost) : "", isNum(c.minutes) ? length(c.minutes) : ""].filter(Boolean).join(" · ")) : "";
+      const odd = c.odd ? `<p class="sfc-pop-warn">${escapeHtml(fill(c.odd.flag === "low" ? t.popupCycleLow : t.popupCycleHigh, { when: started(c.odd.start), kwh: energy(c.odd.kwh), usual: energy(c.odd.usual) }))}</p>` : "";
+      cycles = `
+      <div class="sfc-pop-cycles">
+        <h4>${escapeHtml(t.popupCyclesTitle)}</h4>
+        ${c.running ? `<p class="sfc-pop-run">${escapeHtml(fill(t.popupCycleRunning, { time: formatClock(new Date(c.running.start), locale), duration: length(c.running.minutes), kwh: energy(c.running.kwh) }))}</p>` : ""}
+        ${odd}
+        <div class="sfc-pop-tiles">${tile("", String(c.count), t.popupCycleCount)}${avg}</div>
+        ${c.list.length ? `<ul class="sfc-pop-runs">${c.list.map(line).join("")}</ul>` : `<p class="sfc-pop-note">${escapeHtml(t.popupCyclesNone)}</p>`}
+        ${c.last ? `<p class="sfc-pop-note">${escapeHtml(fill(t.popupCycleLast, { when: started(c.last.start), duration: length(c.last.minutes), kwh: energy(c.last.kwh) }))}</p>` : ""}
+        ${c.approx ? `<p class="sfc-pop-note">${escapeHtml(t.popupCyclesApprox)}</p>` : ""}
+      </div>`;
+    }
     body = `
       <div class="sfc-pop-tiles">${tiles}</div>
       <div class="sfc-pop-chart">
@@ -9024,6 +9220,7 @@ function consumerPopupHtml(p, t, locale, currency) {
         ${legend}
         <p class="sfc-pop-barinfo">${escapeHtml(picked ? info(picked) : t.popupBarHint)}</p>
       </div>
+      ${cycles}
       ${standby}`;
   }
   return `
@@ -12647,6 +12844,16 @@ const BASE_CSS = `
   .sfc-pop-note { margin: 12px 0 0; font-size: 12px; color: var(--sfc-muted); }
   .sfc-pop-standby { font-weight: 700; }
   .sfc [data-consumer] { cursor: pointer; }
+  .sfc-pop-cycles { margin-top: 14px; }
+  .sfc-pop-cycles h4 { margin: 0 0 8px; font-size: 14px; }
+  .sfc-pop-run { margin: 0 0 8px; padding: 8px 10px; border-radius: 10px; font-size: 12px; font-weight: 700; background: color-mix(in srgb, var(--sfc-good) 14%, transparent); color: var(--sfc-text); }
+  .sfc-pop-warn { margin: 0 0 8px; padding: 8px 10px; border-radius: 10px; font-size: 12px; font-weight: 700; background: color-mix(in srgb, var(--sfc-bad) 14%, transparent); color: var(--sfc-text); }
+  .sfc-pop-warn::before { content: "⚠ "; color: var(--sfc-bad); }
+  .sfc-pop-runs { list-style: none; margin: 8px 0 0; padding: 0; font-size: 12px; }
+  .sfc-pop-runs li { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr) minmax(0, .9fr) minmax(0, .8fr); gap: 6px; padding: 6px 2px; border-top: 1px solid var(--sfc-border); }
+  .sfc-pop-runs li span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .sfc-pop-runs li span:not(:first-child) { text-align: right; font-weight: 700; }
+  .sfc-pop-runs li.low span:nth-child(3), .sfc-pop-runs li.high span:nth-child(3) { color: var(--sfc-bad); }
 `;
 
 // Narrow cards, after the themes' own rules: a value is never cut short and
@@ -14234,8 +14441,10 @@ class SolarFlowCard extends HTMLElement {
       }
     }
     const price = costing ? costing.price("import", null) : null;
+    const cycles = !other && item.cycles ? this._cycleModel(item, hours, costing, start, now) : null;
     return {
       ...base,
+      cycles,
       energy,
       change: prev > 0.01 ? ((energy - prev) / prev) * 100 : null,
       cost,
@@ -14245,6 +14454,59 @@ class SolarFlowCard extends HTMLElement {
       daily,
       bars,
       standby: !other && isNum(standby) && standby >= 0.3 ? { watts: standby, kwhYear: standby * 8.76, costYear: isNum(price) ? standby * 8.76 * price : null } : null,
+    };
+  }
+
+  // A device's runs (`cycles: true`): from its 5-minute statistics (about
+  // the last 10 days), before them from the hourly ones (approximately).
+  // How many ran in the range, their average energy, cost and length, the
+  // last ones with what each cost, the one running, and a run that used far
+  // less (under half) or far more (over 1.8 times) than the median of the
+  // others, once there are 3 others to compare with.
+  _cycleModel(item, hours, costing, start, now) {
+    const entry = this._fetch(`short-term|${item.power || ""}|${item.energy || ""}`, 5 * 60000, () => loadShortTerm(this._hass, item));
+    if (!entry.data) return { loading: true };
+    const st = entry.data;
+    const from = st.from ?? now;
+    const slots = [];
+    for (const [at, kwh] of [...hours].sort((a, b) => a[0] - b[0])) if (at + 3600000 <= from) slots.push({ at, minutes: 60, watts: kwh * 1000, kwh });
+    const fives = [...new Set([...(st.power?.keys() || []), ...(st.energy?.keys() || [])])].sort((a, b) => a - b);
+    for (const at of fives) {
+      const watts = st.power?.has(at) ? st.power.get(at) : (st.energy.get(at) || 0) * 12000;
+      const kwh = st.energy?.has(at) ? st.energy.get(at) : watts / 12000;
+      slots.push({ at, minutes: 5, watts, kwh: Math.max(0, kwh) });
+    }
+    const all = detectCycles(slots, item.cycles, now);
+    const done = all.filter((c) => !c.running);
+    const running = all.find((c) => c.running) || null;
+    const median = (values) => {
+      const v = [...values].sort((a, b) => a - b);
+      return v.length % 2 ? v[(v.length - 1) / 2] : (v[v.length / 2 - 1] + v[v.length / 2]) / 2;
+    };
+    const describe = (c) => {
+      const others = done.filter((o) => o !== c).map((o) => o.kwh);
+      const usual = others.length >= 3 ? median(others) : null;
+      const ratio = usual ? c.kwh / usual : null;
+      return {
+        start: c.start, minutes: (c.end - c.start) / 60000, kwh: c.kwh, approx: c.approx,
+        cost: costing && c.start >= start ? costing.costOf(c.hours).cost : null,
+        usual, flag: !isNum(ratio) ? null : ratio < 0.5 ? "low" : ratio > 1.8 ? "high" : null,
+      };
+    };
+    const inRange = done.filter((c) => c.start >= start).map(describe);
+    const mean = (key) => (inRange.length && inRange.every((c) => isNum(c[key])) ? inRange.reduce((sum, c) => sum + c[key], 0) / inRange.length : null);
+    const last = done.length ? describe(done[done.length - 1]) : null;
+    return {
+      count: inRange.length,
+      kwh: mean("kwh"),
+      minutes: mean("minutes"),
+      cost: mean("cost"),
+      list: inRange.slice(-5).reverse(),
+      last: last && !inRange.some((c) => c.start === last.start) ? last : null,
+      running: running ? { start: running.start, minutes: (now - running.start) / 60000, kwh: running.kwh } : null,
+      // The latest odd run, in the range or the last one.
+      odd: [...inRange].reverse().find((c) => c.flag) || (last?.flag ? last : null),
+      approx: inRange.some((c) => c.approx),
     };
   }
 
@@ -15986,7 +16248,12 @@ class SolarFlowCardEditor extends HTMLElement {
         ["name", "text", t.editorItemName], ["power", "power", t.editorDevPower], ["soc", "soc", t.editorDevSoc],
         ["image", "text", t.editorDevImage], ["icon", "text", t.editorDevIcon],
       ])}
-      ${this._listHtml(t, "consumers", t.editorConsumers, t.editorConsumersHint, [["name", "text", t.editorItemName], ["power", "power", t.editorConsPower], ["energy", "energy", t.editorConsEnergy]])}
+      ${this._listHtml(t, "consumers", t.editorConsumers, `${t.editorConsumersHint} ${t.editorConsCyclesHint}`, [
+        ["name", "text", t.editorItemName], ["power", "power", t.editorConsPower], ["energy", "energy", t.editorConsEnergy],
+        ["cycles", "switch", t.editorConsCycles],
+        ["cycle_threshold", "number", t.editorConsCycleThreshold, (item) => item.cycles === true],
+        ["cycle_gap", "number", t.editorConsCycleGap, (item) => item.cycles === true],
+      ])}
       <div class="grid"><label><span>${escapeHtml(t.editorConsumerTap)}</span>
         <select data-select="consumer_tap">${[["", t.editorConsumerTapPopup], ["more-info", t.editorConsumerTapInfo]].map(([value, label]) => `<option value="${value}" ${(this._config.consumer_tap === "more-info" ? "more-info" : "") === value ? "selected" : ""}>${escapeHtml(label)}</option>`).join("")}</select>
       </label></div>`;
@@ -16097,7 +16364,9 @@ class SolarFlowCardEditor extends HTMLElement {
         <p class="hint">${escapeHtml(hint)}</p>
         ${items.map((item, i) => `
           <div class="item">
-            <div class="pickers">${fields.map(([key, type, label]) => {
+            <div class="pickers">${fields.map(([key, type, label, shown]) => {
+              // A field shown only with another one set (a cycle's threshold with `cycles`).
+              if (shown && !shown(item)) return "";
               const path = `list.${group}.${i}.${key}`;
               if (type === "text") return `<label><span>${escapeHtml(label)}</span><input type="text" data-item="${path}" value="${escapeHtml(item[key] ?? "")}" /></label>`;
               if (type === "number") return `<label><span>${escapeHtml(label)}</span><input type="number" min="0" step="0.1" inputmode="decimal" data-item="${path}" value="${escapeHtml(item[key] ?? "")}" /></label>`;

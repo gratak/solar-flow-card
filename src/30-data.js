@@ -1990,14 +1990,14 @@ function consumerList(hass, config) {
   const known = (id) => (typeof id === "string" && states[id] ? id : null);
   const own = Array.isArray(config.consumers);
   const source = own
-    ? config.consumers.filter((item) => item && typeof item === "object").map((item) => ({ name: item.name, power: item.power, energy: item.energy, parent: null }))
+    ? config.consumers.filter((item) => item && typeof item === "object").map((item) => ({ name: item.name, power: item.power, energy: item.energy, parent: null, cycles: cycleSetting(item) }))
     : config._energy?.devices || [];
   return source.map((item) => {
     const power = known(item.power);
     const energy = known(item.energy);
     if (!power && !energy) return null;
     const stateObj = states[power || energy];
-    return { name: item.name ? String(item.name) : stateObj.attributes?.friendly_name || power || energy, power, energy, parent: item.parent || null };
+    return { name: item.name ? String(item.name) : stateObj.attributes?.friendly_name || power || energy, power, energy, parent: item.parent || null, cycles: item.cycles || null };
   }).filter(Boolean);
 }
 
@@ -2067,6 +2067,73 @@ async function loadStandby(hass, powerId) {
   const means = (response?.[powerId] || []).map((row) => Number(row.mean)).filter(Number.isFinite).sort((a, b) => a - b);
   if (means.length < 288) return null;
   return Math.max(0, means[Math.floor(means.length * 0.1)]);
+}
+
+// Cycles of a device that runs in programmes (a dishwasher, a washing
+// machine; `cycles: true` on a consumer): it runs while it draws more than
+// `cycle_threshold` watts (5 W), and pauses shorter than `cycle_gap`
+// minutes (20) do not end a run.
+function cycleSetting(item) {
+  if (item.cycles !== true) return null;
+  return { threshold: positiveNumber(item.cycle_threshold) ?? 5, gap: positiveNumber(item.cycle_gap) ?? 20 };
+}
+
+// A device's 5-minute statistics (Home Assistant keeps them about 10 days):
+// its mean power and its energy each 5 minutes, { from, power: Map,
+// energy: Map } (ms -> W, kWh).
+async function loadShortTerm(hass, item) {
+  const ids = [item.power, item.energy].filter(Boolean);
+  const response = await hass.callWS({
+    type: "recorder/statistics_during_period",
+    start_time: new Date(Date.now() - 10 * 864e5).toISOString(),
+    end_time: new Date().toISOString(),
+    statistic_ids: ids,
+    period: "5minute",
+    types: ["mean", "change"],
+    units: { power: "W", energy: "kWh" },
+  });
+  const read = (id, key) => (id ? new Map((response?.[id] || []).filter((row) => Number.isFinite(Number(row[key]))).map((row) => [statStart(row.start), Number(row[key])])) : null);
+  const power = read(item.power, "mean");
+  const energy = read(item.energy, "change");
+  const starts = [...(power?.keys() || []), ...(energy?.keys() || [])];
+  return { from: starts.length ? Math.min(...starts) : null, power: power?.size ? power : null, energy: energy?.size ? energy : null };
+}
+
+// The runs in a device's slots ({ at, minutes, watts, kwh }, oldest first):
+// each { start, end, kwh, hours: Map(hour -> kWh), approx (from hourly
+// statistics), running (still on, or paused shorter than the gap) }.
+// Blips shorter than 15 minutes or under 20 Wh are not runs.
+function detectCycles(slots, setting, now = Date.now()) {
+  const out = [];
+  let run = null;
+  let idle = 0;
+  const finish = () => {
+    if (run && (run.end - run.start >= 15 * 60000 || run.approx) && run.kwh >= 0.02) out.push(run);
+    run = null;
+  };
+  for (const slot of slots) {
+    if (slot.watts > setting.threshold) {
+      if (!run) run = { start: slot.at, end: slot.at, kwh: 0, hours: new Map(), approx: false };
+      run.end = slot.at + slot.minutes * 60000;
+      idle = 0;
+    } else if (run) {
+      idle += slot.minutes;
+      if (idle >= setting.gap) { finish(); idle = 0; }
+    }
+    if (run) {
+      run.kwh += slot.kwh;
+      const hour = new Date(slot.at);
+      hour.setMinutes(0, 0, 0);
+      run.hours.set(hour.getTime(), (run.hours.get(hour.getTime()) || 0) + slot.kwh);
+      if (slot.minutes >= 60) run.approx = true;
+    }
+  }
+  if (run) {
+    const running = now - run.end < setting.gap * 60000;
+    if (running) out.push({ ...run, running: true });
+    else finish();
+  }
+  return out;
 }
 
 // The consumers with their power now and energy today, the biggest first,
