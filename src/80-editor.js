@@ -857,6 +857,9 @@ class SolarFlowCardEditor extends HTMLElement {
     const attr = kind ? ` data-billing-kind="${kind}"` : "";
     const months = Number(value.months) || 1;
     const hint = kind ? (billingSetting(value) ? t.editorBillingOwnHint : t.editorBillingSameHint) : t.editorBillingHint;
+    // Gas and water without their own period follow the card's, this switch too.
+    const own = billingSetting(value);
+    const id = `billing-end-${kind || "card"}`;
     return `
       <div class="box">
         <span class="title">${escapeHtml(t.editorBillingPeriod)}</span>
@@ -866,7 +869,8 @@ class SolarFlowCardEditor extends HTMLElement {
             <select data-billing="months"${attr}>${[1, 2, 3, 4, 6, 12].map((n) => `<option value="${n}" ${months === n ? "selected" : ""}>${n}</option>`).join("")}</select>
           </label>
         </div>
-        <p class="hint">${escapeHtml(hint)}${range ? ` ${escapeHtml(fill(t.editorBillingNow, { range }))}` : ""}</p>
+        ${kind && !own ? "" : `<div class="switch"><label for="${id}">${escapeHtml(t.editorBillingFromEnd)}</label><input id="${id}" type="checkbox" data-billing="from_month_end"${attr} ${value.from_month_end === true ? "checked" : ""} /></div>`}
+        <p class="hint">${escapeHtml(hint)}${own?.fromEnd ? ` ${escapeHtml(own.toEnd ? fill(t.editorBillingFromEndHint, { days: own.toEnd }) : t.editorBillingFromEndLast)}` : ""}${range ? ` ${escapeHtml(fill(t.editorBillingNow, { range }))}` : ""}</p>
       </div>`;
   }
 
@@ -1589,12 +1593,13 @@ class SolarFlowCardEditor extends HTMLElement {
     root.querySelector("[data-ev-mirror]")?.addEventListener("change", (e) => this._setIn("ev", "mirror", e.target.checked || undefined));
     root.querySelector("[data-consumer-cost]")?.addEventListener("change", (e) => this._set("consumer_cost", e.target.value === "off" ? false : e.target.value || undefined));
     root.querySelectorAll("[data-media]").forEach((button) => button.addEventListener("click", () => this._setMedia(button.dataset.media, !this._mediaOn(button.dataset.media))));
-    // billing_period: { start, months } of the card, or of gas or water.
+    // billing_period: { start, months, from_month_end } of the card, or of gas or water.
     root.querySelectorAll("[data-billing]").forEach((input) => input.addEventListener("change", (e) => {
       const kind = input.dataset.billingKind;
       const holder = kind ? (this._config[kind] && typeof this._config[kind] === "object" ? this._config[kind] : {}) : this._config;
       const current = { ...(holder.billing_period && typeof holder.billing_period === "object" ? holder.billing_period : {}) };
       if (input.dataset.billing === "start") current.start = e.target.value || undefined;
+      else if (input.dataset.billing === "from_month_end") current.from_month_end = e.target.checked || undefined;
       else current.months = Number(e.target.value) > 1 ? Number(e.target.value) : undefined;
       for (const key of Object.keys(current)) if (current[key] === undefined) delete current[key];
       const next = Object.keys(current).length ? current : undefined;

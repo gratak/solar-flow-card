@@ -1,5 +1,9 @@
 # Changelog
 
+## 2.4.0-beta.13
+
+- **Billing period counted from the end of the month** (#212): `billing_period: { start: "2026-11-19", from_month_end: true }` starts every period as many days before the end of its month as the first one (11 days here: the 20th in 31-day months, the 19th in 30-day months, the 17th or 18th in February), for providers that read the meter that way. A switch under the billing period in the editor, also for gas and water.
+
 ## 2.4.0-beta.12
 
 - **Cycles of a consumer**: `cycles: true` on a consumer (a dishwasher, a washing machine; in the editor for each consumer) counts its cycles in its pop-up: how many ran in the range, their average energy, cost and length, the last five with what each cost, the cycle running now, and a warning when a cycle used under half (or over 1.8 times) the usual energy, such as a dishwasher that did not heat. A cycle runs while the device draws more than `cycle_threshold` watts (5) and pauses shorter than `cycle_gap` minutes (20) do not end it. From the 5-minute statistics (about the last 10 days), older cycles approximately from the hourly ones.

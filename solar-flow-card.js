@@ -38,7 +38,7 @@
  * Built from src/*.js by scripts/build.mjs. Edit the sources, not this file.
  */
 (() => {
-const CARD_VERSION = "2.4.0-beta.12";
+const CARD_VERSION = "2.4.0-beta.13";
 // The card's type is custom:home-energy-hub since 2.0.0. The old name stays
 // registered so dashboards with custom:solar-flow-card keep working.
 const CARD_TAG = "home-energy-hub";
@@ -74,19 +74,26 @@ function billingSetting(value) {
   const start = new Date(Number(match[1]), Number(match[2]) - 1, Number(match[3]));
   if (Number.isNaN(start.getTime()) || start.getDate() !== Number(match[3])) return null;
   const months = Math.round(Number(value.months ?? 1));
-  return { start, months: Number.isFinite(months) && months >= 1 && months <= 24 ? months : 1 };
+  // from_month_end: every period starts as many days before the end of its
+  // month as the first one (the 19th of November, 11 days before the end,
+  // then the 20th of December and the 17th of February).
+  const fromEnd = value.from_month_end === true;
+  const toEnd = new Date(start.getFullYear(), start.getMonth() + 1, 0).getDate() - start.getDate();
+  return { start, months: Number.isFinite(months) && months >= 1 && months <= 24 ? months : 1, fromEnd, toEnd };
 }
 
 // The billing period that holds `now`, or `back` periods before it:
 // { start, end } (end: when the next one starts). A start on the 31st falls
-// on the last day of shorter months.
+// on the last day of shorter months; with from_month_end, the same number of
+// days before the end of each month.
 function billingSpan(value, now = new Date(), back = 0) {
   const b = billingSetting(value);
   if (!b) return null;
   const at = (n) => {
     const year = b.start.getFullYear();
     const month = b.start.getMonth() + n * b.months;
-    return new Date(year, month, Math.min(b.start.getDate(), new Date(year, month + 1, 0).getDate()));
+    const last = new Date(year, month + 1, 0).getDate();
+    return new Date(year, month, b.fromEnd ? Math.max(1, last - b.toEnd) : Math.min(b.start.getDate(), last));
   };
   let n = Math.floor(((now.getFullYear() - b.start.getFullYear()) * 12 + now.getMonth() - b.start.getMonth()) / b.months);
   while (at(n) > now) n -= 1;
@@ -485,6 +492,9 @@ const TRANSLATIONS = {
     "editorBillingSameHint": "Empty: the same billing period as electricity.",
     "editorBillingOwnHint": "This meter's own billing period.",
     "editorBillingNow": "Now: {range}.",
+    "editorBillingFromEnd": "Count from the end of the month",
+    "editorBillingFromEndHint": "Each period starts on the last day of the month − {days}.",
+    "editorBillingFromEndLast": "Each period starts on the last day of the month.",
     "consumersOther": "Other",
     "chartFallback": "Hourly averages from the energy statistics. No power history for: {sensors} (excluded from the recorder?)",
     "chartNoHistory": "No history for: {sensors}. Excluded from the recorder?",
@@ -1183,6 +1193,9 @@ const TRANSLATIONS = {
     "editorBillingSameHint": "Leer: derselbe Abrechnungszeitraum wie beim Strom.",
     "editorBillingOwnHint": "Eigener Abrechnungszeitraum dieses Zählers.",
     "editorBillingNow": "Aktuell: {range}.",
+    "editorBillingFromEnd": "Vom Monatsende zählen",
+    "editorBillingFromEndHint": "Jeder Abrechnungszeitraum beginnt am letzten Tag des Monats − {days}.",
+    "editorBillingFromEndLast": "Jeder Abrechnungszeitraum beginnt am letzten Tag des Monats.",
     "consumersOther": "Sonstige",
     "reactorGrid": "Netzunterstützung",
     "reactorNominal": "Nennleistung",
@@ -1947,6 +1960,9 @@ const TRANSLATIONS = {
     "editorBillingSameHint": "Vacío: el mismo periodo de facturación que la electricidad.",
     "editorBillingOwnHint": "Periodo de facturación propio de este contador.",
     "editorBillingNow": "Actual: {range}.",
+    "editorBillingFromEnd": "Contar desde el final del mes",
+    "editorBillingFromEndHint": "Cada periodo empieza el último día del mes − {days}.",
+    "editorBillingFromEndLast": "Cada periodo empieza el último día del mes.",
     "consumersOther": "Otros",
     "chartFallback": "Medias horarias de las estadísticas de energía. Sin historial de potencia para: {sensors} (¿excluidos del recorder?)",
     "chartNoHistory": "Sin historial para: {sensors}. ¿Excluidos del recorder?",
@@ -2678,6 +2694,9 @@ const TRANSLATIONS = {
     "editorBillingSameHint": "Vide : la même période de facturation que l'électricité.",
     "editorBillingOwnHint": "Période de facturation propre à ce compteur.",
     "editorBillingNow": "Actuelle : {range}.",
+    "editorBillingFromEnd": "Compter depuis la fin du mois",
+    "editorBillingFromEndHint": "Chaque période commence le dernier jour du mois − {days}.",
+    "editorBillingFromEndLast": "Chaque période commence le dernier jour du mois.",
     "consumersOther": "Autres",
     "chartFallback": "Moyennes horaires des statistiques d'énergie. Aucun historique de puissance pour : {sensors} (exclu de l'enregistreur ?)",
     "chartNoHistory": "Aucun historique pour : {sensors}. Exclu de l'enregistreur ?",
@@ -3409,6 +3428,9 @@ const TRANSLATIONS = {
     "editorBillingSameHint": "Vuoto: lo stesso periodo di fatturazione dell'elettricità.",
     "editorBillingOwnHint": "Periodo di fatturazione proprio di questo contatore.",
     "editorBillingNow": "Attuale: {range}.",
+    "editorBillingFromEnd": "Conta dalla fine del mese",
+    "editorBillingFromEndHint": "Ogni periodo inizia l'ultimo giorno del mese − {days}.",
+    "editorBillingFromEndLast": "Ogni periodo inizia l'ultimo giorno del mese.",
     "consumersOther": "Altro",
     "chartFallback": "Medie orarie dalle statistiche energetiche. Nessuno storico di potenza per: {sensors} (esclusi dal recorder?)",
     "chartNoHistory": "Nessuno storico per: {sensors}. Esclusi dal recorder?",
@@ -4140,6 +4162,9 @@ const TRANSLATIONS = {
     "editorBillingSameHint": "Leeg: dezelfde afrekenperiode als stroom.",
     "editorBillingOwnHint": "Eigen afrekenperiode van deze meter.",
     "editorBillingNow": "Nu: {range}.",
+    "editorBillingFromEnd": "Tellen vanaf het einde van de maand",
+    "editorBillingFromEndHint": "Elke periode begint op de laatste dag van de maand − {days}.",
+    "editorBillingFromEndLast": "Elke periode begint op de laatste dag van de maand.",
     "consumersOther": "Overig",
     "chartFallback": "Uurgemiddelden uit de energiestatistieken. Geen vermogenshistorie voor: {sensors} (uitgesloten van de recorder?)",
     "chartNoHistory": "Geen historie voor: {sensors}. Uitgesloten van de recorder?",
@@ -4871,6 +4896,9 @@ const TRANSLATIONS = {
     "editorBillingSameHint": "Puste: ten sam okres rozliczeniowy co prąd.",
     "editorBillingOwnHint": "Własny okres rozliczeniowy tego licznika.",
     "editorBillingNow": "Teraz: {range}.",
+    "editorBillingFromEnd": "Licz od końca miesiąca",
+    "editorBillingFromEndHint": "Każdy okres zaczyna się w dniu: ostatni dzień miesiąca − {days}.",
+    "editorBillingFromEndLast": "Każdy okres zaczyna się ostatniego dnia miesiąca.",
     "consumersOther": "Pozostałe",
     "chartFallback": "Średnie godzinowe ze statystyk energii. Brak historii mocy dla: {sensors} (wyłączone z recordera?)",
     "chartNoHistory": "Brak historii dla: {sensors}. Czy nie są wyłączone z recordera?",
@@ -5602,6 +5630,9 @@ const TRANSLATIONS = {
     "editorBillingSameHint": "Vazio: o mesmo período de faturação da eletricidade.",
     "editorBillingOwnHint": "Período de faturação próprio deste contador.",
     "editorBillingNow": "Atual: {range}.",
+    "editorBillingFromEnd": "Contar a partir do fim do mês",
+    "editorBillingFromEndHint": "Cada período começa no último dia do mês − {days}.",
+    "editorBillingFromEndLast": "Cada período começa no último dia do mês.",
     "consumersOther": "Outros",
     "chartFallback": "Médias horárias das estatísticas de energia. Sem histórico de potência para: {sensors} (excluído do gravador?)",
     "chartNoHistory": "Sem histórico para: {sensors}. Excluído do gravador?",
@@ -16272,6 +16303,9 @@ class SolarFlowCardEditor extends HTMLElement {
     const attr = kind ? ` data-billing-kind="${kind}"` : "";
     const months = Number(value.months) || 1;
     const hint = kind ? (billingSetting(value) ? t.editorBillingOwnHint : t.editorBillingSameHint) : t.editorBillingHint;
+    // Gas and water without their own period follow the card's, this switch too.
+    const own = billingSetting(value);
+    const id = `billing-end-${kind || "card"}`;
     return `
       <div class="box">
         <span class="title">${escapeHtml(t.editorBillingPeriod)}</span>
@@ -16281,7 +16315,8 @@ class SolarFlowCardEditor extends HTMLElement {
             <select data-billing="months"${attr}>${[1, 2, 3, 4, 6, 12].map((n) => `<option value="${n}" ${months === n ? "selected" : ""}>${n}</option>`).join("")}</select>
           </label>
         </div>
-        <p class="hint">${escapeHtml(hint)}${range ? ` ${escapeHtml(fill(t.editorBillingNow, { range }))}` : ""}</p>
+        ${kind && !own ? "" : `<div class="switch"><label for="${id}">${escapeHtml(t.editorBillingFromEnd)}</label><input id="${id}" type="checkbox" data-billing="from_month_end"${attr} ${value.from_month_end === true ? "checked" : ""} /></div>`}
+        <p class="hint">${escapeHtml(hint)}${own?.fromEnd ? ` ${escapeHtml(own.toEnd ? fill(t.editorBillingFromEndHint, { days: own.toEnd }) : t.editorBillingFromEndLast)}` : ""}${range ? ` ${escapeHtml(fill(t.editorBillingNow, { range }))}` : ""}</p>
       </div>`;
   }
 
@@ -17004,12 +17039,13 @@ class SolarFlowCardEditor extends HTMLElement {
     root.querySelector("[data-ev-mirror]")?.addEventListener("change", (e) => this._setIn("ev", "mirror", e.target.checked || undefined));
     root.querySelector("[data-consumer-cost]")?.addEventListener("change", (e) => this._set("consumer_cost", e.target.value === "off" ? false : e.target.value || undefined));
     root.querySelectorAll("[data-media]").forEach((button) => button.addEventListener("click", () => this._setMedia(button.dataset.media, !this._mediaOn(button.dataset.media))));
-    // billing_period: { start, months } of the card, or of gas or water.
+    // billing_period: { start, months, from_month_end } of the card, or of gas or water.
     root.querySelectorAll("[data-billing]").forEach((input) => input.addEventListener("change", (e) => {
       const kind = input.dataset.billingKind;
       const holder = kind ? (this._config[kind] && typeof this._config[kind] === "object" ? this._config[kind] : {}) : this._config;
       const current = { ...(holder.billing_period && typeof holder.billing_period === "object" ? holder.billing_period : {}) };
       if (input.dataset.billing === "start") current.start = e.target.value || undefined;
+      else if (input.dataset.billing === "from_month_end") current.from_month_end = e.target.checked || undefined;
       else current.months = Number(e.target.value) > 1 ? Number(e.target.value) : undefined;
       for (const key of Object.keys(current)) if (current[key] === undefined) delete current[key];
       const next = Object.keys(current).length ? current : undefined;
