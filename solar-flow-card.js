@@ -38,7 +38,7 @@
  * Built from src/*.js by scripts/build.mjs. Edit the sources, not this file.
  */
 (() => {
-const CARD_VERSION = "2.4.0-beta.10";
+const CARD_VERSION = "2.4.0-beta.11";
 // The card's type is custom:home-energy-hub since 2.0.0. The old name stays
 // registered so dashboards with custom:solar-flow-card keep working.
 const CARD_TAG = "home-energy-hub";
@@ -431,6 +431,33 @@ const TRANSLATIONS = {
     "consumerRangeBilling": "Billing",
     "consumerRangeWeekLong": "this week",
     "consumerRangeBillingLong": "billing period",
+    "popupRunning": "running",
+    "popupIdle": "standby",
+    "popupOff": "off",
+    "popupRange7d": "7D",
+    "popupRange30d": "30D",
+    "popupNoEnergy": "This consumer has no energy meter: the card only knows its power now. Add an energy sensor in the editor (Devices and consumers) to see its use and cost.",
+    "popupVsToday": "{change} on yesterday by this time",
+    "popupVs7d": "{change} on the 7 days before",
+    "popupVs30d": "{change} on the 30 days before",
+    "popupVsBilling": "{change} on the previous period by this time",
+    "popupEnergy": "Energy",
+    "popupCost": "Cost",
+    "popupOwn": "From your own energy",
+    "popupOwnKwh": "{own} from PV and battery · {grid} from the grid",
+    "popupHomeShare": "Share of the home's use",
+    "popupPerDay": "Average per day",
+    "popupLegendGrid": "From the grid",
+    "popupLegendOwn": "From PV and battery",
+    "popupBarHint": "Tap a bar to see its use and cost.",
+    "popupStandby": "Standby: {power} · ≈ {kwh} and {cost} a year",
+    "popupStandbyNoCost": "Standby: {power} · ≈ {kwh} a year",
+    "popupBillingHint": "The Billing tab appears once the billing period is set in the editor: Prices and billing.",
+    "popupInfo": "Entity details",
+    "popupClose": "Close",
+    "editorConsumerTap": "Tapping a consumer",
+    "editorConsumerTapPopup": "Pop-up with its use (hold: entity details)",
+    "editorConsumerTapInfo": "Entity details",
     "consumersHintPeriod": "now · {period}",
     "consumersHintPeriodCost": "now · {period} · cost",
     "editorConsumerCost": "Consumers' cost",
@@ -1089,6 +1116,33 @@ const TRANSLATIONS = {
     "consumerRangeBilling": "Abrechnung",
     "consumerRangeWeekLong": "diese Woche",
     "consumerRangeBillingLong": "Abrechnungszeitraum",
+    "popupRunning": "läuft",
+    "popupIdle": "Standby",
+    "popupOff": "aus",
+    "popupRange7d": "7T",
+    "popupRange30d": "30T",
+    "popupNoEnergy": "Dieser Verbraucher hat keinen Energiezähler: Die Karte kennt nur seine aktuelle Leistung. Füge im Editor (Geräte und Verbraucher) einen Energiesensor hinzu, um Verbrauch und Kosten zu sehen.",
+    "popupVsToday": "{change} ggü. gestern um diese Zeit",
+    "popupVs7d": "{change} ggü. den 7 Tagen davor",
+    "popupVs30d": "{change} ggü. den 30 Tagen davor",
+    "popupVsBilling": "{change} ggü. dem vorigen Zeitraum um diese Zeit",
+    "popupEnergy": "Energie",
+    "popupCost": "Kosten",
+    "popupOwn": "Aus eigener Energie",
+    "popupOwnKwh": "{own} aus PV und Speicher · {grid} aus dem Netz",
+    "popupHomeShare": "Anteil am Hausverbrauch",
+    "popupPerDay": "Im Schnitt pro Tag",
+    "popupLegendGrid": "Aus dem Netz",
+    "popupLegendOwn": "Aus PV und Speicher",
+    "popupBarHint": "Tippe auf einen Balken, um Verbrauch und Kosten zu sehen.",
+    "popupStandby": "Standby: {power} · ≈ {kwh} und {cost} pro Jahr",
+    "popupStandbyNoCost": "Standby: {power} · ≈ {kwh} pro Jahr",
+    "popupBillingHint": "Der Tab „Abrechnung“ erscheint, sobald im Editor der Abrechnungszeitraum eingestellt ist: Preise und Abrechnung.",
+    "popupInfo": "Entitätsdetails",
+    "popupClose": "Schließen",
+    "editorConsumerTap": "Tippen auf einen Verbraucher",
+    "editorConsumerTapPopup": "Fenster mit dem Verbrauch (Halten: Entitätsdetails)",
+    "editorConsumerTapInfo": "Entitätsdetails",
     "consumersHintPeriod": "jetzt · {period}",
     "consumersHintPeriodCost": "jetzt · {period} · Kosten",
     "editorConsumerCost": "Kosten der Verbraucher",
@@ -1813,6 +1867,33 @@ const TRANSLATIONS = {
     "consumerRangeBilling": "Periodo",
     "consumerRangeWeekLong": "esta semana",
     "consumerRangeBillingLong": "periodo de facturación",
+    "popupRunning": "en marcha",
+    "popupIdle": "en espera",
+    "popupOff": "apagado",
+    "popupRange7d": "7 D",
+    "popupRange30d": "30 D",
+    "popupNoEnergy": "Este aparato no tiene contador de energía: la tarjeta solo conoce su potencia actual. Añade un sensor de energía en el editor (Dispositivos y consumidores) para ver su consumo y coste.",
+    "popupVsToday": "{change} frente a ayer a esta hora",
+    "popupVs7d": "{change} frente a los 7 días anteriores",
+    "popupVs30d": "{change} frente a los 30 días anteriores",
+    "popupVsBilling": "{change} frente al periodo anterior a estas alturas",
+    "popupEnergy": "Energía",
+    "popupCost": "Coste",
+    "popupOwn": "De energía propia",
+    "popupOwnKwh": "{own} de FV y batería · {grid} de la red",
+    "popupHomeShare": "Parte del consumo de la casa",
+    "popupPerDay": "Media diaria",
+    "popupLegendGrid": "De la red",
+    "popupLegendOwn": "De FV y batería",
+    "popupBarHint": "Toca una barra para ver su consumo y coste.",
+    "popupStandby": "En espera: {power} · ≈ {kwh} y {cost} al año",
+    "popupStandbyNoCost": "En espera: {power} · ≈ {kwh} al año",
+    "popupBillingHint": "La pestaña Periodo aparece cuando se configura el periodo de facturación en el editor: Precios y facturación.",
+    "popupInfo": "Detalles de la entidad",
+    "popupClose": "Cerrar",
+    "editorConsumerTap": "Al tocar un consumidor",
+    "editorConsumerTapPopup": "Ventana con su consumo (mantener: detalles de la entidad)",
+    "editorConsumerTapInfo": "Detalles de la entidad",
     "consumersHintPeriod": "ahora · {period}",
     "consumersHintPeriodCost": "ahora · {period} · coste",
     "editorConsumerCost": "Coste de los consumidores",
@@ -2504,6 +2585,33 @@ const TRANSLATIONS = {
     "consumerRangeBilling": "Période",
     "consumerRangeWeekLong": "cette semaine",
     "consumerRangeBillingLong": "période de facturation",
+    "popupRunning": "en marche",
+    "popupIdle": "veille",
+    "popupOff": "à l'arrêt",
+    "popupRange7d": "7 J",
+    "popupRange30d": "30 J",
+    "popupNoEnergy": "Cet appareil n'a pas de compteur d'énergie : la carte ne connaît que sa puissance actuelle. Ajoutez un capteur d'énergie dans l'éditeur (Appareils et consommateurs) pour voir sa consommation et son coût.",
+    "popupVsToday": "{change} par rapport à hier à la même heure",
+    "popupVs7d": "{change} par rapport aux 7 jours précédents",
+    "popupVs30d": "{change} par rapport aux 30 jours précédents",
+    "popupVsBilling": "{change} par rapport à la période précédente au même stade",
+    "popupEnergy": "Énergie",
+    "popupCost": "Coût",
+    "popupOwn": "Énergie propre",
+    "popupOwnKwh": "{own} du PV et de la batterie · {grid} du réseau",
+    "popupHomeShare": "Part de la consommation de la maison",
+    "popupPerDay": "Moyenne par jour",
+    "popupLegendGrid": "Du réseau",
+    "popupLegendOwn": "Du PV et de la batterie",
+    "popupBarHint": "Touchez une barre pour voir sa consommation et son coût.",
+    "popupStandby": "Veille : {power} · ≈ {kwh} et {cost} par an",
+    "popupStandbyNoCost": "Veille : {power} · ≈ {kwh} par an",
+    "popupBillingHint": "L'onglet Période apparaît une fois la période de facturation définie dans l'éditeur : Prix et facturation.",
+    "popupInfo": "Détails de l'entité",
+    "popupClose": "Fermer",
+    "editorConsumerTap": "Toucher un consommateur",
+    "editorConsumerTapPopup": "Fenêtre avec sa consommation (appui long : détails de l'entité)",
+    "editorConsumerTapInfo": "Détails de l'entité",
     "consumersHintPeriod": "maintenant · {period}",
     "consumersHintPeriodCost": "maintenant · {period} · coût",
     "editorConsumerCost": "Coût des appareils",
@@ -3195,6 +3303,33 @@ const TRANSLATIONS = {
     "consumerRangeBilling": "Periodo",
     "consumerRangeWeekLong": "questa settimana",
     "consumerRangeBillingLong": "periodo di fatturazione",
+    "popupRunning": "in funzione",
+    "popupIdle": "standby",
+    "popupOff": "spento",
+    "popupRange7d": "7 G",
+    "popupRange30d": "30 G",
+    "popupNoEnergy": "Questo apparecchio non ha un contatore di energia: la scheda conosce solo la sua potenza attuale. Aggiungi un sensore di energia nell'editor (Dispositivi e utenze) per vedere consumo e costo.",
+    "popupVsToday": "{change} rispetto a ieri a quest'ora",
+    "popupVs7d": "{change} rispetto ai 7 giorni precedenti",
+    "popupVs30d": "{change} rispetto ai 30 giorni precedenti",
+    "popupVsBilling": "{change} rispetto al periodo precedente a questo punto",
+    "popupEnergy": "Energia",
+    "popupCost": "Costo",
+    "popupOwn": "Da energia propria",
+    "popupOwnKwh": "{own} da FV e batteria · {grid} dalla rete",
+    "popupHomeShare": "Quota del consumo della casa",
+    "popupPerDay": "Media al giorno",
+    "popupLegendGrid": "Dalla rete",
+    "popupLegendOwn": "Da FV e batteria",
+    "popupBarHint": "Tocca una barra per vederne consumo e costo.",
+    "popupStandby": "Standby: {power} · ≈ {kwh} e {cost} all'anno",
+    "popupStandbyNoCost": "Standby: {power} · ≈ {kwh} all'anno",
+    "popupBillingHint": "La scheda Periodo compare dopo aver impostato il periodo di fatturazione nell'editor: Prezzi e fatturazione.",
+    "popupInfo": "Dettagli dell'entità",
+    "popupClose": "Chiudi",
+    "editorConsumerTap": "Tocco su un'utenza",
+    "editorConsumerTapPopup": "Finestra con il consumo (pressione prolungata: dettagli dell'entità)",
+    "editorConsumerTapInfo": "Dettagli dell'entità",
     "consumersHintPeriod": "ora · {period}",
     "consumersHintPeriodCost": "ora · {period} · costo",
     "editorConsumerCost": "Costo dei consumatori",
@@ -3886,6 +4021,33 @@ const TRANSLATIONS = {
     "consumerRangeBilling": "Periode",
     "consumerRangeWeekLong": "deze week",
     "consumerRangeBillingLong": "afrekenperiode",
+    "popupRunning": "actief",
+    "popupIdle": "stand-by",
+    "popupOff": "uit",
+    "popupRange7d": "7D",
+    "popupRange30d": "30D",
+    "popupNoEnergy": "Dit apparaat heeft geen energiemeter: de kaart kent alleen het vermogen nu. Voeg in de editor (Apparaten en verbruikers) een energiesensor toe om verbruik en kosten te zien.",
+    "popupVsToday": "{change} t.o.v. gisteren rond deze tijd",
+    "popupVs7d": "{change} t.o.v. de 7 dagen ervoor",
+    "popupVs30d": "{change} t.o.v. de 30 dagen ervoor",
+    "popupVsBilling": "{change} t.o.v. de vorige periode rond deze tijd",
+    "popupEnergy": "Energie",
+    "popupCost": "Kosten",
+    "popupOwn": "Uit eigen energie",
+    "popupOwnKwh": "{own} uit PV en batterij · {grid} van het net",
+    "popupHomeShare": "Aandeel in het verbruik van het huis",
+    "popupPerDay": "Gemiddeld per dag",
+    "popupLegendGrid": "Van het net",
+    "popupLegendOwn": "Uit PV en batterij",
+    "popupBarHint": "Tik op een staaf voor het verbruik en de kosten.",
+    "popupStandby": "Stand-by: {power} · ≈ {kwh} en {cost} per jaar",
+    "popupStandbyNoCost": "Stand-by: {power} · ≈ {kwh} per jaar",
+    "popupBillingHint": "Het tabblad Periode verschijnt zodra de factuurperiode is ingesteld in de editor: Prijzen en afrekening.",
+    "popupInfo": "Entiteitsdetails",
+    "popupClose": "Sluiten",
+    "editorConsumerTap": "Tikken op een verbruiker",
+    "editorConsumerTapPopup": "Venster met het verbruik (vasthouden: entiteitsdetails)",
+    "editorConsumerTapInfo": "Entiteitsdetails",
     "consumersHintPeriod": "nu · {period}",
     "consumersHintPeriodCost": "nu · {period} · kosten",
     "editorConsumerCost": "Kosten per verbruiker",
@@ -4577,6 +4739,33 @@ const TRANSLATIONS = {
     "consumerRangeBilling": "Okres",
     "consumerRangeWeekLong": "ten tydzień",
     "consumerRangeBillingLong": "okres rozliczeniowy",
+    "popupRunning": "pracuje",
+    "popupIdle": "czuwanie",
+    "popupOff": "nie pracuje",
+    "popupRange7d": "7D",
+    "popupRange30d": "30D",
+    "popupNoEnergy": "Ten odbiornik nie ma licznika energii: karta zna tylko jego moc teraz. Dodaj czujnik energii w edytorze (Urządzenia i odbiorniki), by widzieć zużycie i koszt.",
+    "popupVsToday": "{change} wobec wczoraj o tej porze",
+    "popupVs7d": "{change} wobec 7 dni wcześniej",
+    "popupVs30d": "{change} wobec 30 dni wcześniej",
+    "popupVsBilling": "{change} wobec poprzedniego okresu o tej porze",
+    "popupEnergy": "Energia",
+    "popupCost": "Koszt",
+    "popupOwn": "Z własnej energii",
+    "popupOwnKwh": "{own} z PV i magazynu · {grid} z sieci",
+    "popupHomeShare": "Udział w zużyciu domu",
+    "popupPerDay": "Średnio na dzień",
+    "popupLegendGrid": "Z sieci",
+    "popupLegendOwn": "Z PV i magazynu",
+    "popupBarHint": "Dotknij słupka, by zobaczyć jego zużycie i koszt.",
+    "popupStandby": "Czuwanie: {power} · ≈ {kwh} i {cost} rocznie",
+    "popupStandbyNoCost": "Czuwanie: {power} · ≈ {kwh} rocznie",
+    "popupBillingHint": "Zakładka „Okres” pojawi się po ustawieniu okresu rozliczeniowego w edytorze: Ceny i rozliczenie.",
+    "popupInfo": "Szczegóły encji",
+    "popupClose": "Zamknij",
+    "editorConsumerTap": "Dotknięcie odbiornika",
+    "editorConsumerTapPopup": "Okienko ze zużyciem (przytrzymanie: szczegóły encji)",
+    "editorConsumerTapInfo": "Szczegóły encji",
     "consumersHintPeriod": "teraz · {period}",
     "consumersHintPeriodCost": "teraz · {period} · koszt",
     "editorConsumerCost": "Koszt odbiorników",
@@ -5268,6 +5457,33 @@ const TRANSLATIONS = {
     "consumerRangeBilling": "Período",
     "consumerRangeWeekLong": "esta semana",
     "consumerRangeBillingLong": "período de faturação",
+    "popupRunning": "a funcionar",
+    "popupIdle": "em espera",
+    "popupOff": "desligado",
+    "popupRange7d": "7 D",
+    "popupRange30d": "30 D",
+    "popupNoEnergy": "Este aparelho não tem contador de energia: o cartão só conhece a sua potência atual. Adicione um sensor de energia no editor (Dispositivos e consumidores) para ver o consumo e o custo.",
+    "popupVsToday": "{change} face a ontem a esta hora",
+    "popupVs7d": "{change} face aos 7 dias anteriores",
+    "popupVs30d": "{change} face aos 30 dias anteriores",
+    "popupVsBilling": "{change} face ao período anterior a esta altura",
+    "popupEnergy": "Energia",
+    "popupCost": "Custo",
+    "popupOwn": "De energia própria",
+    "popupOwnKwh": "{own} de FV e bateria · {grid} da rede",
+    "popupHomeShare": "Parte do consumo da casa",
+    "popupPerDay": "Média por dia",
+    "popupLegendGrid": "Da rede",
+    "popupLegendOwn": "De FV e bateria",
+    "popupBarHint": "Toque numa barra para ver o consumo e o custo.",
+    "popupStandby": "Em espera: {power} · ≈ {kwh} e {cost} por ano",
+    "popupStandbyNoCost": "Em espera: {power} · ≈ {kwh} por ano",
+    "popupBillingHint": "O separador Período aparece depois de definir o período de faturação no editor: Preços e faturação.",
+    "popupInfo": "Detalhes da entidade",
+    "popupClose": "Fechar",
+    "editorConsumerTap": "Ao tocar num consumidor",
+    "editorConsumerTapPopup": "Janela com o consumo (manter premido: detalhes da entidade)",
+    "editorConsumerTapInfo": "Detalhes da entidade",
     "consumersHintPeriod": "agora · {period}",
     "consumersHintPeriodCost": "agora · {period} · custo",
     "editorConsumerCost": "Custo dos consumidores",
@@ -8083,6 +8299,38 @@ async function loadConsumers(hass, list, start = startOfDay(new Date())) {
   return out;
 }
 
+// The consumer pop-up's ranges: today, the last 7 and 30 days (today
+// included) and the billing period, each with when the one before began
+// (for the comparison over as long a stretch).
+const POPUP_RANGES = ["today", "7d", "30d", "billing"];
+function popupRange(range, config, now = new Date()) {
+  if (range === "billing") {
+    const current = billingSpan(config.billing_period, now, 0);
+    if (current) return { range, start: current.start, prevStart: billingSpan(config.billing_period, now, 1).start, until: current.end };
+  }
+  const days = { "7d": 7, "30d": 30 }[range] || 1;
+  const start = startOfDay(addDays(now, 1 - days));
+  return { range: days === 1 ? "today" : range, start, prevStart: addDays(start, -days) };
+}
+
+// A device's standby: the low end (10th percentile) of its 5-minute mean
+// power over the last week, from the power sensor's short-term statistics
+// (kept about 10 days); null without them.
+async function loadStandby(hass, powerId) {
+  const response = await hass.callWS({
+    type: "recorder/statistics_during_period",
+    start_time: new Date(Date.now() - 7 * 864e5).toISOString(),
+    end_time: new Date().toISOString(),
+    statistic_ids: [powerId],
+    period: "5minute",
+    types: ["mean"],
+    units: { power: "W" },
+  });
+  const means = (response?.[powerId] || []).map((row) => Number(row.mean)).filter(Number.isFinite).sort((a, b) => a - b);
+  if (means.length < 288) return null;
+  return Math.max(0, means[Math.floor(means.length * 0.1)]);
+}
+
 // The consumers with their power now and energy today, the biggest first,
 // and "other": what the home uses beyond the listed devices. A device that
 // is part of another listed one (Energy dashboard: "included in") is not
@@ -8672,8 +8920,15 @@ function consumersHtml(m) {
       : [t.consumerCostTariff];
     return [...parts, now].filter(Boolean).join(" · ");
   };
+  // A tap opens the device's pop-up (a hold its sensor), or with
+  // `consumer_tap: more-info` the sensor right away.
+  const popup = m.config.consumer_tap !== "more-info";
+  const target = (item, cls) => {
+    if (popup && (item.entityId || cls === "other")) return `data-consumer="${escapeHtml(item.entityId || "other")}" ${item.entityId ? `data-hold-entity="${escapeHtml(item.entityId)}"` : ""}`;
+    return item.entityId ? `data-entity="${escapeHtml(item.entityId)}"` : "disabled";
+  };
   const row = (item, cls = "") => `
-        <button class="sfc-cons ${cls} ${isNum(item.power) && item.power > ACTIVE_W ? "on" : ""}" ${item.entityId ? `data-entity="${escapeHtml(item.entityId)}"` : "disabled"} ${isNum(item.cost) ? `title="${escapeHtml(tip(item))}"` : ""}>
+        <button class="sfc-cons ${cls} ${isNum(item.power) && item.power > ACTIVE_W ? "on" : ""}" ${target(item, cls)} ${isNum(item.cost) ? `title="${escapeHtml(tip(item))}"` : ""}>
           <small>${escapeHtml(item.name)}</small>
           ${c.powered ? `<span class="sfc-pvf-bar"><i style="width:${isNum(item.power) ? clamp((item.power / c.scale) * 100, 0, 100).toFixed(1) : 0}%"></i></span>
           <strong>${escapeHtml(isNum(item.power) ? formatPower(item.power, locale) : "—")}</strong>` : ""}
@@ -8695,6 +8950,95 @@ function consumersHtml(m) {
         ${c.other ? row({ ...c.other, name: t.consumersOther }, "other") : ""}
       </div>
     </section>`;
+}
+
+// The consumer pop-up: the device's power now, its energy and cost over the
+// range chosen, where it came from, its share of the home, the hours or days
+// as bars (a tap shows one) and its standby.
+function consumerPopupHtml(p, t, locale, currency) {
+  const money = (v) => `${formatNumber(v, locale, 2)} ${currency}`;
+  // Small amounts in Wh, so a device's few watt-hours do not read 0.00 kWh.
+  const energy = (v) => (Math.abs(v) < 0.995 ? `${formatNumber(v * 1000, locale, 0)} Wh` : formatEnergy(v, locale));
+  const name = p.other ? t.consumersOther : p.name;
+  const state = !isNum(p.power) ? "" : p.power > ACTIVE_W ? t.popupRunning : p.power >= 0.5 ? t.popupIdle : t.popupOff;
+  const status = state ? `${state} · ${formatPower(p.power, locale)}` : "";
+  const label = { today: t.consumerRangeToday, "7d": t.popupRange7d, "30d": t.popupRange30d, billing: t.consumerRangeBilling };
+  const tabs = p.ranges.length > 1 && !p.noEnergy ? `
+    <div class="sfc-tabs sfc-pop-tabs" role="radiogroup" aria-label="${escapeHtml(name)}">
+      ${p.ranges.map((r) => `<button type="button" role="radio" class="sfc-tab ${r === p.range ? "on" : ""}" aria-checked="${r === p.range}" data-pop-range="${r}">${escapeHtml(label[r])}</button>`).join("")}
+    </div>` : "";
+  const day = (d, opts) => d.toLocaleDateString(locale, opts);
+  const span = p.range === "today" ? day(p.start, { weekday: "long", day: "numeric", month: "long" })
+    : `${day(p.start, { day: "numeric", month: "short" })} – ${day(p.range === "billing" && p.until ? addDays(p.until, -1) : new Date(), { day: "numeric", month: "short" })}`;
+  let body = "";
+  if (p.noEnergy) {
+    body = `<p class="sfc-pop-note">${escapeHtml(t.popupNoEnergy)}</p>`;
+  } else if (p.loading) {
+    body = `<p class="sfc-pop-note">${escapeHtml(t.chartLoading)}</p>`;
+  } else {
+    const vs = { today: t.popupVsToday, "7d": t.popupVs7d, "30d": t.popupVs30d, billing: t.popupVsBilling }[p.range];
+    const change = isNum(p.change) ? `${p.change >= 0 ? "+" : "−"}${formatNumber(Math.abs(p.change), locale, 0)}%` : null;
+    const tile = (cls, value, small, note = "") => `<div class="sfc-pop-tile ${cls}"><b>${escapeHtml(value)}</b><small>${escapeHtml(small)}</small>${note ? `<em>${escapeHtml(note)}</em>` : ""}</div>`;
+    const ownShare = p.cost && p.real && p.energy > 0.001 ? (p.cost.kwhOwn / p.energy) * 100 : null;
+    const tiles = [
+      tile("", energy(p.energy), t.popupEnergy, change ? fill(vs, { change }) : ""),
+      p.cost && tile("", money(p.cost.cost), t.popupCost, p.energy > 0.01 ? `${money(p.cost.cost / p.energy)}/kWh` : ""),
+      p.cost && p.real && tile("split", `${formatPercent(ownShare, locale)}`, t.popupOwn,
+        `${fill(t.popupOwnKwh, { own: energy(p.cost.kwhOwn), grid: energy(p.cost.kwhGrid) })}`),
+      isNum(p.homeShare) && tile("", formatPercent(p.homeShare, locale), t.popupHomeShare),
+      isNum(p.perDay) && tile("", energy(p.perDay), t.popupPerDay),
+    ].filter(Boolean).join("");
+    // The bars: grid share below, own energy above (real cost), or the whole.
+    const shown = p.bars.filter((b) => !b.future);
+    const peak = Math.max(...shown.map((b) => b.total), 0.001);
+    const n = p.bars.length;
+    const when = (b) => {
+      const d = new Date(b.at);
+      return p.daily ? day(d, { weekday: "short", day: "numeric", month: "short" }) : `${formatClock(d, locale)}–${formatClock(new Date(b.at + 3600000), locale)}`;
+    };
+    const info = (b) => [when(b), energy(b.total), isNum(b.cost) ? money(b.cost) : ""].filter(Boolean).join(" · ");
+    const bars = p.bars.map((b) => {
+      if (b.future) return "<i class=\"future\"></i>";
+      const h = (b.total / peak) * 100;
+      if (b.total < 0.0005) return `<i data-at="${b.at}" data-info="${escapeHtml(info(b))}" class="zero ${p.sel === b.at ? "sel" : ""}"><s></s></i>`;
+      const grid = isNum(b.grid) && b.total > 0 ? (b.grid / b.total) * h : null;
+      return `<i data-at="${b.at}" data-info="${escapeHtml(info(b))}" class="${p.sel === b.at ? "sel" : ""}"><s style="height:${h.toFixed(1)}%">${isNum(grid) && p.real ? `<u style="height:${((grid / Math.max(h, 0.001)) * 100).toFixed(1)}%"></u>` : ""}</s></i>`;
+    }).join("");
+    // Under the middle of their bar.
+    const under = (i, text) => `<span style="left:${(((i + 0.5) / n) * 100).toFixed(2)}%">${escapeHtml(text)}</span>`;
+    const labels = p.bars.map((b, i) => {
+      const d = new Date(b.at);
+      if (!p.daily) return d.getHours() % 6 ? "" : under(i, formatClock(d, locale));
+      const step = n > 16 ? 7 : n > 8 ? 3 : 1;
+      return (n - 1 - i) % step ? "" : under(i, day(d, n > 8 ? { day: "numeric", month: "short" } : { weekday: "short" }));
+    }).join("");
+    const picked = p.bars.find((b) => b.at === p.sel && !b.future);
+    const legend = p.real ? `<div class="sfc-pop-legend"><span class="grid">${escapeHtml(t.popupLegendGrid)}</span><span class="own">${escapeHtml(t.popupLegendOwn)}</span></div>` : "";
+    const standby = p.standby ? `<p class="sfc-pop-note sfc-pop-standby">${escapeHtml(fill(isNum(p.standby.costYear) ? t.popupStandby : t.popupStandbyNoCost, {
+      power: p.standby.watts < 9.95 ? `${formatNumber(p.standby.watts, locale, 1)} W` : formatPower(p.standby.watts, locale), kwh: energy(p.standby.kwhYear), cost: isNum(p.standby.costYear) ? money(p.standby.costYear) : "" }))}</p>` : "";
+    body = `
+      <div class="sfc-pop-tiles">${tiles}</div>
+      <div class="sfc-pop-chart">
+        <div class="sfc-pop-bars ${p.daily ? "days" : "hours"}">${bars}</div>
+        <div class="sfc-pop-axis">${labels}</div>
+        ${legend}
+        <p class="sfc-pop-barinfo">${escapeHtml(picked ? info(picked) : t.popupBarHint)}</p>
+      </div>
+      ${standby}`;
+  }
+  return `
+    <div class="sfc-pop-in">
+      <header class="sfc-pop-head">
+        <span class="sfc-pop-ic">${MINI_ICONS.bolt}</span>
+        <div class="sfc-pop-title"><h3>${escapeHtml(name)}</h3>${status ? `<small>${escapeHtml(status)}</small>` : ""}</div>
+        ${p.entityId ? `<button type="button" class="sfc-pop-btn" data-pop-info="${escapeHtml(p.entityId)}" title="${escapeHtml(t.popupInfo)}" aria-label="${escapeHtml(t.popupInfo)}"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></svg></button>` : ""}
+        <button type="button" class="sfc-pop-btn" data-pop-close title="${escapeHtml(t.popupClose)}" aria-label="${escapeHtml(t.popupClose)}"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+      </header>
+      ${tabs}
+      ${p.noEnergy ? "" : `<p class="sfc-pop-span">${escapeHtml(span)}</p>`}
+      ${body}
+      ${!p.billingSet && !p.noEnergy ? `<p class="sfc-pop-note sfc-pop-hint">${escapeHtml(t.popupBillingHint)}</p>` : ""}
+    </div>`;
 }
 
 // Energy prices by the hour, half hour or quarter hour (#187): today (and
@@ -12256,6 +12600,53 @@ const BASE_CSS = `
   .sfc-empty { padding: 28px; text-align: center; }
   .sfc-empty h2 { margin: 0 0 6px; font-size: 18px; }
   .sfc-empty p { margin: 0; color: var(--sfc-muted); }
+
+  /* The consumer pop-up: a <dialog> beside the card with the theme's colours
+     and font; a sheet from the bottom on a phone. */
+  dialog.sfc-pop.sfc { box-sizing: border-box; width: min(460px, calc(100vw - 24px)); max-width: none; max-height: min(88vh, 760px); margin: auto; padding: 0;
+    overflow: auto; overscroll-behavior: contain; color: var(--sfc-text); background: var(--sfc-bg); font-family: var(--sfc-font);
+    border: 1px solid var(--sfc-frame, var(--sfc-border)); border-radius: var(--sfc-radius, 24px); box-shadow: 0 24px 70px rgba(0, 0, 0, .35); }
+  dialog.sfc-pop::backdrop { background: rgba(8, 12, 18, .45); backdrop-filter: blur(2px); }
+  @media (max-width: 560px) {
+    dialog.sfc-pop.sfc { width: 100vw; max-height: 86vh; margin: auto 0 0; border-radius: var(--sfc-radius, 24px) var(--sfc-radius, 24px) 0 0; border-bottom: 0; }
+  }
+  .sfc-pop-in { padding: 16px 16px 18px; }
+  .sfc-pop-head { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; }
+  .sfc-pop-ic { flex: none; display: grid; place-items: center; width: 38px; height: 38px; border-radius: 12px; background: color-mix(in srgb, var(--sfc-load) 16%, transparent); color: var(--sfc-load); }
+  .sfc-pop-ic svg { width: 20px; height: 20px; fill: currentColor; }
+  .sfc-pop-title { flex: 1; min-width: 0; }
+  .sfc-pop-title h3 { margin: 0; font-size: 17px; line-height: 1.2; overflow-wrap: anywhere; }
+  .sfc-pop-title small { display: block; margin-top: 2px; font-size: 12px; font-weight: 700; color: var(--sfc-muted); }
+  .sfc-pop-btn { flex: none; display: grid; place-items: center; width: 34px; height: 34px; padding: 0; border: 0; border-radius: 50%; background: var(--sfc-surface); color: var(--sfc-muted); cursor: pointer; }
+  .sfc-pop-btn svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
+  .sfc-pop-btn:hover { color: var(--sfc-text); }
+  .sfc-pop-span { margin: -4px 0 10px; text-align: center; font-size: 12px; font-weight: 700; color: var(--sfc-muted); }
+  .sfc-pop-tiles { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  .sfc-pop-tile { min-width: 0; padding: 10px 12px; border-radius: var(--sfc-section-radius, 14px); background: var(--sfc-surface); border: 1px solid var(--sfc-border); }
+  .sfc-pop-tile b { display: block; font-size: 18px; font-weight: 800; line-height: 1.2; }
+  .sfc-pop-tile small { display: block; margin-top: 2px; font-size: 11px; font-weight: 700; color: var(--sfc-muted); }
+  .sfc-pop-tile em { display: block; margin-top: 3px; font-size: 11px; font-style: normal; font-weight: 700; color: var(--sfc-muted); }
+  .sfc-pop-tile.split b { color: var(--sfc-pv); }
+  .sfc-pop-chart { margin-top: 12px; padding: 12px 12px 8px; border-radius: var(--sfc-section-radius, 14px); background: var(--sfc-surface); border: 1px solid var(--sfc-border); }
+  .sfc-pop-bars { display: flex; align-items: flex-end; gap: 2px; height: 120px; }
+  .sfc-pop-bars.days { gap: 3px; }
+  .sfc-pop-bars i { flex: 1 1 0; min-width: 0; height: 100%; display: flex; align-items: flex-end; cursor: pointer; }
+  .sfc-pop-bars i.future { cursor: default; }
+  .sfc-pop-bars s { position: relative; display: flex; flex-direction: column-reverse; width: 100%; min-height: 1px; border-radius: 3px 3px 1px 1px; overflow: hidden;
+    background: var(--sfc-pv); text-decoration: none; }
+  .sfc-pop-bars u { display: block; width: 100%; background: var(--sfc-grid); text-decoration: none; }
+  .sfc-pop .sfc-pop-bars s:not(:has(u)) { background: var(--sfc-load); }
+  .sfc-pop-bars i.sel s, .sfc-pop-bars i:hover s { outline: 2px solid var(--sfc-text); outline-offset: 1px; }
+  .sfc-pop-axis { position: relative; height: 16px; margin-top: 4px; font-size: 10px; font-weight: 700; color: var(--sfc-muted); }
+  .sfc-pop-axis span { position: absolute; top: 0; white-space: nowrap; transform: translateX(-50%); }
+  .sfc-pop-bars i.zero s { min-height: 0; height: 0; }
+  .sfc-pop-legend { display: flex; gap: 12px; margin-top: 4px; font-size: 11px; font-weight: 700; color: var(--sfc-muted); }
+  .sfc-pop-legend span::before { content: ""; display: inline-block; width: 8px; height: 8px; margin-right: 5px; border-radius: 2px; }
+  .sfc-pop-legend .grid::before { background: var(--sfc-grid); } .sfc-pop-legend .own::before { background: var(--sfc-pv); }
+  .sfc-pop-barinfo { min-height: 16px; margin: 6px 0 0; font-size: 12px; font-weight: 700; }
+  .sfc-pop-note { margin: 12px 0 0; font-size: 12px; color: var(--sfc-muted); }
+  .sfc-pop-standby { font-weight: 700; }
+  .sfc [data-consumer] { cursor: pointer; }
 `;
 
 // Narrow cards, after the themes' own rules: a value is never cut short and
@@ -13378,6 +13769,9 @@ class SolarFlowCard extends HTMLElement {
     this._utility = "energy";
     this._utilityPeriod = "today";
     this._consumerRange = "today";
+    // The consumer pop-up: { key, range } while open, and its bar picked.
+    this._popup = null;
+    this._popupBar = null;
     this._pvHourSel = null;
     this._hiddenSeries = loadHiddenSeries();
     this._collapsed = new Set();
@@ -13430,6 +13824,7 @@ class SolarFlowCard extends HTMLElement {
 
   disconnectedCallback() {
     this._resizeObserver?.disconnect();
+    this.shadowRoot?.querySelector("dialog.sfc-pop")?.close();
   }
 
   set hass(hass) {
@@ -13644,22 +14039,20 @@ class SolarFlowCard extends HTMLElement {
     return { price: (kind, at) => (kind === "export" ? prices.factor : 1) * base(kind, at) };
   }
 
-  // What each consumer's energy today cost, hour by hour at that hour's
-  // price. By default the real cost: in each hour the share the home took
-  // from the grid at the purchase price, the rest (solar, battery) at what
-  // selling it would have earned. `consumer_cost: tariff` counts everything at
-  // the purchase price; `false` shows no cost.
-  // `today`: the home's totals over the range shown (today, this week or the
-  // billing period), `start`: when it began.
-  _consumerCosts(consumers, stats, resolved, live, today, start = startOfDay(new Date())) {
+  // Hour by hour prices and the home's share from the grid since `start`:
+  // { costOf(hours), rate(watts), real, home, restLoad, price(kind, at) },
+  // or null while the prices or the home's hourly energy load. `today`: the
+  // home's totals since `start` (what the statistics lack of the hour in
+  // progress), or null to take that hour's share from the power now.
+  _costing(resolved, live, today, start) {
     const mode = this._config.consumer_cost;
-    if (!consumers || mode === false || !stats || typeof this._hass.callWS !== "function") return;
+    if (mode === false || typeof this._hass.callWS !== "function") return null;
     const pricer = this._hourPricer(start);
-    if (!pricer || pricer.loading) return;
+    if (!pricer || pricer.loading) return null;
     const sources = sourcesKey(resolved.energy);
-    if (!sources) return;
+    if (!sources) return null;
     const hourly = this._fetch(`hourly-energy|${sources}|${start.getTime()}|hour`, 15 * 60000, () => loadHourlyEnergy(this._hass, resolved.energy, start, "hour"));
-    if (!hourly.data) return;
+    if (!hourly.data) return null;
     const home = new Map();
     for (const [name, map] of Object.entries(hourly.data)) for (const [at, kwh] of map) home.set(at, { ...(home.get(at) || {}), [name]: kwh });
     for (const [at, row] of home) home.set(at, deriveLoadEnergy(row));
@@ -13667,8 +14060,8 @@ class SolarFlowCard extends HTMLElement {
     // The home's share from the grid: each hour's, the hour in progress from
     // today's totals beyond the statistics, now from the live power.
     const sum = (name) => [...home.values()].reduce((total, row) => total + (row[name] || 0), 0);
-    const restLoad = isNum(today.load) ? Math.max(0, today.load - sum("load")) : null;
-    const restImport = isNum(today.gridImport) ? Math.max(0, today.gridImport - sum("gridImport")) : null;
+    const restLoad = isNum(today?.load) ? Math.max(0, today.load - sum("load")) : null;
+    const restImport = isNum(today?.gridImport) ? Math.max(0, today.gridImport - sum("gridImport")) : null;
     const restShare = isNum(restLoad) && restLoad > 0.01 && isNum(restImport) ? clamp(restImport / restLoad, 0, 1) : null;
     const nowShare = isNum(live.load) && live.load > ACTIVE_W ? clamp((live.importActive ? live.gridImport : 0) / live.load, 0, 1) : restShare ?? 1;
     const share = (at) => {
@@ -13691,6 +14084,21 @@ class SolarFlowCard extends HTMLElement {
       return out;
     };
     const rate = (watts) => (isNum(watts) ? (watts / 1000) * (real ? nowShare * pricer.price("import", null) + (1 - nowShare) * pricer.price("export", null) : pricer.price("import", null)) : null);
+    return { costOf, rate, real, home, restLoad, share, price: pricer.price };
+  }
+
+  // What each consumer's energy today cost, hour by hour at that hour's
+  // price. By default the real cost: in each hour the share the home took
+  // from the grid at the purchase price, the rest (solar, battery) at what
+  // selling it would have earned. `consumer_cost: tariff` counts everything at
+  // the purchase price; `false` shows no cost.
+  // `today`: the home's totals over the range shown (today, this week or the
+  // billing period), `start`: when it began.
+  _consumerCosts(consumers, stats, resolved, live, today, start = startOfDay(new Date())) {
+    if (!consumers || !stats) return;
+    const costing = this._costing(resolved, live, today, start);
+    if (!costing) return;
+    const { costOf, rate, real, home, restLoad } = costing;
     const hourNow = new Date();
     hourNow.setMinutes(0, 0, 0);
     const listed = new Map();
@@ -13714,6 +14122,196 @@ class SolarFlowCard extends HTMLElement {
       Object.assign(consumers.other, costOf(other), { rate: rate(consumers.other.power), real });
     }
     consumers.costs = true;
+  }
+
+  // The consumer pop-up (`consumer_tap`, default): one device's (or
+  // "other"'s) energy and cost today, over the last 7 or 30 days or in the
+  // billing period, hour by hour or day by day, against as long a stretch
+  // before, and its standby. Null when the device is gone.
+  _popupModel(ctx) {
+    const { config, resolved, live, today } = ctx;
+    const hass = this._hass;
+    const list = consumerList(hass, config);
+    const other = this._popup.key === "other";
+    const item = other ? null : list.find((i) => (i.power || i.energy) === this._popup.key);
+    if (!other && !item) return null;
+    const ranges = POPUP_RANGES.filter((r) => r !== "billing" || billingSetting(config.billing_period));
+    const span = popupRange(ranges.includes(this._popup.range) ? this._popup.range : "today", config);
+    const now = Date.now();
+    const start = span.start.getTime();
+    const prevEnd = span.prevStart.getTime() + (now - start);
+    const watts = other ? ctx.consumers?.other?.power ?? null : item.power ? wattsOf(hass.states[item.power]) : null;
+    const base = {
+      key: this._popup.key, other, name: other ? null : item.name, entityId: other ? null : item.power || item.energy,
+      power: isNum(watts) ? Math.max(0, watts) : null, range: span.range, ranges, billingSet: ranges.includes("billing"),
+      start: span.start, until: span.until || null, sel: this._popupBar,
+    };
+    const callable = typeof hass.callWS === "function";
+    const top = list.filter((i) => !(i.parent && list.some((o) => o.energy === i.parent)));
+    const meters = other ? top.filter((i) => i.energy) : item.energy ? [item] : [];
+    if (!meters.length || !callable) return { ...base, noEnergy: true };
+    const stats = this._fetch(`consumers|${meters.map((i) => i.energy).join("+")}|${span.prevStart.getTime()}`, 5 * 60000, () => loadConsumers(hass, meters, span.prevStart));
+    const sources = sourcesKey(resolved.energy);
+    const homeEntry = sources ? this._fetch(`hourly-energy|${sources}|${span.prevStart.getTime()}|hour`, 15 * 60000, () => loadHourlyEnergy(hass, resolved.energy, span.prevStart, "hour")) : { data: null };
+    if (!stats.data || (other && !homeEntry.data)) return { ...base, loading: true };
+    const hourNow = new Date(now);
+    hourNow.setMinutes(0, 0, 0);
+    const nowAt = hourNow.getTime();
+    // Each device's hours, the one in progress with what its sensor added
+    // since the statistics' last hour.
+    const hoursOf = (meter) => {
+      const st = stats.data[meter.energy];
+      if (!st) return new Map();
+      const hours = new Map(st.hours);
+      const current = kwhOf(hass.states[meter.energy]);
+      const extra = isNum(current) && isNum(st.last) ? Math.max(0, current - st.last) : 0;
+      if (extra > 0) hours.set(nowAt, (hours.get(nowAt) || 0) + extra);
+      return hours;
+    };
+    // The home's use each hour, the one in progress from today's total.
+    const home = new Map();
+    if (homeEntry.data) {
+      for (const [name, map] of Object.entries(homeEntry.data)) for (const [at, kwh] of map) home.set(at, { ...(home.get(at) || {}), [name]: kwh });
+      for (const [at, row] of home) home.set(at, deriveLoadEnergy(row).load || 0);
+      const midnight = startOfDay(new Date(now)).getTime();
+      const sinceMidnight = [...home].reduce((sum, [at, kwh]) => sum + (at >= midnight ? kwh : 0), 0);
+      if (isNum(today.load) && today.load > sinceMidnight) home.set(nowAt, (home.get(nowAt) || 0) + today.load - sinceMidnight);
+    }
+    let hours;
+    if (other) {
+      const listed = new Map();
+      for (const meter of meters) for (const [at, kwh] of hoursOf(meter)) listed.set(at, (listed.get(at) || 0) + kwh);
+      hours = new Map([...home].map(([at, kwh]) => [at, Math.max(0, kwh - (listed.get(at) || 0))]));
+    } else {
+      hours = hoursOf(item);
+    }
+    const window = new Map([...hours].filter(([at]) => at >= start));
+    const sumOf = (map) => [...map.values()].reduce((a, b) => a + b, 0);
+    const energy = sumOf(window);
+    const prev = [...hours].reduce((sum, [at, kwh]) => sum + (at >= span.prevStart.getTime() && at < prevEnd ? kwh : 0), 0);
+    const homeUse = [...home].reduce((sum, [at, kwh]) => sum + (at >= start ? kwh : 0), 0);
+    // What it cost and where it came from, hour by hour (`consumer_cost`).
+    const costing = this._costing(resolved, live, null, span.prevStart);
+    const cost = costing ? costing.costOf(window) : null;
+    // Bars: today hour by hour, longer ranges day by day.
+    const daily = span.range !== "today";
+    const bars = [];
+    const slot = (at) => (daily ? startOfDay(new Date(at)).getTime() : at);
+    const slots = new Map();
+    if (daily) {
+      for (let d = new Date(span.start); d.getTime() <= now; d = addDays(d, 1)) slots.set(d.getTime(), new Map());
+    } else {
+      for (let h = 0; h < 24; h++) {
+        const at = new Date(span.start);
+        at.setHours(h, 0, 0, 0);
+        slots.set(at.getTime(), new Map());
+      }
+    }
+    for (const [at, kwh] of window) slots.get(slot(at))?.set(at, kwh);
+    for (const [at, map] of slots) {
+      const total = sumOf(map);
+      const split = costing ? costing.costOf(map) : null;
+      bars.push({ at, total, grid: split ? (costing.real ? split.kwhGrid : total) : null, cost: split ? split.cost : null, future: at > now });
+    }
+    // Standby: the power sensor's low end over the last week, else the
+    // quietest day of the hours at hand.
+    let standby = null;
+    if (!other && item.power) {
+      const entry = this._fetch(`standby|${item.power}`, 60 * 60000, () => loadStandby(hass, item.power));
+      standby = isNum(entry.data) ? entry.data : null;
+    }
+    if (!other && !isNum(standby)) {
+      const sorted = [...hours].sort((a, b) => a[0] - b[0]);
+      if (sorted.length >= 48) {
+        let low = Infinity;
+        for (let i = 0; i + 24 <= sorted.length; i++) {
+          if (sorted[i + 23][0] - sorted[i][0] !== 23 * 3600000) continue;
+          let day = 0;
+          for (let k = i; k < i + 24; k++) day += sorted[k][1];
+          low = Math.min(low, day);
+        }
+        if (Number.isFinite(low)) standby = (low / 24) * 1000;
+      }
+    }
+    const price = costing ? costing.price("import", null) : null;
+    return {
+      ...base,
+      energy,
+      change: prev > 0.01 ? ((energy - prev) / prev) * 100 : null,
+      cost,
+      real: costing ? costing.real : null,
+      homeShare: homeUse > 0.01 ? clamp((energy / homeUse) * 100, 0, 100) : null,
+      perDay: daily ? energy / Math.max(1, (now - start) / 864e5) : null,
+      daily,
+      bars,
+      standby: !other && isNum(standby) && standby >= 0.3 ? { watts: standby, kwhYear: standby * 8.76, costYear: isNum(price) ? standby * 8.76 * price : null } : null,
+    };
+  }
+
+  // The pop-up lives beside the card (a <dialog>, shown above the
+  // dashboard), so the card's redraws leave it open; it is redrawn when what
+  // it shows changes.
+  _renderPopup(ctx) {
+    const root = this.shadowRoot;
+    let dialog = root.querySelector("dialog.sfc-pop");
+    if (!this._popup) {
+      if (dialog?.open) dialog.close();
+      return;
+    }
+    const model = this._popupModel(ctx);
+    if (!model) {
+      this._popup = null;
+      if (dialog?.open) dialog.close();
+      return;
+    }
+    if (!dialog) {
+      dialog = document.createElement("dialog");
+      root.append(dialog);
+      dialog.addEventListener("close", () => {
+        this._popup = null;
+        this._popupSig = null;
+      });
+      // A tap beside the box (on the backdrop) closes it.
+      dialog.addEventListener("click", (event) => { if (event.target === dialog) dialog.close(); });
+    }
+    const className = `sfc-pop ${ctx.className}`;
+    if (dialog.className !== className) dialog.className = className;
+    const html = consumerPopupHtml(model, ctx.t, ctx.t.locale, ctx.config.currency ?? ctx.t.currency);
+    if (html !== this._popupSig) {
+      this._popupSig = html;
+      dialog.innerHTML = html;
+      this._wirePopup(dialog);
+    }
+    if (!dialog.open) {
+      try { dialog.showModal(); } catch (error) { dialog.setAttribute("open", ""); }
+    }
+  }
+
+  _wirePopup(dialog) {
+    dialog.querySelector("[data-pop-close]")?.addEventListener("click", () => dialog.close());
+    dialog.querySelector("[data-pop-info]")?.addEventListener("click", (event) => {
+      const entityId = event.currentTarget.dataset.popInfo;
+      dialog.close();
+      this.dispatchEvent(new CustomEvent("hass-more-info", { bubbles: true, composed: true, detail: { entityId } }));
+    });
+    dialog.querySelectorAll("[data-pop-range]").forEach((element) => element.addEventListener("click", () => {
+      if (element.dataset.popRange === this._popup?.range) return;
+      this._popup = { ...this._popup, range: element.dataset.popRange };
+      this._popupBar = null;
+      this._signature = "";
+      this._render();
+    }));
+    const bars = dialog.querySelector(".sfc-pop-bars");
+    const line = dialog.querySelector(".sfc-pop-barinfo");
+    const pick = (bar) => {
+      if (!bar?.dataset.info) return;
+      bars.querySelectorAll("i.sel").forEach((i) => i.classList.remove("sel"));
+      bar.classList.add("sel");
+      if (line) line.textContent = bar.dataset.info;
+      this._popupBar = Number(bar.dataset.at);
+    };
+    bars?.addEventListener("click", (event) => pick(event.target.closest("i")));
+    bars?.addEventListener("pointerover", (event) => { if (event.pointerType === "mouse") pick(event.target.closest("i")); });
   }
 
   // A card without electricity: the gas and water pages alone, with tabs
@@ -14039,6 +14637,8 @@ class SolarFlowCard extends HTMLElement {
       const consumers = consumersData(this._hass, config, live, rangeTotals, consumerStats);
       this._consumerCosts(consumers, consumerStats, resolved, live, rangeTotals, rangeStart);
       if (consumers) Object.assign(consumers, { range: consumerRange, ranges: consumerRanges, rangeLoading: !consumerStats || Boolean(rangeEnergy.loading) });
+      this._renderPopup({ config, resolved, live, today, consumers, t,
+        className: ["sfc", `theme-${theme}`, darkMode(config, this._hass) && "dark", config.animation === false && "no-anim"].filter(Boolean).join(" ") });
       const insights = this._insights(resolved, today, forecast);
       const weather = ["diorama", "schematic", "reactor"].includes(theme) ? weatherData(this._hass, config) : null;
       // The wide layout has room for everything: inverter details stay open.
@@ -14443,6 +15043,29 @@ class SolarFlowCard extends HTMLElement {
       element.addEventListener("click", () => {
         if (element.dataset.utility === model.utility) return;
         this._utility = element.dataset.utility;
+        this._signature = "";
+        this._render();
+      });
+    });
+    // A consumer: a tap opens its pop-up, a hold its sensor.
+    root.querySelectorAll("[data-consumer]").forEach((element) => {
+      let timer = null;
+      let held = false;
+      const entityId = element.dataset.holdEntity;
+      element.addEventListener("pointerdown", () => {
+        held = false;
+        if (entityId) timer = setTimeout(() => {
+          held = true;
+          this.dispatchEvent(new CustomEvent("hass-more-info", { bubbles: true, composed: true, detail: { entityId } }));
+        }, 500);
+      });
+      for (const type of ["pointerup", "pointerleave", "pointercancel"]) element.addEventListener(type, () => clearTimeout(timer));
+      element.addEventListener("contextmenu", (event) => { if (entityId) event.preventDefault(); });
+      element.addEventListener("click", (event) => {
+        event.stopPropagation();
+        if (held) { held = false; return; }
+        this._popup = { key: element.dataset.consumer, range: "today" };
+        this._popupBar = null;
         this._signature = "";
         this._render();
       });
@@ -15363,7 +15986,10 @@ class SolarFlowCardEditor extends HTMLElement {
         ["name", "text", t.editorItemName], ["power", "power", t.editorDevPower], ["soc", "soc", t.editorDevSoc],
         ["image", "text", t.editorDevImage], ["icon", "text", t.editorDevIcon],
       ])}
-      ${this._listHtml(t, "consumers", t.editorConsumers, t.editorConsumersHint, [["name", "text", t.editorItemName], ["power", "power", t.editorConsPower], ["energy", "energy", t.editorConsEnergy]])}`;
+      ${this._listHtml(t, "consumers", t.editorConsumers, t.editorConsumersHint, [["name", "text", t.editorItemName], ["power", "power", t.editorConsPower], ["energy", "energy", t.editorConsEnergy]])}
+      <div class="grid"><label><span>${escapeHtml(t.editorConsumerTap)}</span>
+        <select data-select="consumer_tap">${[["", t.editorConsumerTapPopup], ["more-info", t.editorConsumerTapInfo]].map(([value, label]) => `<option value="${value}" ${(this._config.consumer_tap === "more-info" ? "more-info" : "") === value ? "selected" : ""}>${escapeHtml(label)}</option>`).join("")}</select>
+      </label></div>`;
   }
 
   // Gas or water (a tab of its own on the card): its meter and price, or the

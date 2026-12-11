@@ -833,7 +833,10 @@ class SolarFlowCardEditor extends HTMLElement {
         ["name", "text", t.editorItemName], ["power", "power", t.editorDevPower], ["soc", "soc", t.editorDevSoc],
         ["image", "text", t.editorDevImage], ["icon", "text", t.editorDevIcon],
       ])}
-      ${this._listHtml(t, "consumers", t.editorConsumers, t.editorConsumersHint, [["name", "text", t.editorItemName], ["power", "power", t.editorConsPower], ["energy", "energy", t.editorConsEnergy]])}`;
+      ${this._listHtml(t, "consumers", t.editorConsumers, t.editorConsumersHint, [["name", "text", t.editorItemName], ["power", "power", t.editorConsPower], ["energy", "energy", t.editorConsEnergy]])}
+      <div class="grid"><label><span>${escapeHtml(t.editorConsumerTap)}</span>
+        <select data-select="consumer_tap">${[["", t.editorConsumerTapPopup], ["more-info", t.editorConsumerTapInfo]].map(([value, label]) => `<option value="${value}" ${(this._config.consumer_tap === "more-info" ? "more-info" : "") === value ? "selected" : ""}>${escapeHtml(label)}</option>`).join("")}</select>
+      </label></div>`;
   }
 
   // Gas or water (a tab of its own on the card): its meter and price, or the

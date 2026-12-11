@@ -423,6 +423,53 @@ const BASE_CSS = `
   .sfc-empty { padding: 28px; text-align: center; }
   .sfc-empty h2 { margin: 0 0 6px; font-size: 18px; }
   .sfc-empty p { margin: 0; color: var(--sfc-muted); }
+
+  /* The consumer pop-up: a <dialog> beside the card with the theme's colours
+     and font; a sheet from the bottom on a phone. */
+  dialog.sfc-pop.sfc { box-sizing: border-box; width: min(460px, calc(100vw - 24px)); max-width: none; max-height: min(88vh, 760px); margin: auto; padding: 0;
+    overflow: auto; overscroll-behavior: contain; color: var(--sfc-text); background: var(--sfc-bg); font-family: var(--sfc-font);
+    border: 1px solid var(--sfc-frame, var(--sfc-border)); border-radius: var(--sfc-radius, 24px); box-shadow: 0 24px 70px rgba(0, 0, 0, .35); }
+  dialog.sfc-pop::backdrop { background: rgba(8, 12, 18, .45); backdrop-filter: blur(2px); }
+  @media (max-width: 560px) {
+    dialog.sfc-pop.sfc { width: 100vw; max-height: 86vh; margin: auto 0 0; border-radius: var(--sfc-radius, 24px) var(--sfc-radius, 24px) 0 0; border-bottom: 0; }
+  }
+  .sfc-pop-in { padding: 16px 16px 18px; }
+  .sfc-pop-head { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; }
+  .sfc-pop-ic { flex: none; display: grid; place-items: center; width: 38px; height: 38px; border-radius: 12px; background: color-mix(in srgb, var(--sfc-load) 16%, transparent); color: var(--sfc-load); }
+  .sfc-pop-ic svg { width: 20px; height: 20px; fill: currentColor; }
+  .sfc-pop-title { flex: 1; min-width: 0; }
+  .sfc-pop-title h3 { margin: 0; font-size: 17px; line-height: 1.2; overflow-wrap: anywhere; }
+  .sfc-pop-title small { display: block; margin-top: 2px; font-size: 12px; font-weight: 700; color: var(--sfc-muted); }
+  .sfc-pop-btn { flex: none; display: grid; place-items: center; width: 34px; height: 34px; padding: 0; border: 0; border-radius: 50%; background: var(--sfc-surface); color: var(--sfc-muted); cursor: pointer; }
+  .sfc-pop-btn svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
+  .sfc-pop-btn:hover { color: var(--sfc-text); }
+  .sfc-pop-span { margin: -4px 0 10px; text-align: center; font-size: 12px; font-weight: 700; color: var(--sfc-muted); }
+  .sfc-pop-tiles { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  .sfc-pop-tile { min-width: 0; padding: 10px 12px; border-radius: var(--sfc-section-radius, 14px); background: var(--sfc-surface); border: 1px solid var(--sfc-border); }
+  .sfc-pop-tile b { display: block; font-size: 18px; font-weight: 800; line-height: 1.2; }
+  .sfc-pop-tile small { display: block; margin-top: 2px; font-size: 11px; font-weight: 700; color: var(--sfc-muted); }
+  .sfc-pop-tile em { display: block; margin-top: 3px; font-size: 11px; font-style: normal; font-weight: 700; color: var(--sfc-muted); }
+  .sfc-pop-tile.split b { color: var(--sfc-pv); }
+  .sfc-pop-chart { margin-top: 12px; padding: 12px 12px 8px; border-radius: var(--sfc-section-radius, 14px); background: var(--sfc-surface); border: 1px solid var(--sfc-border); }
+  .sfc-pop-bars { display: flex; align-items: flex-end; gap: 2px; height: 120px; }
+  .sfc-pop-bars.days { gap: 3px; }
+  .sfc-pop-bars i { flex: 1 1 0; min-width: 0; height: 100%; display: flex; align-items: flex-end; cursor: pointer; }
+  .sfc-pop-bars i.future { cursor: default; }
+  .sfc-pop-bars s { position: relative; display: flex; flex-direction: column-reverse; width: 100%; min-height: 1px; border-radius: 3px 3px 1px 1px; overflow: hidden;
+    background: var(--sfc-pv); text-decoration: none; }
+  .sfc-pop-bars u { display: block; width: 100%; background: var(--sfc-grid); text-decoration: none; }
+  .sfc-pop .sfc-pop-bars s:not(:has(u)) { background: var(--sfc-load); }
+  .sfc-pop-bars i.sel s, .sfc-pop-bars i:hover s { outline: 2px solid var(--sfc-text); outline-offset: 1px; }
+  .sfc-pop-axis { position: relative; height: 16px; margin-top: 4px; font-size: 10px; font-weight: 700; color: var(--sfc-muted); }
+  .sfc-pop-axis span { position: absolute; top: 0; white-space: nowrap; transform: translateX(-50%); }
+  .sfc-pop-bars i.zero s { min-height: 0; height: 0; }
+  .sfc-pop-legend { display: flex; gap: 12px; margin-top: 4px; font-size: 11px; font-weight: 700; color: var(--sfc-muted); }
+  .sfc-pop-legend span::before { content: ""; display: inline-block; width: 8px; height: 8px; margin-right: 5px; border-radius: 2px; }
+  .sfc-pop-legend .grid::before { background: var(--sfc-grid); } .sfc-pop-legend .own::before { background: var(--sfc-pv); }
+  .sfc-pop-barinfo { min-height: 16px; margin: 6px 0 0; font-size: 12px; font-weight: 700; }
+  .sfc-pop-note { margin: 12px 0 0; font-size: 12px; color: var(--sfc-muted); }
+  .sfc-pop-standby { font-weight: 700; }
+  .sfc [data-consumer] { cursor: pointer; }
 `;
 
 // Narrow cards, after the themes' own rules: a value is never cut short and

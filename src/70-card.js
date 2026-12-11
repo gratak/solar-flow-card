@@ -140,6 +140,9 @@ class SolarFlowCard extends HTMLElement {
     this._utility = "energy";
     this._utilityPeriod = "today";
     this._consumerRange = "today";
+    // The consumer pop-up: { key, range } while open, and its bar picked.
+    this._popup = null;
+    this._popupBar = null;
     this._pvHourSel = null;
     this._hiddenSeries = loadHiddenSeries();
     this._collapsed = new Set();
@@ -192,6 +195,7 @@ class SolarFlowCard extends HTMLElement {
 
   disconnectedCallback() {
     this._resizeObserver?.disconnect();
+    this.shadowRoot?.querySelector("dialog.sfc-pop")?.close();
   }
 
   set hass(hass) {
@@ -406,22 +410,20 @@ class SolarFlowCard extends HTMLElement {
     return { price: (kind, at) => (kind === "export" ? prices.factor : 1) * base(kind, at) };
   }
 
-  // What each consumer's energy today cost, hour by hour at that hour's
-  // price. By default the real cost: in each hour the share the home took
-  // from the grid at the purchase price, the rest (solar, battery) at what
-  // selling it would have earned. `consumer_cost: tariff` counts everything at
-  // the purchase price; `false` shows no cost.
-  // `today`: the home's totals over the range shown (today, this week or the
-  // billing period), `start`: when it began.
-  _consumerCosts(consumers, stats, resolved, live, today, start = startOfDay(new Date())) {
+  // Hour by hour prices and the home's share from the grid since `start`:
+  // { costOf(hours), rate(watts), real, home, restLoad, price(kind, at) },
+  // or null while the prices or the home's hourly energy load. `today`: the
+  // home's totals since `start` (what the statistics lack of the hour in
+  // progress), or null to take that hour's share from the power now.
+  _costing(resolved, live, today, start) {
     const mode = this._config.consumer_cost;
-    if (!consumers || mode === false || !stats || typeof this._hass.callWS !== "function") return;
+    if (mode === false || typeof this._hass.callWS !== "function") return null;
     const pricer = this._hourPricer(start);
-    if (!pricer || pricer.loading) return;
+    if (!pricer || pricer.loading) return null;
     const sources = sourcesKey(resolved.energy);
-    if (!sources) return;
+    if (!sources) return null;
     const hourly = this._fetch(`hourly-energy|${sources}|${start.getTime()}|hour`, 15 * 60000, () => loadHourlyEnergy(this._hass, resolved.energy, start, "hour"));
-    if (!hourly.data) return;
+    if (!hourly.data) return null;
     const home = new Map();
     for (const [name, map] of Object.entries(hourly.data)) for (const [at, kwh] of map) home.set(at, { ...(home.get(at) || {}), [name]: kwh });
     for (const [at, row] of home) home.set(at, deriveLoadEnergy(row));
@@ -429,8 +431,8 @@ class SolarFlowCard extends HTMLElement {
     // The home's share from the grid: each hour's, the hour in progress from
     // today's totals beyond the statistics, now from the live power.
     const sum = (name) => [...home.values()].reduce((total, row) => total + (row[name] || 0), 0);
-    const restLoad = isNum(today.load) ? Math.max(0, today.load - sum("load")) : null;
-    const restImport = isNum(today.gridImport) ? Math.max(0, today.gridImport - sum("gridImport")) : null;
+    const restLoad = isNum(today?.load) ? Math.max(0, today.load - sum("load")) : null;
+    const restImport = isNum(today?.gridImport) ? Math.max(0, today.gridImport - sum("gridImport")) : null;
     const restShare = isNum(restLoad) && restLoad > 0.01 && isNum(restImport) ? clamp(restImport / restLoad, 0, 1) : null;
     const nowShare = isNum(live.load) && live.load > ACTIVE_W ? clamp((live.importActive ? live.gridImport : 0) / live.load, 0, 1) : restShare ?? 1;
     const share = (at) => {
@@ -453,6 +455,21 @@ class SolarFlowCard extends HTMLElement {
       return out;
     };
     const rate = (watts) => (isNum(watts) ? (watts / 1000) * (real ? nowShare * pricer.price("import", null) + (1 - nowShare) * pricer.price("export", null) : pricer.price("import", null)) : null);
+    return { costOf, rate, real, home, restLoad, share, price: pricer.price };
+  }
+
+  // What each consumer's energy today cost, hour by hour at that hour's
+  // price. By default the real cost: in each hour the share the home took
+  // from the grid at the purchase price, the rest (solar, battery) at what
+  // selling it would have earned. `consumer_cost: tariff` counts everything at
+  // the purchase price; `false` shows no cost.
+  // `today`: the home's totals over the range shown (today, this week or the
+  // billing period), `start`: when it began.
+  _consumerCosts(consumers, stats, resolved, live, today, start = startOfDay(new Date())) {
+    if (!consumers || !stats) return;
+    const costing = this._costing(resolved, live, today, start);
+    if (!costing) return;
+    const { costOf, rate, real, home, restLoad } = costing;
     const hourNow = new Date();
     hourNow.setMinutes(0, 0, 0);
     const listed = new Map();
@@ -476,6 +493,196 @@ class SolarFlowCard extends HTMLElement {
       Object.assign(consumers.other, costOf(other), { rate: rate(consumers.other.power), real });
     }
     consumers.costs = true;
+  }
+
+  // The consumer pop-up (`consumer_tap`, default): one device's (or
+  // "other"'s) energy and cost today, over the last 7 or 30 days or in the
+  // billing period, hour by hour or day by day, against as long a stretch
+  // before, and its standby. Null when the device is gone.
+  _popupModel(ctx) {
+    const { config, resolved, live, today } = ctx;
+    const hass = this._hass;
+    const list = consumerList(hass, config);
+    const other = this._popup.key === "other";
+    const item = other ? null : list.find((i) => (i.power || i.energy) === this._popup.key);
+    if (!other && !item) return null;
+    const ranges = POPUP_RANGES.filter((r) => r !== "billing" || billingSetting(config.billing_period));
+    const span = popupRange(ranges.includes(this._popup.range) ? this._popup.range : "today", config);
+    const now = Date.now();
+    const start = span.start.getTime();
+    const prevEnd = span.prevStart.getTime() + (now - start);
+    const watts = other ? ctx.consumers?.other?.power ?? null : item.power ? wattsOf(hass.states[item.power]) : null;
+    const base = {
+      key: this._popup.key, other, name: other ? null : item.name, entityId: other ? null : item.power || item.energy,
+      power: isNum(watts) ? Math.max(0, watts) : null, range: span.range, ranges, billingSet: ranges.includes("billing"),
+      start: span.start, until: span.until || null, sel: this._popupBar,
+    };
+    const callable = typeof hass.callWS === "function";
+    const top = list.filter((i) => !(i.parent && list.some((o) => o.energy === i.parent)));
+    const meters = other ? top.filter((i) => i.energy) : item.energy ? [item] : [];
+    if (!meters.length || !callable) return { ...base, noEnergy: true };
+    const stats = this._fetch(`consumers|${meters.map((i) => i.energy).join("+")}|${span.prevStart.getTime()}`, 5 * 60000, () => loadConsumers(hass, meters, span.prevStart));
+    const sources = sourcesKey(resolved.energy);
+    const homeEntry = sources ? this._fetch(`hourly-energy|${sources}|${span.prevStart.getTime()}|hour`, 15 * 60000, () => loadHourlyEnergy(hass, resolved.energy, span.prevStart, "hour")) : { data: null };
+    if (!stats.data || (other && !homeEntry.data)) return { ...base, loading: true };
+    const hourNow = new Date(now);
+    hourNow.setMinutes(0, 0, 0);
+    const nowAt = hourNow.getTime();
+    // Each device's hours, the one in progress with what its sensor added
+    // since the statistics' last hour.
+    const hoursOf = (meter) => {
+      const st = stats.data[meter.energy];
+      if (!st) return new Map();
+      const hours = new Map(st.hours);
+      const current = kwhOf(hass.states[meter.energy]);
+      const extra = isNum(current) && isNum(st.last) ? Math.max(0, current - st.last) : 0;
+      if (extra > 0) hours.set(nowAt, (hours.get(nowAt) || 0) + extra);
+      return hours;
+    };
+    // The home's use each hour, the one in progress from today's total.
+    const home = new Map();
+    if (homeEntry.data) {
+      for (const [name, map] of Object.entries(homeEntry.data)) for (const [at, kwh] of map) home.set(at, { ...(home.get(at) || {}), [name]: kwh });
+      for (const [at, row] of home) home.set(at, deriveLoadEnergy(row).load || 0);
+      const midnight = startOfDay(new Date(now)).getTime();
+      const sinceMidnight = [...home].reduce((sum, [at, kwh]) => sum + (at >= midnight ? kwh : 0), 0);
+      if (isNum(today.load) && today.load > sinceMidnight) home.set(nowAt, (home.get(nowAt) || 0) + today.load - sinceMidnight);
+    }
+    let hours;
+    if (other) {
+      const listed = new Map();
+      for (const meter of meters) for (const [at, kwh] of hoursOf(meter)) listed.set(at, (listed.get(at) || 0) + kwh);
+      hours = new Map([...home].map(([at, kwh]) => [at, Math.max(0, kwh - (listed.get(at) || 0))]));
+    } else {
+      hours = hoursOf(item);
+    }
+    const window = new Map([...hours].filter(([at]) => at >= start));
+    const sumOf = (map) => [...map.values()].reduce((a, b) => a + b, 0);
+    const energy = sumOf(window);
+    const prev = [...hours].reduce((sum, [at, kwh]) => sum + (at >= span.prevStart.getTime() && at < prevEnd ? kwh : 0), 0);
+    const homeUse = [...home].reduce((sum, [at, kwh]) => sum + (at >= start ? kwh : 0), 0);
+    // What it cost and where it came from, hour by hour (`consumer_cost`).
+    const costing = this._costing(resolved, live, null, span.prevStart);
+    const cost = costing ? costing.costOf(window) : null;
+    // Bars: today hour by hour, longer ranges day by day.
+    const daily = span.range !== "today";
+    const bars = [];
+    const slot = (at) => (daily ? startOfDay(new Date(at)).getTime() : at);
+    const slots = new Map();
+    if (daily) {
+      for (let d = new Date(span.start); d.getTime() <= now; d = addDays(d, 1)) slots.set(d.getTime(), new Map());
+    } else {
+      for (let h = 0; h < 24; h++) {
+        const at = new Date(span.start);
+        at.setHours(h, 0, 0, 0);
+        slots.set(at.getTime(), new Map());
+      }
+    }
+    for (const [at, kwh] of window) slots.get(slot(at))?.set(at, kwh);
+    for (const [at, map] of slots) {
+      const total = sumOf(map);
+      const split = costing ? costing.costOf(map) : null;
+      bars.push({ at, total, grid: split ? (costing.real ? split.kwhGrid : total) : null, cost: split ? split.cost : null, future: at > now });
+    }
+    // Standby: the power sensor's low end over the last week, else the
+    // quietest day of the hours at hand.
+    let standby = null;
+    if (!other && item.power) {
+      const entry = this._fetch(`standby|${item.power}`, 60 * 60000, () => loadStandby(hass, item.power));
+      standby = isNum(entry.data) ? entry.data : null;
+    }
+    if (!other && !isNum(standby)) {
+      const sorted = [...hours].sort((a, b) => a[0] - b[0]);
+      if (sorted.length >= 48) {
+        let low = Infinity;
+        for (let i = 0; i + 24 <= sorted.length; i++) {
+          if (sorted[i + 23][0] - sorted[i][0] !== 23 * 3600000) continue;
+          let day = 0;
+          for (let k = i; k < i + 24; k++) day += sorted[k][1];
+          low = Math.min(low, day);
+        }
+        if (Number.isFinite(low)) standby = (low / 24) * 1000;
+      }
+    }
+    const price = costing ? costing.price("import", null) : null;
+    return {
+      ...base,
+      energy,
+      change: prev > 0.01 ? ((energy - prev) / prev) * 100 : null,
+      cost,
+      real: costing ? costing.real : null,
+      homeShare: homeUse > 0.01 ? clamp((energy / homeUse) * 100, 0, 100) : null,
+      perDay: daily ? energy / Math.max(1, (now - start) / 864e5) : null,
+      daily,
+      bars,
+      standby: !other && isNum(standby) && standby >= 0.3 ? { watts: standby, kwhYear: standby * 8.76, costYear: isNum(price) ? standby * 8.76 * price : null } : null,
+    };
+  }
+
+  // The pop-up lives beside the card (a <dialog>, shown above the
+  // dashboard), so the card's redraws leave it open; it is redrawn when what
+  // it shows changes.
+  _renderPopup(ctx) {
+    const root = this.shadowRoot;
+    let dialog = root.querySelector("dialog.sfc-pop");
+    if (!this._popup) {
+      if (dialog?.open) dialog.close();
+      return;
+    }
+    const model = this._popupModel(ctx);
+    if (!model) {
+      this._popup = null;
+      if (dialog?.open) dialog.close();
+      return;
+    }
+    if (!dialog) {
+      dialog = document.createElement("dialog");
+      root.append(dialog);
+      dialog.addEventListener("close", () => {
+        this._popup = null;
+        this._popupSig = null;
+      });
+      // A tap beside the box (on the backdrop) closes it.
+      dialog.addEventListener("click", (event) => { if (event.target === dialog) dialog.close(); });
+    }
+    const className = `sfc-pop ${ctx.className}`;
+    if (dialog.className !== className) dialog.className = className;
+    const html = consumerPopupHtml(model, ctx.t, ctx.t.locale, ctx.config.currency ?? ctx.t.currency);
+    if (html !== this._popupSig) {
+      this._popupSig = html;
+      dialog.innerHTML = html;
+      this._wirePopup(dialog);
+    }
+    if (!dialog.open) {
+      try { dialog.showModal(); } catch (error) { dialog.setAttribute("open", ""); }
+    }
+  }
+
+  _wirePopup(dialog) {
+    dialog.querySelector("[data-pop-close]")?.addEventListener("click", () => dialog.close());
+    dialog.querySelector("[data-pop-info]")?.addEventListener("click", (event) => {
+      const entityId = event.currentTarget.dataset.popInfo;
+      dialog.close();
+      this.dispatchEvent(new CustomEvent("hass-more-info", { bubbles: true, composed: true, detail: { entityId } }));
+    });
+    dialog.querySelectorAll("[data-pop-range]").forEach((element) => element.addEventListener("click", () => {
+      if (element.dataset.popRange === this._popup?.range) return;
+      this._popup = { ...this._popup, range: element.dataset.popRange };
+      this._popupBar = null;
+      this._signature = "";
+      this._render();
+    }));
+    const bars = dialog.querySelector(".sfc-pop-bars");
+    const line = dialog.querySelector(".sfc-pop-barinfo");
+    const pick = (bar) => {
+      if (!bar?.dataset.info) return;
+      bars.querySelectorAll("i.sel").forEach((i) => i.classList.remove("sel"));
+      bar.classList.add("sel");
+      if (line) line.textContent = bar.dataset.info;
+      this._popupBar = Number(bar.dataset.at);
+    };
+    bars?.addEventListener("click", (event) => pick(event.target.closest("i")));
+    bars?.addEventListener("pointerover", (event) => { if (event.pointerType === "mouse") pick(event.target.closest("i")); });
   }
 
   // A card without electricity: the gas and water pages alone, with tabs
@@ -801,6 +1008,8 @@ class SolarFlowCard extends HTMLElement {
       const consumers = consumersData(this._hass, config, live, rangeTotals, consumerStats);
       this._consumerCosts(consumers, consumerStats, resolved, live, rangeTotals, rangeStart);
       if (consumers) Object.assign(consumers, { range: consumerRange, ranges: consumerRanges, rangeLoading: !consumerStats || Boolean(rangeEnergy.loading) });
+      this._renderPopup({ config, resolved, live, today, consumers, t,
+        className: ["sfc", `theme-${theme}`, darkMode(config, this._hass) && "dark", config.animation === false && "no-anim"].filter(Boolean).join(" ") });
       const insights = this._insights(resolved, today, forecast);
       const weather = ["diorama", "schematic", "reactor"].includes(theme) ? weatherData(this._hass, config) : null;
       // The wide layout has room for everything: inverter details stay open.
@@ -1205,6 +1414,29 @@ class SolarFlowCard extends HTMLElement {
       element.addEventListener("click", () => {
         if (element.dataset.utility === model.utility) return;
         this._utility = element.dataset.utility;
+        this._signature = "";
+        this._render();
+      });
+    });
+    // A consumer: a tap opens its pop-up, a hold its sensor.
+    root.querySelectorAll("[data-consumer]").forEach((element) => {
+      let timer = null;
+      let held = false;
+      const entityId = element.dataset.holdEntity;
+      element.addEventListener("pointerdown", () => {
+        held = false;
+        if (entityId) timer = setTimeout(() => {
+          held = true;
+          this.dispatchEvent(new CustomEvent("hass-more-info", { bubbles: true, composed: true, detail: { entityId } }));
+        }, 500);
+      });
+      for (const type of ["pointerup", "pointerleave", "pointercancel"]) element.addEventListener(type, () => clearTimeout(timer));
+      element.addEventListener("contextmenu", (event) => { if (entityId) event.preventDefault(); });
+      element.addEventListener("click", (event) => {
+        event.stopPropagation();
+        if (held) { held = false; return; }
+        this._popup = { key: element.dataset.consumer, range: "today" };
+        this._popupBar = null;
         this._signature = "";
         this._render();
       });
