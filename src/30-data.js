@@ -2037,6 +2037,38 @@ async function loadConsumers(hass, list, start = startOfDay(new Date())) {
   return out;
 }
 
+// The consumer pop-up's ranges: today, the last 7 and 30 days (today
+// included) and the billing period, each with when the one before began
+// (for the comparison over as long a stretch).
+const POPUP_RANGES = ["today", "7d", "30d", "billing"];
+function popupRange(range, config, now = new Date()) {
+  if (range === "billing") {
+    const current = billingSpan(config.billing_period, now, 0);
+    if (current) return { range, start: current.start, prevStart: billingSpan(config.billing_period, now, 1).start, until: current.end };
+  }
+  const days = { "7d": 7, "30d": 30 }[range] || 1;
+  const start = startOfDay(addDays(now, 1 - days));
+  return { range: days === 1 ? "today" : range, start, prevStart: addDays(start, -days) };
+}
+
+// A device's standby: the low end (10th percentile) of its 5-minute mean
+// power over the last week, from the power sensor's short-term statistics
+// (kept about 10 days); null without them.
+async function loadStandby(hass, powerId) {
+  const response = await hass.callWS({
+    type: "recorder/statistics_during_period",
+    start_time: new Date(Date.now() - 7 * 864e5).toISOString(),
+    end_time: new Date().toISOString(),
+    statistic_ids: [powerId],
+    period: "5minute",
+    types: ["mean"],
+    units: { power: "W" },
+  });
+  const means = (response?.[powerId] || []).map((row) => Number(row.mean)).filter(Number.isFinite).sort((a, b) => a - b);
+  if (means.length < 288) return null;
+  return Math.max(0, means[Math.floor(means.length * 0.1)]);
+}
+
 // The consumers with their power now and energy today, the biggest first,
 // and "other": what the home uses beyond the listed devices. A device that
 // is part of another listed one (Energy dashboard: "included in") is not

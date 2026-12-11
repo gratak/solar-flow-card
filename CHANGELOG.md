@@ -1,5 +1,9 @@
 # Changelog
 
+## 2.4.0-beta.11
+
+- **A pop-up for each consumer**: a tap on a consumer (also on Other) opens a pop-up instead of the sensor's details: its power now, and for **Today · 7D · 30D · Billing** its energy (against as long a stretch before), what it cost, how much came from your own energy, its share of the home's use and its average per day, with the hours or days as bars split into grid and own energy (a tap on a bar shows it). Below, its standby power and what it costs a year. A hold on the consumer, or the ⓘ in the pop-up, opens the sensor; `consumer_tap: more-info` brings back the old tap.
+
 ## 2.4.0-beta.10
 
 - **Your own house picture in the Schematic** (#163): `house_image: /local/house.webp` shows your house (or your whole plot) in place of the built-in home tile, optionally with `house_image_night:` (otherwise the day picture is dimmed at night). The flow lines end at the picture's edges, the values stay where they are. In the editor under Appearance when the Schematic theme is chosen.

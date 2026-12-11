@@ -234,6 +234,7 @@ A font installed on your device is used too, with neither option.
 | `system` | Installation |
 | `consumers` | Consumers: where the home's power goes |
 | `consumer_cost` | real | What each consumer cost, next to its energy: today, this week (from Monday) or in the billing period (`billing_period`), by the tabs above the list; hour by hour at that hour's price. By default the real cost: in each hour the share the home took from the grid at the purchase price, the rest (solar, battery) at what selling it would have earned. `tariff`: all at the purchase price. `false`: no cost. In the editor under Prices. |
+| `consumer_tap` | `popup` | What a tap on a consumer does. `popup` (the default): a pop-up with its energy and cost today, over the last 7 or 30 days or in the billing period (`billing_period`), hour by hour or day by day as bars split into grid and own energy, against as long a stretch before, its share of the home's use and its standby power with what it costs a year; a hold opens the sensor. `more-info`: the sensor right away, as before. Also in the editor under Devices and consumers. |
 | `energy` | Energy: period tabs, chart, tiles and summary |
 | `insights` | Today at a glance |
 | `comparison` | Comparison with yesterday, the week, the month and, where the statistics go back that far, the same days of this month a year ago |

@@ -306,8 +306,15 @@ function consumersHtml(m) {
       : [t.consumerCostTariff];
     return [...parts, now].filter(Boolean).join(" · ");
   };
+  // A tap opens the device's pop-up (a hold its sensor), or with
+  // `consumer_tap: more-info` the sensor right away.
+  const popup = m.config.consumer_tap !== "more-info";
+  const target = (item, cls) => {
+    if (popup && (item.entityId || cls === "other")) return `data-consumer="${escapeHtml(item.entityId || "other")}" ${item.entityId ? `data-hold-entity="${escapeHtml(item.entityId)}"` : ""}`;
+    return item.entityId ? `data-entity="${escapeHtml(item.entityId)}"` : "disabled";
+  };
   const row = (item, cls = "") => `
-        <button class="sfc-cons ${cls} ${isNum(item.power) && item.power > ACTIVE_W ? "on" : ""}" ${item.entityId ? `data-entity="${escapeHtml(item.entityId)}"` : "disabled"} ${isNum(item.cost) ? `title="${escapeHtml(tip(item))}"` : ""}>
+        <button class="sfc-cons ${cls} ${isNum(item.power) && item.power > ACTIVE_W ? "on" : ""}" ${target(item, cls)} ${isNum(item.cost) ? `title="${escapeHtml(tip(item))}"` : ""}>
           <small>${escapeHtml(item.name)}</small>
           ${c.powered ? `<span class="sfc-pvf-bar"><i style="width:${isNum(item.power) ? clamp((item.power / c.scale) * 100, 0, 100).toFixed(1) : 0}%"></i></span>
           <strong>${escapeHtml(isNum(item.power) ? formatPower(item.power, locale) : "—")}</strong>` : ""}
@@ -329,6 +336,95 @@ function consumersHtml(m) {
         ${c.other ? row({ ...c.other, name: t.consumersOther }, "other") : ""}
       </div>
     </section>`;
+}
+
+// The consumer pop-up: the device's power now, its energy and cost over the
+// range chosen, where it came from, its share of the home, the hours or days
+// as bars (a tap shows one) and its standby.
+function consumerPopupHtml(p, t, locale, currency) {
+  const money = (v) => `${formatNumber(v, locale, 2)} ${currency}`;
+  // Small amounts in Wh, so a device's few watt-hours do not read 0.00 kWh.
+  const energy = (v) => (Math.abs(v) < 0.995 ? `${formatNumber(v * 1000, locale, 0)} Wh` : formatEnergy(v, locale));
+  const name = p.other ? t.consumersOther : p.name;
+  const state = !isNum(p.power) ? "" : p.power > ACTIVE_W ? t.popupRunning : p.power >= 0.5 ? t.popupIdle : t.popupOff;
+  const status = state ? `${state} · ${formatPower(p.power, locale)}` : "";
+  const label = { today: t.consumerRangeToday, "7d": t.popupRange7d, "30d": t.popupRange30d, billing: t.consumerRangeBilling };
+  const tabs = p.ranges.length > 1 && !p.noEnergy ? `
+    <div class="sfc-tabs sfc-pop-tabs" role="radiogroup" aria-label="${escapeHtml(name)}">
+      ${p.ranges.map((r) => `<button type="button" role="radio" class="sfc-tab ${r === p.range ? "on" : ""}" aria-checked="${r === p.range}" data-pop-range="${r}">${escapeHtml(label[r])}</button>`).join("")}
+    </div>` : "";
+  const day = (d, opts) => d.toLocaleDateString(locale, opts);
+  const span = p.range === "today" ? day(p.start, { weekday: "long", day: "numeric", month: "long" })
+    : `${day(p.start, { day: "numeric", month: "short" })} – ${day(p.range === "billing" && p.until ? addDays(p.until, -1) : new Date(), { day: "numeric", month: "short" })}`;
+  let body = "";
+  if (p.noEnergy) {
+    body = `<p class="sfc-pop-note">${escapeHtml(t.popupNoEnergy)}</p>`;
+  } else if (p.loading) {
+    body = `<p class="sfc-pop-note">${escapeHtml(t.chartLoading)}</p>`;
+  } else {
+    const vs = { today: t.popupVsToday, "7d": t.popupVs7d, "30d": t.popupVs30d, billing: t.popupVsBilling }[p.range];
+    const change = isNum(p.change) ? `${p.change >= 0 ? "+" : "−"}${formatNumber(Math.abs(p.change), locale, 0)}%` : null;
+    const tile = (cls, value, small, note = "") => `<div class="sfc-pop-tile ${cls}"><b>${escapeHtml(value)}</b><small>${escapeHtml(small)}</small>${note ? `<em>${escapeHtml(note)}</em>` : ""}</div>`;
+    const ownShare = p.cost && p.real && p.energy > 0.001 ? (p.cost.kwhOwn / p.energy) * 100 : null;
+    const tiles = [
+      tile("", energy(p.energy), t.popupEnergy, change ? fill(vs, { change }) : ""),
+      p.cost && tile("", money(p.cost.cost), t.popupCost, p.energy > 0.01 ? `${money(p.cost.cost / p.energy)}/kWh` : ""),
+      p.cost && p.real && tile("split", `${formatPercent(ownShare, locale)}`, t.popupOwn,
+        `${fill(t.popupOwnKwh, { own: energy(p.cost.kwhOwn), grid: energy(p.cost.kwhGrid) })}`),
+      isNum(p.homeShare) && tile("", formatPercent(p.homeShare, locale), t.popupHomeShare),
+      isNum(p.perDay) && tile("", energy(p.perDay), t.popupPerDay),
+    ].filter(Boolean).join("");
+    // The bars: grid share below, own energy above (real cost), or the whole.
+    const shown = p.bars.filter((b) => !b.future);
+    const peak = Math.max(...shown.map((b) => b.total), 0.001);
+    const n = p.bars.length;
+    const when = (b) => {
+      const d = new Date(b.at);
+      return p.daily ? day(d, { weekday: "short", day: "numeric", month: "short" }) : `${formatClock(d, locale)}–${formatClock(new Date(b.at + 3600000), locale)}`;
+    };
+    const info = (b) => [when(b), energy(b.total), isNum(b.cost) ? money(b.cost) : ""].filter(Boolean).join(" · ");
+    const bars = p.bars.map((b) => {
+      if (b.future) return "<i class=\"future\"></i>";
+      const h = (b.total / peak) * 100;
+      if (b.total < 0.0005) return `<i data-at="${b.at}" data-info="${escapeHtml(info(b))}" class="zero ${p.sel === b.at ? "sel" : ""}"><s></s></i>`;
+      const grid = isNum(b.grid) && b.total > 0 ? (b.grid / b.total) * h : null;
+      return `<i data-at="${b.at}" data-info="${escapeHtml(info(b))}" class="${p.sel === b.at ? "sel" : ""}"><s style="height:${h.toFixed(1)}%">${isNum(grid) && p.real ? `<u style="height:${((grid / Math.max(h, 0.001)) * 100).toFixed(1)}%"></u>` : ""}</s></i>`;
+    }).join("");
+    // Under the middle of their bar.
+    const under = (i, text) => `<span style="left:${(((i + 0.5) / n) * 100).toFixed(2)}%">${escapeHtml(text)}</span>`;
+    const labels = p.bars.map((b, i) => {
+      const d = new Date(b.at);
+      if (!p.daily) return d.getHours() % 6 ? "" : under(i, formatClock(d, locale));
+      const step = n > 16 ? 7 : n > 8 ? 3 : 1;
+      return (n - 1 - i) % step ? "" : under(i, day(d, n > 8 ? { day: "numeric", month: "short" } : { weekday: "short" }));
+    }).join("");
+    const picked = p.bars.find((b) => b.at === p.sel && !b.future);
+    const legend = p.real ? `<div class="sfc-pop-legend"><span class="grid">${escapeHtml(t.popupLegendGrid)}</span><span class="own">${escapeHtml(t.popupLegendOwn)}</span></div>` : "";
+    const standby = p.standby ? `<p class="sfc-pop-note sfc-pop-standby">${escapeHtml(fill(isNum(p.standby.costYear) ? t.popupStandby : t.popupStandbyNoCost, {
+      power: p.standby.watts < 9.95 ? `${formatNumber(p.standby.watts, locale, 1)} W` : formatPower(p.standby.watts, locale), kwh: energy(p.standby.kwhYear), cost: isNum(p.standby.costYear) ? money(p.standby.costYear) : "" }))}</p>` : "";
+    body = `
+      <div class="sfc-pop-tiles">${tiles}</div>
+      <div class="sfc-pop-chart">
+        <div class="sfc-pop-bars ${p.daily ? "days" : "hours"}">${bars}</div>
+        <div class="sfc-pop-axis">${labels}</div>
+        ${legend}
+        <p class="sfc-pop-barinfo">${escapeHtml(picked ? info(picked) : t.popupBarHint)}</p>
+      </div>
+      ${standby}`;
+  }
+  return `
+    <div class="sfc-pop-in">
+      <header class="sfc-pop-head">
+        <span class="sfc-pop-ic">${MINI_ICONS.bolt}</span>
+        <div class="sfc-pop-title"><h3>${escapeHtml(name)}</h3>${status ? `<small>${escapeHtml(status)}</small>` : ""}</div>
+        ${p.entityId ? `<button type="button" class="sfc-pop-btn" data-pop-info="${escapeHtml(p.entityId)}" title="${escapeHtml(t.popupInfo)}" aria-label="${escapeHtml(t.popupInfo)}"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></svg></button>` : ""}
+        <button type="button" class="sfc-pop-btn" data-pop-close title="${escapeHtml(t.popupClose)}" aria-label="${escapeHtml(t.popupClose)}"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+      </header>
+      ${tabs}
+      ${p.noEnergy ? "" : `<p class="sfc-pop-span">${escapeHtml(span)}</p>`}
+      ${body}
+      ${!p.billingSet && !p.noEnergy ? `<p class="sfc-pop-note sfc-pop-hint">${escapeHtml(t.popupBillingHint)}</p>` : ""}
+    </div>`;
 }
 
 // Energy prices by the hour, half hour or quarter hour (#187): today (and
