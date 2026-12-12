@@ -38,7 +38,7 @@
  * Built from src/*.js by scripts/build.mjs. Edit the sources, not this file.
  */
 (() => {
-const CARD_VERSION = "2.4.0-beta.13";
+const CARD_VERSION = "2.4.0-beta.14";
 // The card's type is custom:home-energy-hub since 2.0.0. The old name stays
 // registered so dashboards with custom:solar-flow-card keep working.
 const CARD_TAG = "home-energy-hub";
@@ -100,6 +100,14 @@ function billingSpan(value, now = new Date(), back = 0) {
   while (at(n + 1) <= now) n += 1;
   n -= Math.max(0, Math.round(Number(back)) || 0);
   return { start: at(n), end: at(n + 1) };
+}
+// The values along the showroom picture (#214): `showroom_order` first, in its
+// order, then the rest as usual.
+const SHOWROOM_ITEMS = ["solar", "battery", "grid", "home", "ev", "heat_pump"];
+function showroomOrder(config) {
+  const own = Array.isArray(config?.showroom_order) ? config.showroom_order.map((v) => String(v).trim().toLowerCase()) : [];
+  const first = [...new Set(own.filter((v) => SHOWROOM_ITEMS.includes(v)))];
+  return [...first, ...SHOWROOM_ITEMS.filter((v) => !first.includes(v))];
 }
 // A flow below this many watts counts as idle.
 const ACTIVE_W = 5;
@@ -639,6 +647,8 @@ const TRANSLATIONS = {
     "editorStyleDrawn": "Classic (drawn)",
     "editorStyleShowroom": "Showroom (a rendered house)",
     "editorShowroomLabels": "Values",
+    "editorShowroomOrder": "Order of the values in the strip",
+    "editorShowroomOrderHint": "For example as the devices stand in the picture. Devices you don't have are left out.",
     "editorLabelsBar": "A strip along the bottom",
     "editorLabelsIcons": "Icons beside each element",
     "editorDarkOff": "Light",
@@ -1373,6 +1383,8 @@ const TRANSLATIONS = {
     "editorStyleDrawn": "Klassisch (gezeichnet)",
     "editorStyleShowroom": "Showroom (gerendertes Haus)",
     "editorShowroomLabels": "Werte",
+    "editorShowroomOrder": "Reihenfolge der Werte in der Leiste",
+    "editorShowroomOrderHint": "Zum Beispiel so, wie die Geräte im Bild stehen. Geräte, die du nicht hast, werden ausgelassen.",
     "editorLabelsBar": "Leiste am unteren Rand",
     "editorLabelsIcons": "Symbole neben jedem Element",
     "editorDarkOff": "Hell",
@@ -2107,6 +2119,8 @@ const TRANSLATIONS = {
     "editorStyleDrawn": "Clásica (dibujada)",
     "editorStyleShowroom": "Showroom (casa renderizada)",
     "editorShowroomLabels": "Valores",
+    "editorShowroomOrder": "Orden de los valores en la barra",
+    "editorShowroomOrderHint": "Por ejemplo, como están los aparatos en la imagen. Los que no tienes no se muestran.",
     "editorLabelsBar": "Franja abajo",
     "editorLabelsIcons": "Iconos junto a cada elemento",
     "editorDarkOff": "Claro",
@@ -2841,6 +2855,8 @@ const TRANSLATIONS = {
     "editorStyleDrawn": "Classique (dessinée)",
     "editorStyleShowroom": "Showroom (maison en rendu 3D)",
     "editorShowroomLabels": "Valeurs",
+    "editorShowroomOrder": "Ordre des valeurs dans la barre",
+    "editorShowroomOrderHint": "Par exemple comme les appareils sont placés sur l'image. Les appareils que vous n'avez pas sont omis.",
     "editorLabelsBar": "Bandeau en bas",
     "editorLabelsIcons": "Icônes près de chaque élément",
     "editorDarkOff": "Clair",
@@ -3575,6 +3591,8 @@ const TRANSLATIONS = {
     "editorStyleDrawn": "Classica (disegnata)",
     "editorStyleShowroom": "Showroom (casa renderizzata)",
     "editorShowroomLabels": "Valori",
+    "editorShowroomOrder": "Ordine dei valori nella barra",
+    "editorShowroomOrderHint": "Ad esempio come stanno i dispositivi nell'immagine. I dispositivi che non hai vengono omessi.",
     "editorLabelsBar": "Una striscia in basso",
     "editorLabelsIcons": "Icone accanto a ogni elemento",
     "editorDarkOff": "Chiaro",
@@ -4309,6 +4327,8 @@ const TRANSLATIONS = {
     "editorStyleDrawn": "Klassiek (getekend)",
     "editorStyleShowroom": "Showroom (gerenderd huis)",
     "editorShowroomLabels": "Waarden",
+    "editorShowroomOrder": "Volgorde van de waarden in de balk",
+    "editorShowroomOrderHint": "Bijvoorbeeld zoals de apparaten op de afbeelding staan. Apparaten die je niet hebt, worden weggelaten.",
     "editorLabelsBar": "Strook onderaan",
     "editorLabelsIcons": "Pictogrammen bij elk onderdeel",
     "editorDarkOff": "Licht",
@@ -5043,6 +5063,8 @@ const TRANSLATIONS = {
     "editorStyleDrawn": "Klasyczna (rysunek)",
     "editorStyleShowroom": "Showroom (render domu)",
     "editorShowroomLabels": "Opisy wartości",
+    "editorShowroomOrder": "Kolejność wartości na pasku",
+    "editorShowroomOrderHint": "Na przykład tak, jak urządzenia stoją na obrazku. Urządzeń, których nie masz, karta nie pokazuje.",
     "editorLabelsBar": "Pasek na dole",
     "editorLabelsIcons": "Ikony przy elementach",
     "editorDarkOff": "Jasne",
@@ -5777,6 +5799,8 @@ const TRANSLATIONS = {
     "editorStyleDrawn": "Clássica (desenhada)",
     "editorStyleShowroom": "Showroom (casa em render)",
     "editorShowroomLabels": "Valores",
+    "editorShowroomOrder": "Ordem dos valores na barra",
+    "editorShowroomOrderHint": "Por exemplo, como os aparelhos estão na imagem. Os aparelhos que não tem não aparecem.",
     "editorLabelsBar": "Faixa em baixo",
     "editorLabelsIcons": "Ícones junto a cada elemento",
     "editorDarkOff": "Claro",
@@ -10521,27 +10545,28 @@ function showroomScene(m, night) {
     if (!active) return;
     flows += `<path class="sr-line ${cls}" d="${d}"/><path class="sr-pulse ${cls} ${reverse ? "rev" : ""}" d="${d}" pathLength="100" filter="url(#sr-glow)"/>${clear ? srArrow(d, reverse, cls) : ""}`;
   };
-  // [class, icon, name, value, note, entity, chip anchor [x, y], chip placement]
-  const items = [];
+  // [class, icon, name, value, note, entity, chip anchor [x, y], chip placement],
+  // by kind; put in `showroom_order` below.
+  const byKind = {};
   if (m.config.showSolar) {
     flow("pv", "M1060 440 Q1150 620 1135 870", L.solarActive, false);
-    items.push(["pv", MINI_ICONS.sun, t.solar, formatPower(L.solar, locale), "", m.ids.live.solar, [1000, 285], "u"]);
+    byKind.solar = ["pv", MINI_ICONS.sun, t.solar, formatPower(L.solar, locale), "", m.ids.live.solar, [1000, 285], "u"];
   }
   if (m.config.showBattery) {
     flow("battery", "M840 935 Q990 990 1125 910", L.chargeActive || L.dischargeActive, L.chargeActive);
     const note = L.dischargeActive ? `−${formatPower(L.discharge, locale)}` : L.chargeActive ? `+${formatPower(L.charge, locale)}` : t.idle.toLowerCase();
-    items.push(["battery", L.chargeActive ? MINI_ICONS.charge : MINI_ICONS.discharge, t.battery, formatPercent(L.soc, locale), note, batteryEntityId(m), [770, 935], "l", null, clear ? socColor(L.soc) : null]);
+    byKind.battery = ["battery", L.chargeActive ? MINI_ICONS.charge : MINI_ICONS.discharge, t.battery, formatPercent(L.soc, locale), note, batteryEntityId(m), [770, 935], "l", null, clear ? socColor(L.soc) : null];
   }
   flow("grid", "M1683 392 Q1560 560 1412 566 Q1300 700 1140 880", L.importActive || L.exportActive, L.exportActive);
   const gridValue = L.importActive ? L.gridImport : L.exportActive ? L.gridExport : Math.abs(L.grid);
-  items.push(["grid", SR_ICONS.pylon, t.grid, formatPower(gridValue, locale), gridStatus(m).toLowerCase(), gridEntityId(m), [1740, 330], "ul"]);
-  items.push(["load", MINI_ICONS.home, t.home, formatPower(L.load, locale), "", m.ids.live.load, [1050, 1060], "d"]);
+  byKind.grid = ["grid", SR_ICONS.pylon, t.grid, formatPower(gridValue, locale), gridStatus(m).toLowerCase(), gridEntityId(m), [1740, 330], "ul"];
+  byKind.home = ["load", MINI_ICONS.home, t.home, formatPower(L.load, locale), "", m.ids.live.load, [1050, 1060], "d"];
   let car = "";
   if (m.ev) {
     flow("load", "M1150 910 Q1270 985 1400 960", m.ev.charging, false);
     const value = m.ev.charging ? formatPower(m.ev.power, locale) : isNum(m.ev.soc) ? formatPercent(m.ev.soc, locale) : t.idle;
     // Always "EV" beside the others' kinds; a name of the car is its tooltip.
-    items.push(["ev", SR_ICONS.car, t.evShort, value, m.ev.charging && isNum(m.ev.soc) ? formatPercent(m.ev.soc, locale) : "", m.ev.entityId, [1580, 1110], "d", m.ev.name]);
+    byKind.ev = ["ev", SR_ICONS.car, t.evShort, value, m.ev.charging && isNum(m.ev.soc) ? formatPercent(m.ev.soc, locale) : "", m.ev.entityId, [1580, 1110], "d", m.ev.name];
     car = evCarSvg(night, m.ev.color, m.ev.charging, [1330, 805, 380, 264], m.ev);
   }
   // A heat pump (`heat_pump:`, #173): its outdoor unit on the ground by the
@@ -10550,9 +10575,10 @@ function showroomScene(m, night) {
   const hp = m.heatPump;
   if (hp) {
     flow("load", "M610 880 Q575 902 530 896", hp.active, false);
-    items.push(["load", SR_ICONS.heatPump, hp.name || t.heatPump, formatPower(hp.power, locale), "", hp.entityId, [470, 985], "d"]);
+    byKind.heat_pump = ["load", SR_ICONS.heatPump, hp.name || t.heatPump, formatPower(hp.power, locale), "", hp.entityId, [470, 985], "d"];
     heatPump = srHeatPump(night);
   }
+  const items = showroomOrder(m.config).map((kind) => byKind[kind]).filter(Boolean);
   const tip = (name, extra) => escapeHtml(extra ? `${name} · ${extra}` : name);
   const tags = icons
     ? items.map(([cls, icon, name, value, note, id, [x, y], place, extra, tint]) => `
@@ -16065,6 +16091,7 @@ class SolarFlowCardEditor extends HTMLElement {
           </label>` : ""}
       </div>
       ${this._config.theme === "schematic" ? `<p class="hint">${escapeHtml(t.editorHouseImageHint)}</p>` : ""}
+      ${(this._config.theme || "diorama") === "diorama" && this._config.diorama_style !== "classic" && this._config.showroom_labels !== "icons" ? this._showroomOrderHtml(t) : ""}
       ${this._config.electricity === false ? "" : `<div class="box">
         <span class="title">${escapeHtml(t.editorColors)}</span>
         <div class="colors">${Object.keys(COLOR_VARS).map((key) => {
@@ -16199,6 +16226,25 @@ class SolarFlowCardEditor extends HTMLElement {
     // unusual: often a grid sensor with the other sign.
     if (isNum(live.solar) && isNum(live.grid) && live.solar > 1000 && live.grid > live.solar) notes.push(["warn", t.editorGridSignCheck]);
     return notes.map(([cls, text]) => `<p class="${cls}">${escapeHtml(text)}</p>`).join("");
+  }
+
+  // The order of the values along the showroom picture (#214), like the sections.
+  _showroomOrderHtml(t) {
+    const order = showroomOrder(this._config);
+    const names = { solar: t.solar, battery: t.battery, grid: t.grid, home: t.home, ev: t.evShort, heat_pump: t.heatPump };
+    return `
+      <div class="box">
+        <span class="title">${escapeHtml(t.editorShowroomOrder)}</span>
+        <div class="sections">${order.map((kind, i) => `
+          <div class="section">
+            <span>${escapeHtml(names[kind])}</span>
+            <button type="button" data-sr-move="${i}" data-dir="-1" title="${escapeHtml(t.editorUp)}" ${i === 0 ? "disabled" : ""}>↑</button>
+            <button type="button" data-sr-move="${i}" data-dir="1" title="${escapeHtml(t.editorDown)}" ${i === order.length - 1 ? "disabled" : ""}>↓</button>
+          </div>`).join("")}
+        </div>
+        <p class="hint">${escapeHtml(t.editorShowroomOrderHint)}</p>
+        ${Array.isArray(this._config.showroom_order) ? `<button type="button" class="link" data-sr-reset>${escapeHtml(t.editorReset)}</button>` : ""}
+      </div>`;
   }
 
   _sectionsHtml(t) {
@@ -17140,6 +17186,20 @@ class SolarFlowCardEditor extends HTMLElement {
       else set.delete(input.dataset.fold);
       this._set("collapsed", set.size ? [...set] : undefined);
     }));
+    // showroom_order: swap two neighbours; the usual order drops the option.
+    root.querySelectorAll("[data-sr-move]").forEach((button) => button.addEventListener("click", () => {
+      const order = showroomOrder(this._config);
+      const i = Number(button.dataset.srMove);
+      const j = i + Number(button.dataset.dir);
+      if (!order[j]) return;
+      [order[i], order[j]] = [order[j], order[i]];
+      this._set("showroom_order", order.join() === SHOWROOM_ITEMS.join() ? undefined : order);
+      this._render();
+    }));
+    root.querySelector("[data-sr-reset]")?.addEventListener("click", () => {
+      this._set("showroom_order", undefined);
+      this._render();
+    });
     root.querySelector("[data-reset-sections]")?.addEventListener("click", () => {
       this._set("sections", undefined);
       this._render();

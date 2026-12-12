@@ -37,7 +37,7 @@
  *
  * Built from src/*.js by scripts/build.mjs. Edit the sources, not this file.
  */
-const CARD_VERSION = "2.4.0-beta.13";
+const CARD_VERSION = "2.4.0-beta.14";
 // The card's type is custom:home-energy-hub since 2.0.0. The old name stays
 // registered so dashboards with custom:solar-flow-card keep working.
 const CARD_TAG = "home-energy-hub";
@@ -99,6 +99,14 @@ function billingSpan(value, now = new Date(), back = 0) {
   while (at(n + 1) <= now) n += 1;
   n -= Math.max(0, Math.round(Number(back)) || 0);
   return { start: at(n), end: at(n + 1) };
+}
+// The values along the showroom picture (#214): `showroom_order` first, in its
+// order, then the rest as usual.
+const SHOWROOM_ITEMS = ["solar", "battery", "grid", "home", "ev", "heat_pump"];
+function showroomOrder(config) {
+  const own = Array.isArray(config?.showroom_order) ? config.showroom_order.map((v) => String(v).trim().toLowerCase()) : [];
+  const first = [...new Set(own.filter((v) => SHOWROOM_ITEMS.includes(v)))];
+  return [...first, ...SHOWROOM_ITEMS.filter((v) => !first.includes(v))];
 }
 // A flow below this many watts counts as idle.
 const ACTIVE_W = 5;

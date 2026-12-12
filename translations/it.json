@@ -531,6 +531,8 @@
   "editorStyleDrawn": "Classica (disegnata)",
   "editorStyleShowroom": "Showroom (casa renderizzata)",
   "editorShowroomLabels": "Valori",
+  "editorShowroomOrder": "Ordine dei valori nella barra",
+  "editorShowroomOrderHint": "Ad esempio come stanno i dispositivi nell'immagine. I dispositivi che non hai vengono omessi.",
   "editorLabelsBar": "Una striscia in basso",
   "editorLabelsIcons": "Icone accanto a ogni elemento",
   "editorDarkOff": "Chiaro",

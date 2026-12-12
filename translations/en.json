@@ -531,6 +531,8 @@
   "editorStyleDrawn": "Classic (drawn)",
   "editorStyleShowroom": "Showroom (a rendered house)",
   "editorShowroomLabels": "Values",
+  "editorShowroomOrder": "Order of the values in the strip",
+  "editorShowroomOrderHint": "For example as the devices stand in the picture. Devices you don't have are left out.",
   "editorLabelsBar": "A strip along the bottom",
   "editorLabelsIcons": "Icons beside each element",
   "editorDarkOff": "Light",

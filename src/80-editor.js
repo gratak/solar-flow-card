@@ -619,6 +619,7 @@ class SolarFlowCardEditor extends HTMLElement {
           </label>` : ""}
       </div>
       ${this._config.theme === "schematic" ? `<p class="hint">${escapeHtml(t.editorHouseImageHint)}</p>` : ""}
+      ${(this._config.theme || "diorama") === "diorama" && this._config.diorama_style !== "classic" && this._config.showroom_labels !== "icons" ? this._showroomOrderHtml(t) : ""}
       ${this._config.electricity === false ? "" : `<div class="box">
         <span class="title">${escapeHtml(t.editorColors)}</span>
         <div class="colors">${Object.keys(COLOR_VARS).map((key) => {
@@ -753,6 +754,25 @@ class SolarFlowCardEditor extends HTMLElement {
     // unusual: often a grid sensor with the other sign.
     if (isNum(live.solar) && isNum(live.grid) && live.solar > 1000 && live.grid > live.solar) notes.push(["warn", t.editorGridSignCheck]);
     return notes.map(([cls, text]) => `<p class="${cls}">${escapeHtml(text)}</p>`).join("");
+  }
+
+  // The order of the values along the showroom picture (#214), like the sections.
+  _showroomOrderHtml(t) {
+    const order = showroomOrder(this._config);
+    const names = { solar: t.solar, battery: t.battery, grid: t.grid, home: t.home, ev: t.evShort, heat_pump: t.heatPump };
+    return `
+      <div class="box">
+        <span class="title">${escapeHtml(t.editorShowroomOrder)}</span>
+        <div class="sections">${order.map((kind, i) => `
+          <div class="section">
+            <span>${escapeHtml(names[kind])}</span>
+            <button type="button" data-sr-move="${i}" data-dir="-1" title="${escapeHtml(t.editorUp)}" ${i === 0 ? "disabled" : ""}>↑</button>
+            <button type="button" data-sr-move="${i}" data-dir="1" title="${escapeHtml(t.editorDown)}" ${i === order.length - 1 ? "disabled" : ""}>↓</button>
+          </div>`).join("")}
+        </div>
+        <p class="hint">${escapeHtml(t.editorShowroomOrderHint)}</p>
+        ${Array.isArray(this._config.showroom_order) ? `<button type="button" class="link" data-sr-reset>${escapeHtml(t.editorReset)}</button>` : ""}
+      </div>`;
   }
 
   _sectionsHtml(t) {
@@ -1694,6 +1714,20 @@ class SolarFlowCardEditor extends HTMLElement {
       else set.delete(input.dataset.fold);
       this._set("collapsed", set.size ? [...set] : undefined);
     }));
+    // showroom_order: swap two neighbours; the usual order drops the option.
+    root.querySelectorAll("[data-sr-move]").forEach((button) => button.addEventListener("click", () => {
+      const order = showroomOrder(this._config);
+      const i = Number(button.dataset.srMove);
+      const j = i + Number(button.dataset.dir);
+      if (!order[j]) return;
+      [order[i], order[j]] = [order[j], order[i]];
+      this._set("showroom_order", order.join() === SHOWROOM_ITEMS.join() ? undefined : order);
+      this._render();
+    }));
+    root.querySelector("[data-sr-reset]")?.addEventListener("click", () => {
+      this._set("showroom_order", undefined);
+      this._render();
+    });
     root.querySelector("[data-reset-sections]")?.addEventListener("click", () => {
       this._set("sections", undefined);
       this._render();

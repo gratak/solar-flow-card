@@ -1,5 +1,9 @@
 # Changelog
 
+## 2.4.0-beta.14
+
+- **Order of the showroom values** (#214): `showroom_order: [solar, heat_pump, battery, home, ev, grid]` sets the order of the values in the strip below the showroom picture, for example as the devices stand in the picture. Values left out follow in the usual order. In the editor under Appearance, with up and down arrows.
+
 ## 2.4.0-beta.13
 
 - **Billing period counted from the end of the month** (#212): `billing_period: { start: "2026-11-19", from_month_end: true }` starts every period as many days before the end of its month as the first one (11 days here: the 20th in 31-day months, the 19th in 30-day months, the 17th or 18th in February), for providers that read the meter that way. A switch under the billing period in the editor, also for gas and water.

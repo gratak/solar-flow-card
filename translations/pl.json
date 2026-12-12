@@ -531,6 +531,8 @@
   "editorStyleDrawn": "Klasyczna (rysunek)",
   "editorStyleShowroom": "Showroom (render domu)",
   "editorShowroomLabels": "Opisy wartości",
+  "editorShowroomOrder": "Kolejność wartości na pasku",
+  "editorShowroomOrderHint": "Na przykład tak, jak urządzenia stoją na obrazku. Urządzeń, których nie masz, karta nie pokazuje.",
   "editorLabelsBar": "Pasek na dole",
   "editorLabelsIcons": "Ikony przy elementach",
   "editorDarkOff": "Jasne",
