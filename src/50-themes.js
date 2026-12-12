@@ -391,27 +391,28 @@ function showroomScene(m, night) {
     if (!active) return;
     flows += `<path class="sr-line ${cls}" d="${d}"/><path class="sr-pulse ${cls} ${reverse ? "rev" : ""}" d="${d}" pathLength="100" filter="url(#sr-glow)"/>${clear ? srArrow(d, reverse, cls) : ""}`;
   };
-  // [class, icon, name, value, note, entity, chip anchor [x, y], chip placement]
-  const items = [];
+  // [class, icon, name, value, note, entity, chip anchor [x, y], chip placement],
+  // by kind; put in `showroom_order` below.
+  const byKind = {};
   if (m.config.showSolar) {
     flow("pv", "M1060 440 Q1150 620 1135 870", L.solarActive, false);
-    items.push(["pv", MINI_ICONS.sun, t.solar, formatPower(L.solar, locale), "", m.ids.live.solar, [1000, 285], "u"]);
+    byKind.solar = ["pv", MINI_ICONS.sun, t.solar, formatPower(L.solar, locale), "", m.ids.live.solar, [1000, 285], "u"];
   }
   if (m.config.showBattery) {
     flow("battery", "M840 935 Q990 990 1125 910", L.chargeActive || L.dischargeActive, L.chargeActive);
     const note = L.dischargeActive ? `−${formatPower(L.discharge, locale)}` : L.chargeActive ? `+${formatPower(L.charge, locale)}` : t.idle.toLowerCase();
-    items.push(["battery", L.chargeActive ? MINI_ICONS.charge : MINI_ICONS.discharge, t.battery, formatPercent(L.soc, locale), note, batteryEntityId(m), [770, 935], "l", null, clear ? socColor(L.soc) : null]);
+    byKind.battery = ["battery", L.chargeActive ? MINI_ICONS.charge : MINI_ICONS.discharge, t.battery, formatPercent(L.soc, locale), note, batteryEntityId(m), [770, 935], "l", null, clear ? socColor(L.soc) : null];
   }
   flow("grid", "M1683 392 Q1560 560 1412 566 Q1300 700 1140 880", L.importActive || L.exportActive, L.exportActive);
   const gridValue = L.importActive ? L.gridImport : L.exportActive ? L.gridExport : Math.abs(L.grid);
-  items.push(["grid", SR_ICONS.pylon, t.grid, formatPower(gridValue, locale), gridStatus(m).toLowerCase(), gridEntityId(m), [1740, 330], "ul"]);
-  items.push(["load", MINI_ICONS.home, t.home, formatPower(L.load, locale), "", m.ids.live.load, [1050, 1060], "d"]);
+  byKind.grid = ["grid", SR_ICONS.pylon, t.grid, formatPower(gridValue, locale), gridStatus(m).toLowerCase(), gridEntityId(m), [1740, 330], "ul"];
+  byKind.home = ["load", MINI_ICONS.home, t.home, formatPower(L.load, locale), "", m.ids.live.load, [1050, 1060], "d"];
   let car = "";
   if (m.ev) {
     flow("load", "M1150 910 Q1270 985 1400 960", m.ev.charging, false);
     const value = m.ev.charging ? formatPower(m.ev.power, locale) : isNum(m.ev.soc) ? formatPercent(m.ev.soc, locale) : t.idle;
     // Always "EV" beside the others' kinds; a name of the car is its tooltip.
-    items.push(["ev", SR_ICONS.car, t.evShort, value, m.ev.charging && isNum(m.ev.soc) ? formatPercent(m.ev.soc, locale) : "", m.ev.entityId, [1580, 1110], "d", m.ev.name]);
+    byKind.ev = ["ev", SR_ICONS.car, t.evShort, value, m.ev.charging && isNum(m.ev.soc) ? formatPercent(m.ev.soc, locale) : "", m.ev.entityId, [1580, 1110], "d", m.ev.name];
     car = evCarSvg(night, m.ev.color, m.ev.charging, [1330, 805, 380, 264], m.ev);
   }
   // A heat pump (`heat_pump:`, #173): its outdoor unit on the ground by the
@@ -420,9 +421,10 @@ function showroomScene(m, night) {
   const hp = m.heatPump;
   if (hp) {
     flow("load", "M610 880 Q575 902 530 896", hp.active, false);
-    items.push(["load", SR_ICONS.heatPump, hp.name || t.heatPump, formatPower(hp.power, locale), "", hp.entityId, [470, 985], "d"]);
+    byKind.heat_pump = ["load", SR_ICONS.heatPump, hp.name || t.heatPump, formatPower(hp.power, locale), "", hp.entityId, [470, 985], "d"];
     heatPump = srHeatPump(night);
   }
+  const items = showroomOrder(m.config).map((kind) => byKind[kind]).filter(Boolean);
   const tip = (name, extra) => escapeHtml(extra ? `${name} · ${extra}` : name);
   const tags = icons
     ? items.map(([cls, icon, name, value, note, id, [x, y], place, extra, tint]) => `

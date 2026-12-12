@@ -531,6 +531,8 @@
   "editorStyleDrawn": "Klassisch (gezeichnet)",
   "editorStyleShowroom": "Showroom (gerendertes Haus)",
   "editorShowroomLabels": "Werte",
+  "editorShowroomOrder": "Reihenfolge der Werte in der Leiste",
+  "editorShowroomOrderHint": "Zum Beispiel so, wie die Geräte im Bild stehen. Geräte, die du nicht hast, werden ausgelassen.",
   "editorLabelsBar": "Leiste am unteren Rand",
   "editorLabelsIcons": "Symbole neben jedem Element",
   "editorDarkOff": "Hell",
