@@ -992,13 +992,19 @@ class SolarFlowCardEditor extends HTMLElement {
     const mode = this._config.settlement || "";
     const sensor = (key) => priceSetting(this._config[key])?.entity || "";
     const number = (key, label) => this._numbers(t, [[key, label, "0.01"]]);
-    const detected = mode === "net_billing" && !priceSetting(this._config.price_export) ? detectRcePrice(this._hass) : null;
+    // Energy Bill: used by itself while the card has no prices of its own,
+    // otherwise offered.
+    const bill = energyBillPrices(this._hass);
+    const billAuto = Boolean(bill) && this._config.price_import === undefined && this._config.price_import_periods === undefined && this._config.price_export === undefined;
+    const billInUse = Boolean(bill) && (billAuto || (sensor("price_import") === bill.buy && (!bill.sell || sensor("price_export") === bill.sell)));
+    const billPrices = bill ? [bill.buy && fill(t.editorEnergyBillBuy, { value: fieldValue(this._hass.states[bill.buy], "any", t.locale) }), bill.sell && fill(t.editorEnergyBillSell, { value: fieldValue(this._hass.states[bill.sell], "any", t.locale) })].filter(Boolean).join(", ") : "";
+    const detected = mode === "net_billing" && !priceSetting(this._config.price_export) ? (billAuto && bill.sell) || detectRcePrice(this._hass) : null;
     // What a tariff adds to a market price sensor: per kWh, then a multiplier (VAT).
     const surcharge = `
       <div class="grid">${this._numbers(t, [["price_import_add", "editorPriceImportAdd", "0.0001"], ["price_import_multiplier", "editorPriceImportMultiplier", "0.01"]])}</div>
       <p class="hint">${escapeHtml(t.editorPriceImportAddHint)}</p>`;
     // With fixed prices, an RCE price sensor in Home Assistant is offered.
-    const suggested = mode === "" ? detectRcePrice(this._hass) : null;
+    const suggested = mode === "" && !bill ? detectRcePrice(this._hass) : null;
     const ratio = formatNumber(meteringRatio({ ...this._config, metering_ratio: undefined }), t.locale, 1);
     const option = (value, label) => `<option value="${value}" ${mode === value ? "selected" : ""}>${escapeHtml(label)}</option>`;
     const ratioOption = (value, label) => `<option value="${value}" ${String(this._config.metering_ratio ?? "") === value ? "selected" : ""}>${escapeHtml(label)}</option>`;
@@ -1009,6 +1015,11 @@ class SolarFlowCardEditor extends HTMLElement {
         </select>
       </label>
       <p class="hint">${escapeHtml(fill(t[{ "": "editorSettlementHintFixed", net_billing: "editorSettlementHintBilling", net_metering: "editorSettlementHintMetering" }[mode]], { ratio }))}</p>
+      ${billInUse ? `<p class="note">${escapeHtml(fill(t.editorEnergyBillUsed, { prices: billPrices }))}</p>` : bill ? `
+        <div class="suggest">
+          <p class="note">${escapeHtml(fill(t.editorEnergyBillFound, { prices: billPrices }))}</p>
+          <button type="button" class="link" data-use-energy-bill>${escapeHtml(t.editorEnergyBillUse)}</button>
+        </div>` : ""}
       <div class="grid">
         ${number("price_import", "editorPriceImport")}
         ${mode === "" ? number("price_export", "editorPriceExport") : ""}
@@ -1032,7 +1043,7 @@ class SolarFlowCardEditor extends HTMLElement {
       </label>
       <p class="hint">${escapeHtml(t.editorConsumerCostHint)}</p>
       ${this._billingHtml(t)}
-      ${mode !== "net_metering" && !priceSetting(this._config.price_import) && (mode === "net_billing" || priceSetting(this._config.price_export)) ? `<p class="warn">${escapeHtml(t.editorNoImportPrice)}</p>` : ""}
+      ${!billAuto && mode !== "net_metering" && !priceSetting(this._config.price_import) && (mode === "net_billing" || priceSetting(this._config.price_export)) ? `<p class="warn">${escapeHtml(t.editorNoImportPrice)}</p>` : ""}
       ${mode === "net_billing" ? `
         ${this._picker("price_export", t.editorRcePrice, sensor("price_export"), "sensor", { kind: "price", auto: detected ? { entityId: detected, stateObj: this._hass.states[detected] } : null })}
         ${!detected && !sensor("price_export") ? `<p class="warn">${escapeHtml(t.editorRceMissing)}</p>` : ""}` : ""}
@@ -1189,9 +1200,10 @@ class SolarFlowCardEditor extends HTMLElement {
     const energy = SHARED_CACHE.get("energy-prefs")?.data;
     const source = deyeStations(this._hass).length ? "deye" : energyAuto(energy, this._hass) ? "energy" : integrations.length ? `int:${integrations[0].platform}` : "manual";
     const importPrice = priceSetting(this._config.price_import);
+    const bill = energyBillPrices(this._hass);
     this._wizard = {
       source, entities: null, daily: true,
-      prices: this._config.settlement === "net_billing" ? "billing" : importPrice?.entity ? "sensor" : importPrice ? "fixed" : "none",
+      prices: bill && (!importPrice || importPrice.entity === bill.buy) ? "energy_bill" : this._config.settlement === "net_billing" ? "billing" : importPrice?.entity ? "sensor" : importPrice ? "fixed" : "none",
       priceImport: importPrice?.value ?? "", priceExport: priceSetting(this._config.price_export)?.value ?? "", priceSensor: importPrice?.entity || "",
       theme: this._config.theme || "diorama", preset: Array.isArray(this._config.sections) && this._config.sections.length === 1 ? "chart" : "full",
       // First the media, then a step or two for each one chosen.
@@ -1258,7 +1270,10 @@ class SolarFlowCardEditor extends HTMLElement {
       }
     } else if (step === "prices") {
       const rce = detectRcePrice(this._hass);
+      const bill = energyBillPrices(this._hass);
+      const billPrices = bill ? [bill.buy && fill(t.editorEnergyBillBuy, { value: fieldValue(this._hass.states[bill.buy], "any", t.locale) }), bill.sell && fill(t.editorEnergyBillSell, { value: fieldValue(this._hass.states[bill.sell], "any", t.locale) })].filter(Boolean).join(", ") : "";
       body = `<div class="choices">
+        ${bill ? choice("prices", "energy_bill", t.wizardEnergyBill, fill(t.wizardEnergyBillNote, { prices: billPrices }), w.prices === "energy_bill") : ""}
         ${choice("prices", "none", t.wizardNoPrices, "", w.prices === "none")}
         ${choice("prices", "fixed", t.editorSettlementFixed, t.wizardFixedNote, w.prices === "fixed")}
         ${choice("prices", "billing", t.editorSettlementBilling, rce ? fill(t.editorRceFound, { entity: rce, value: fieldValue(this._hass.states[rce], "any", t.locale) }) : t.wizardBillingNote, w.prices === "billing")}
@@ -1326,6 +1341,12 @@ class SolarFlowCardEditor extends HTMLElement {
     if (w.prices === "fixed") Object.assign(next, { price_import: number(w.priceImport), price_export: number(w.priceExport) });
     if (w.prices === "billing") Object.assign(next, { settlement: "net_billing", price_import: number(w.priceImport) });
     if (w.prices === "sensor" && w.priceSensor) next.price_import = w.priceSensor;
+    const bill = w.prices === "energy_bill" ? energyBillPrices(this._hass) : null;
+    if (bill) {
+      if (bill.buy) next.price_import = bill.buy;
+      if (bill.sell) Object.assign(next, { price_export: bill.sell, settlement: "net_billing" });
+      for (const key of ["price_import_periods", "price_import_add", "price_import_multiplier", "billing_factor"]) delete next[key];
+    }
     delete next.sections;
     delete next.show_solar;
     Object.assign(next, WIZARD_PRESETS[w.preset] || {});
@@ -1663,6 +1684,18 @@ class SolarFlowCardEditor extends HTMLElement {
       this._render();
     });
     root.querySelector("[data-copy-auto]")?.addEventListener("click", () => this._copyAuto());
+    // Energy Bill's prices in place of the card's own: they follow the tariff,
+    // and its sell price already holds the deposit multiplier.
+    root.querySelector("[data-use-energy-bill]")?.addEventListener("click", () => {
+      const bill = energyBillPrices(this._hass);
+      if (!bill) return;
+      const next = { ...this._config, price_import: bill.buy, price_export: bill.sell };
+      if (bill.sell) next.settlement = "net_billing";
+      for (const key of ["price_import_periods", "price_import_add", "price_import_multiplier", "billing_factor"]) delete next[key];
+      for (const key of Object.keys(next)) if (next[key] === undefined) delete next[key];
+      this._emit(next);
+      this._render();
+    });
     root.querySelector("[data-use-billing]")?.addEventListener("click", () => {
       // Net-billing values the energy sold at the RCE price: a fixed export
       // price would take its place, so it goes.

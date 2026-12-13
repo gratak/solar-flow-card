@@ -339,6 +339,8 @@ settlement: net_billing
 price_import: 1.02                      # per kWh: energy and the per-kWh distribution charges
 ```
 
+**With [Energy Bill](https://github.com/gratak/ha-energy-bill)**, which works out your bill from your tariff, the card finds its *Current buy price* and *Current sell price* sensors itself, as long as you haven't set `price_import`, `price_import_periods` or `price_export`. Costs and savings then follow your tariff zones (G11, G12, G13…) hour by hour. Energy Bill's sell price already includes the 1.23 deposit multiplier, so the card doesn't multiply it again. The Energy prices chart still takes the hours from an RCE sensor that lists them. In the editor (Prices and billing) and in the quick start, one button sets them for you.
+
 The import price is what each kWh costs: energy plus the distribution charges billed per kWh. Monthly fixed fees don't change with what you use, so leave them out.
 
 #### Prices that change by the hour

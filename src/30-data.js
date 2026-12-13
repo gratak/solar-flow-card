@@ -754,6 +754,25 @@ function detectRcePrice(hass) {
   return (candidates.find(hourly) || candidates[0])?.entity_id || null;
 }
 
+// Energy Bill (github.com/gratak/ha-energy-bill), which works out the bill
+// from your tariff: its current buy and sell price sensors, by their registry
+// keys (in any language) or else by their entity ids. Its sell price already
+// includes the deposit multiplier (×1.23).
+const ENERGY_BILL_IDS = { buy: /^sensor\..+_(cena_zakupu_teraz|current_buy_price)$/, sell: /^sensor\..+_(cena_sprzedazy_teraz|current_sell_price)$/ };
+function energyBillKind(hass, entityId) {
+  const entry = hass?.entities?.[entityId];
+  if (entry?.platform === "energy_bill") return { buy_price: "buy", sell_price: "sell" }[entry.translation_key] || null;
+  return Object.keys(ENERGY_BILL_IDS).find((kind) => ENERGY_BILL_IDS[kind].test(entityId || "")) || null;
+}
+function energyBillPrices(hass) {
+  const found = {};
+  for (const [entityId, state] of Object.entries(hass?.states || {})) {
+    const kind = entityId.startsWith("sensor.") ? energyBillKind(hass, entityId) : null;
+    if (kind && !found[kind] && stateNumber(state) !== null) found[kind] = entityId;
+  }
+  return found.buy || found.sell ? found : null;
+}
+
 function meteringRatio(config) {
   const ratio = Number.parseFloat(config.metering_ratio);
   if (ratio > 0 && ratio <= 1) return ratio;
@@ -762,6 +781,9 @@ function meteringRatio(config) {
 
 function effectivePrices(hass, config) {
   const prices = { import: priceSetting(config.price_import), export: priceSetting(config.price_export), ratio: null, detected: null, factor: 1 };
+  // Energy Bill's prices when the card has none of its own.
+  const bill = config.price_import === undefined && config.price_import_periods === undefined && config.price_export === undefined ? energyBillPrices(hass) : null;
+  if (bill?.buy) prices.import = { entity: bill.buy };
   // Purchase prices by period, around a fixed price for the rest of the time.
   const periods = pricePeriods(config);
   if (periods && !prices.import?.entity) prices.import = { schedule: periods, value: prices.import?.value ?? 0, holidays: config.holidays_as_weekend === true };
@@ -777,10 +799,13 @@ function effectivePrices(hass, config) {
     const factor = Number.parseFloat(config.billing_factor);
     prices.factor = factor > 0 ? factor : 1.23;
   }
+  if (bill?.sell && config.settlement !== "net_metering") prices.export = { entity: bill.sell };
   if (config.settlement === "net_billing" && !prices.export) {
     prices.detected = detectRcePrice(hass);
     if (prices.detected) prices.export = { entity: prices.detected };
   }
+  // Energy Bill's sell price is already multiplied for the deposit.
+  if (prices.export?.entity && energyBillKind(hass, prices.export.entity) === "sell" && !(Number.parseFloat(config.billing_factor) > 0)) prices.factor = 1;
   if (config.settlement === "net_metering") {
     prices.ratio = meteringRatio(config);
     prices.export = null;
@@ -870,7 +895,13 @@ function priceSlots(items, step, scale) {
 }
 
 function priceChartData(hass, config, now = new Date()) {
-  const effective = effectivePrices(hass, config);
+  const effective = { ...effectivePrices(hass, config) };
+  // Energy Bill's prices list no hours: the bars then come from an RCE sensor
+  // that does.
+  if (effective.export?.entity && energyBillKind(hass, effective.export.entity)) {
+    const rce = detectRcePrice(hass);
+    if (rce && priceItems(hass.states[rce], now).length) effective.export = { entity: rce };
+  }
   const listed = [effective.export, effective.import].filter((p) => p?.entity && hass?.states?.[p.entity])
     .map((setting) => ({ setting, stateObj: hass.states[setting.entity], items: priceItems(hass.states[setting.entity], now) }))
     .filter((p) => p.items.length);
