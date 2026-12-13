@@ -1,6 +1,6 @@
 # Home Energy Hub
 
-**Your home's energy in one Home Assistant card:** live power flow, charts, battery and PV forecasts, virtual storage, phases and inverter details in eleven themes. Any inverter, with or without solar or a battery; DeyeCloud set up automatically.
+**Your home's energy in one Home Assistant card:** live power flow, charts, battery and PV forecasts, what each device costs, gas and water, virtual storage, phases and inverter details in eleven themes. Any inverter, with or without solar or a battery; DeyeCloud set up automatically.
 
 *Formerly **Solar Flow Card**. Since 2.0.0 the card type is `custom:home-energy-hub`; `custom:solar-flow-card` keeps working. See [Upgrading to 2.0](#upgrading-to-20).*
 
@@ -19,6 +19,9 @@ Your home's energy in one Home Assistant card:
 - **Live power flow** between solar, battery, grid and home.
 - **Charts and history:** today, the last days, the month, all time.
 - **Forecasts:** how long the battery lasts and the PV production forecast.
+- **What each device uses and costs**, hour by hour at that hour's price, with a pop-up per device and its cycles (a dishwasher, a washing machine).
+- **Gas and water** on their own pages, or a card for gas and water only.
+- **Your billing period**, as on the bills.
 - **Virtual storage** for hourly net-balancing tariffs.
 - **Installation details:** phases, inverter details and per-panel production.
 
@@ -59,8 +62,11 @@ DeyeCloud sensors are found automatically. Any other inverter works by picking i
 - **Installation**: power on each phase (L1/L2/L3) with grid power and voltage and the spread between phases, inverter load against its rated power, battery temperature, voltage and current with a warning when the battery is too cold or hot to charge fully, and the generator while it runs.
 - **Inverter details** (tap the inverter or the house): PV strings, temperatures, battery and grid readings.
 - **Panels**: one tile per optimizer with today's production; the weakest panel is highlighted when it falls below 85% of the median. Without optimizers, `panels_per_string` shows one tile per string with its power and an estimate per panel.
+- **Consumers**: where the home's power goes, each device's energy and what it cost today, this week or in the billing period, worked out hour by hour at that hour's price (the share from your own solar and battery counts at what selling it would have earned). A tap opens a pop-up with the device's use and cost over Today, 7D, 30D or the billing period, its standby power and, for a dishwasher or a washing machine, its cycles with a warning when one used much less or more than usual.
+- **Gas and water**: when the Energy dashboard counts them (or with your own meters), tabs at the top of the card, Electricity | Gas | Water, each with today's use against a usual day, a chart, costs and the meter. `electricity: false` makes a card of gas and water alone.
+- **Billing period**: set it as on your bills (also counted from the end of the month); the summary, the consumers and gas and water get a billing period tab.
 - **Wide layout** (`wide: true`) for every theme: everything visible at once on a wide dashboard, plus "Today at a glance" (peaks, battery range and cycles, time without the grid) and a comparison with yesterday, the week and the month.
-- English, Polish, Dutch and German, with a visual editor; [more languages welcome](CONTRIBUTING.md#add-or-improve-a-translation).
+- **Eight languages** (English, Polish, Dutch, German, Portuguese, French, Spanish, Italian) and a visual editor with a quick start; [more languages welcome](CONTRIBUTING.md#add-or-improve-a-translation).
 
 History comes from Home Assistant itself (recorder history and long-term statistics), so the card adds no requests to your inverter's cloud.
 
@@ -516,6 +522,20 @@ consumers:
 
 Today's energy comes from the long-term statistics, so the energy sensors need `state_class: total_increasing`. `consumers: false` hides the section; `sections:` places it (`consumers`).
 
+**A tap on a consumer** (also on Other) opens its pop-up: its power now and, for **Today · 7D · 30D · Billing**, its energy against as long a stretch before, what it cost, how much came from your own energy, its share of the home's use and its average a day, with the hours or days as bars split into grid and own energy. Below, its standby power and what that costs a year. A hold, or the ⓘ in the pop-up, opens the sensor's details; `consumer_tap: more-info` brings back the old tap.
+
+**Cycles** of a dishwasher, a washing machine or a dryer: `cycles: true` on the consumer (a switch beside it in the editor) adds to its pop-up how many cycles ran, their average energy, cost and length, the last ones and the one running now, and a warning when a cycle used under half or over 1.8 times the usual energy, such as a dishwasher that did not heat:
+
+```yaml
+consumers:
+  - name: Dishwasher
+    power: sensor.dishwasher_power
+    energy: sensor.dishwasher_energy
+    cycles: true
+    cycle_threshold: 5    # W: running above this (optional)
+    cycle_gap: 20         # minutes: shorter pauses, such as drying, don't end a cycle (optional)
+```
+
 ### Several inverters
 
 Two or more inverters, of the same or different brands, are listed under `inverters:`. The card sums their solar power and solar energy itself, without helper sensors, and the Installation section shows each inverter with its power, load and today's production.
@@ -577,7 +597,7 @@ Both take the grid power with either sign convention ("+ while importing" is the
 
 Planned. Ideas and votes are welcome in [issues](https://github.com/gratak/solar-flow-card/issues).
 
-- **Gas and water** are in 2.4.0 (beta): tabs at the top of the card. Next: other utilities the Energy dashboard may track, such as district heating, and longer periods (month, year) for gas and water.
+- **More utilities**: gas and water came in 2.4.0. Next: other utilities the Energy dashboard may track, such as district heating, and longer periods (month, year) for gas and water.
 
 ## Translations
 
