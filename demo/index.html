@@ -61,7 +61,8 @@
     const params = new URLSearchParams(location.search);
     const $ = (id) => document.getElementById(id);
     $("scenario").innerHTML = Object.entries(SCENARIOS).map(([key, s]) => `<option value="${key}">${s.label}</option>`).join("");
-    for (const id of ["theme", "scenario", "style", "labels", "ev", "utilities", "language", "width", "solar", "battery", "weather", "wide", "panels"]) {
+    const ids = ["theme", "scenario", "style", "labels", "ev", "utilities", "language", "width", "solar", "battery", "weather", "wide", "panels"];
+    for (const id of ids) {
       if (params.get(id)) {
         // Lets ?language=de show a new translation before the demo lists it.
         if (![...$(id).options].some((o) => o.value === params.get(id))) $(id).add(new Option(params.get(id)));
@@ -69,6 +70,14 @@
       }
       $(id).addEventListener("change", render);
     }
+    // The card keeps the Energy dashboard's settings for a while, shared by all
+    // cards on the page, so gas and water switched on or off need a fresh page.
+    $("utilities").addEventListener("change", (e) => {
+      e.stopImmediatePropagation();
+      const query = new URLSearchParams();
+      for (const id of ids) if ($(id).value) query.set(id, $(id).value);
+      location.search = query.toString();
+    }, { capture: true });
     // A wide card is what the wide layout is for: switch it on with the width.
     $("width").addEventListener("change", () => {
       if (Number($("width").value) >= 1100 && $("wide").value === "0") {
