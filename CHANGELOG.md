@@ -1,5 +1,19 @@
 # Changelog
 
+## 2.4.0
+
+**Gas and water, and what each device costs**, again with many of your ideas from [#163](https://github.com/gratak/solar-flow-card/issues/163), [#199](https://github.com/gratak/solar-flow-card/issues/199), [#205](https://github.com/gratak/solar-flow-card/issues/205), [#212](https://github.com/gratak/solar-flow-card/issues/212) and [#214](https://github.com/gratak/solar-flow-card/issues/214). The details of each step are in the betas below.
+
+- **Gas and water**: when the Energy dashboard counts them (or with `gas:` / `water:`), tabs at the top of the card, **Electricity | Gas | Water**. Each page shows today's use against a usual day, a chart of the hours or days, the costs and the meter, drawn in each theme's style. `electricity: false` makes a card of gas and water alone.
+- **What each consumer cost**: today, this week or in the billing period, hour by hour at that hour's price. By default the real cost: what came from the grid at the purchase price, what came from your solar and battery at what selling it would have earned. `consumer_cost: tariff` counts it all at the purchase price.
+- **A pop-up for each consumer**: a tap shows its use and cost over Today, 7D, 30D or the billing period, as a chart split into grid and own energy, its share of the home's use and its standby power.
+- **Cycles** (`cycles: true`): how many cycles a dishwasher or washing machine ran, their average energy, cost and length, and a warning when one used much less or more than usual.
+- **Billing period** (`billing_period`), as on your bills, also counted from the end of the month (`from_month_end`): a billing tab in the summary, the consumers and gas and water.
+- **Your own house picture in the Schematic** (`house_image`, `house_image_night`).
+- **The order of the showroom values** (`showroom_order`), for example as the devices stand in the picture.
+- **A tidier editor**: the chips ⚡ Electricity · 🔥 Gas · 💧 Water at the top, only the chosen theme's options, and the quick start asks first what you want to follow.
+- **Fixes**: devices stay on the Schematic when offline, DeyeCloud no longer adds a second copy of the inverter's readings, and labels no longer break in the middle of a word on narrow cards.
+
 ## 2.4.0-beta.14
 
 - **Order of the showroom values** (#214): `showroom_order: [solar, heat_pump, battery, home, ev, grid]` sets the order of the values in the strip below the showroom picture, for example as the devices stand in the picture. Values left out follow in the usual order. In the editor under Appearance, with up and down arrows.
