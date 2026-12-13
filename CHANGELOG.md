@@ -1,5 +1,9 @@
 # Changelog
 
+## 2.4.1
+
+- **Works with [Energy Bill](https://github.com/gratak/ha-energy-bill)**: when the integration is installed and the card has no prices of its own, the card takes its *Current buy price* and *Current sell price* sensors. Costs, savings, the deposit and what each consumer cost then follow your tariff (G11, G12, G13…) hour by hour. Energy Bill's sell price already includes the 1.23 deposit multiplier, so the card no longer multiplies it again. The editor (Prices and billing) shows when they are in use, or offers a button to use them, and the quick start offers them as the prices. The Energy prices chart still takes the hours from an RCE sensor that lists them.
+
 ## 2.4.0
 
 **Gas and water, and what each device costs**, again with many of your ideas from [#163](https://github.com/gratak/solar-flow-card/issues/163), [#199](https://github.com/gratak/solar-flow-card/issues/199), [#205](https://github.com/gratak/solar-flow-card/issues/205), [#212](https://github.com/gratak/solar-flow-card/issues/212) and [#214](https://github.com/gratak/solar-flow-card/issues/214). The details of each step are in the betas below.

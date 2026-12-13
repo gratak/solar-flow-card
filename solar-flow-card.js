@@ -38,7 +38,7 @@
  * Built from src/*.js by scripts/build.mjs. Edit the sources, not this file.
  */
 (() => {
-const CARD_VERSION = "2.4.0";
+const CARD_VERSION = "2.4.1";
 // The card's type is custom:home-energy-hub since 2.0.0. The old name stays
 // registered so dashboards with custom:solar-flow-card keep working.
 const CARD_TAG = "home-energy-hub";
@@ -841,6 +841,13 @@ const TRANSLATIONS = {
     "editorHolidaysWeekend": "Public holidays in Poland count as weekend",
     "editorRceFound": "RCE price sensor found: {entity} · {value}.",
     "editorUseBilling": "I'm on net-billing: value the energy sold at the RCE price",
+    "editorEnergyBillFound": "Energy Bill found ({prices}). Its prices follow your tariff hour by hour, and its sell price already includes the deposit multiplier.",
+    "editorEnergyBillUse": "Use Energy Bill's prices",
+    "editorEnergyBillUsed": "Prices from Energy Bill ({prices}), hour by hour by your tariff.",
+    "editorEnergyBillBuy": "buying now {value}",
+    "editorEnergyBillSell": "selling now {value}",
+    "wizardEnergyBill": "Prices from Energy Bill",
+    "wizardEnergyBillNote": "Your tariff from the Energy Bill integration: {prices}.",
     "editorBillingFactor": "Deposit factor (1.23)",
     "invToday": "{kwh} today",
     "editorInverters": "Several inverters",
@@ -1577,6 +1584,13 @@ const TRANSLATIONS = {
     "editorHolidaysWeekend": "Gesetzliche Feiertage in Polen zählen als Wochenende",
     "editorRceFound": "RCE-Preissensor gefunden: {entity} · {value}.",
     "editorUseBilling": "Ich rechne per Net-Billing ab: Einspeisung zum RCE-Preis bewerten",
+    "editorEnergyBillFound": "Energy Bill gefunden ({prices}). Seine Preise folgen deinem Tarif Stunde für Stunde, und sein Verkaufspreis enthält schon den Faktor für das Guthaben.",
+    "editorEnergyBillUse": "Preise von Energy Bill verwenden",
+    "editorEnergyBillUsed": "Preise von Energy Bill ({prices}), Stunde für Stunde nach deinem Tarif.",
+    "editorEnergyBillBuy": "Kauf jetzt {value}",
+    "editorEnergyBillSell": "Verkauf jetzt {value}",
+    "wizardEnergyBill": "Preise von Energy Bill",
+    "wizardEnergyBillNote": "Dein Tarif aus der Integration Energy Bill: {prices}.",
     "editorBillingFactor": "Depotfaktor (1,23)",
     "invToday": "heute {kwh}",
     "editorInverters": "Mehrere Wechselrichter",
@@ -2313,6 +2327,13 @@ const TRANSLATIONS = {
     "editorHolidaysWeekend": "Los festivos de Polonia cuentan como fin de semana",
     "editorRceFound": "Sensor de precio RCE encontrado: {entity} · {value}.",
     "editorUseBilling": "Tengo net-billing: valorar la energía vendida al precio RCE",
+    "editorEnergyBillFound": "Energy Bill encontrado ({prices}). Sus precios siguen tu tarifa hora a hora, y su precio de venta ya incluye el multiplicador del depósito.",
+    "editorEnergyBillUse": "Usar los precios de Energy Bill",
+    "editorEnergyBillUsed": "Precios de Energy Bill ({prices}), hora a hora según tu tarifa.",
+    "editorEnergyBillBuy": "compra ahora {value}",
+    "editorEnergyBillSell": "venta ahora {value}",
+    "wizardEnergyBill": "Precios de Energy Bill",
+    "wizardEnergyBillNote": "Tu tarifa de la integración Energy Bill: {prices}.",
     "editorBillingFactor": "Factor de depósito (1,23)",
     "invToday": "{kwh} hoy",
     "editorInverters": "Varios inversores",
@@ -3049,6 +3070,13 @@ const TRANSLATIONS = {
     "editorHolidaysWeekend": "Les jours fériés en Pologne comptent comme le week-end",
     "editorRceFound": "Capteur de prix RCE trouvé : {entity} · {value}.",
     "editorUseBilling": "Je suis en vente au réseau : valoriser l'énergie vendue au prix RCE",
+    "editorEnergyBillFound": "Energy Bill trouvé ({prices}). Ses prix suivent votre tarif heure par heure, et son prix de vente inclut déjà le multiplicateur du dépôt.",
+    "editorEnergyBillUse": "Utiliser les prix d'Energy Bill",
+    "editorEnergyBillUsed": "Prix d'Energy Bill ({prices}), heure par heure selon votre tarif.",
+    "editorEnergyBillBuy": "achat maintenant {value}",
+    "editorEnergyBillSell": "vente maintenant {value}",
+    "wizardEnergyBill": "Prix d'Energy Bill",
+    "wizardEnergyBillNote": "Votre tarif depuis l'intégration Energy Bill : {prices}.",
     "editorBillingFactor": "Facteur de dépôt (1,23)",
     "invToday": "{kwh} aujourd'hui",
     "editorInverters": "Plusieurs onduleurs",
@@ -3785,6 +3813,13 @@ const TRANSLATIONS = {
     "editorHolidaysWeekend": "I giorni festivi in Polonia valgono come fine settimana",
     "editorRceFound": "Sensore del prezzo RCE trovato: {entity} · {value}.",
     "editorUseBilling": "Ho un contratto net-billing: valuta l'energia venduta al prezzo RCE",
+    "editorEnergyBillFound": "Energy Bill trovato ({prices}). I suoi prezzi seguono la tua tariffa ora per ora e il prezzo di vendita include già il moltiplicatore del deposito.",
+    "editorEnergyBillUse": "Usa i prezzi di Energy Bill",
+    "editorEnergyBillUsed": "Prezzi da Energy Bill ({prices}), ora per ora secondo la tua tariffa.",
+    "editorEnergyBillBuy": "acquisto ora {value}",
+    "editorEnergyBillSell": "vendita ora {value}",
+    "wizardEnergyBill": "Prezzi da Energy Bill",
+    "wizardEnergyBillNote": "La tua tariffa dall'integrazione Energy Bill: {prices}.",
     "editorBillingFactor": "Fattore del deposito (1.23)",
     "invToday": "{kwh} oggi",
     "editorInverters": "Più inverter",
@@ -4521,6 +4556,13 @@ const TRANSLATIONS = {
     "editorHolidaysWeekend": "Feestdagen in Polen tellen als weekend",
     "editorRceFound": "RCE-prijssensor gevonden: {entity} · {value}.",
     "editorUseBilling": "Ik heb net-billing: teruglevering waarderen tegen de RCE-prijs",
+    "editorEnergyBillFound": "Energy Bill gevonden ({prices}). De prijzen volgen je tarief uur voor uur, en de verkoopprijs bevat al de vermenigvuldiger voor het tegoed.",
+    "editorEnergyBillUse": "Prijzen van Energy Bill gebruiken",
+    "editorEnergyBillUsed": "Prijzen van Energy Bill ({prices}), uur voor uur volgens je tarief.",
+    "editorEnergyBillBuy": "inkoop nu {value}",
+    "editorEnergyBillSell": "verkoop nu {value}",
+    "wizardEnergyBill": "Prijzen van Energy Bill",
+    "wizardEnergyBillNote": "Je tarief uit de integratie Energy Bill: {prices}.",
     "editorBillingFactor": "Depositofactor (1,23)",
     "invToday": "vandaag {kwh}",
     "editorInverters": "Meerdere omvormers",
@@ -5257,6 +5299,13 @@ const TRANSLATIONS = {
     "editorHolidaysWeekend": "Święta państwowe w Polsce liczone jak weekend",
     "editorRceFound": "Znaleziono czujnik ceny RCE: {entity} · {value}.",
     "editorUseBilling": "Rozliczam się w net-billingu: wyceniaj oddaną energię po cenie RCE",
+    "editorEnergyBillFound": "Znaleziono Energy Bill ({prices}). Jego ceny idą za Twoją taryfą godzina po godzinie, a cena sprzedaży ma już mnożnik depozytu.",
+    "editorEnergyBillUse": "Użyj cen z Energy Bill",
+    "editorEnergyBillUsed": "Ceny z Energy Bill ({prices}), godzina po godzinie według Twojej taryfy.",
+    "editorEnergyBillBuy": "zakup teraz {value}",
+    "editorEnergyBillSell": "sprzedaż teraz {value}",
+    "wizardEnergyBill": "Ceny z Energy Bill",
+    "wizardEnergyBillNote": "Twoja taryfa z integracji Energy Bill: {prices}.",
     "editorBillingFactor": "Mnożnik depozytu (1,23)",
     "invToday": "dziś {kwh}",
     "editorInverters": "Kilka falowników",
@@ -5993,6 +6042,13 @@ const TRANSLATIONS = {
     "editorHolidaysWeekend": "Os feriados na Polónia contam como fim de semana",
     "editorRceFound": "Sensor de preço RCE encontrado: {entity} · {value}.",
     "editorUseBilling": "Estou em net-billing: valorizar a energia vendida ao preço RCE",
+    "editorEnergyBillFound": "Energy Bill encontrado ({prices}). Os preços seguem a sua tarifa hora a hora, e o preço de venda já inclui o multiplicador do depósito.",
+    "editorEnergyBillUse": "Usar os preços do Energy Bill",
+    "editorEnergyBillUsed": "Preços do Energy Bill ({prices}), hora a hora conforme a sua tarifa.",
+    "editorEnergyBillBuy": "compra agora {value}",
+    "editorEnergyBillSell": "venda agora {value}",
+    "wizardEnergyBill": "Preços do Energy Bill",
+    "wizardEnergyBillNote": "A sua tarifa da integração Energy Bill: {prices}.",
     "editorBillingFactor": "Fator de depósito (1,23)",
     "invToday": "{kwh} hoje",
     "editorInverters": "Vários inversores",
@@ -7175,6 +7231,25 @@ function detectRcePrice(hass) {
   return (candidates.find(hourly) || candidates[0])?.entity_id || null;
 }
 
+// Energy Bill (github.com/gratak/ha-energy-bill), which works out the bill
+// from your tariff: its current buy and sell price sensors, by their registry
+// keys (in any language) or else by their entity ids. Its sell price already
+// includes the deposit multiplier (×1.23).
+const ENERGY_BILL_IDS = { buy: /^sensor\..+_(cena_zakupu_teraz|current_buy_price)$/, sell: /^sensor\..+_(cena_sprzedazy_teraz|current_sell_price)$/ };
+function energyBillKind(hass, entityId) {
+  const entry = hass?.entities?.[entityId];
+  if (entry?.platform === "energy_bill") return { buy_price: "buy", sell_price: "sell" }[entry.translation_key] || null;
+  return Object.keys(ENERGY_BILL_IDS).find((kind) => ENERGY_BILL_IDS[kind].test(entityId || "")) || null;
+}
+function energyBillPrices(hass) {
+  const found = {};
+  for (const [entityId, state] of Object.entries(hass?.states || {})) {
+    const kind = entityId.startsWith("sensor.") ? energyBillKind(hass, entityId) : null;
+    if (kind && !found[kind] && stateNumber(state) !== null) found[kind] = entityId;
+  }
+  return found.buy || found.sell ? found : null;
+}
+
 function meteringRatio(config) {
   const ratio = Number.parseFloat(config.metering_ratio);
   if (ratio > 0 && ratio <= 1) return ratio;
@@ -7183,6 +7258,9 @@ function meteringRatio(config) {
 
 function effectivePrices(hass, config) {
   const prices = { import: priceSetting(config.price_import), export: priceSetting(config.price_export), ratio: null, detected: null, factor: 1 };
+  // Energy Bill's prices when the card has none of its own.
+  const bill = config.price_import === undefined && config.price_import_periods === undefined && config.price_export === undefined ? energyBillPrices(hass) : null;
+  if (bill?.buy) prices.import = { entity: bill.buy };
   // Purchase prices by period, around a fixed price for the rest of the time.
   const periods = pricePeriods(config);
   if (periods && !prices.import?.entity) prices.import = { schedule: periods, value: prices.import?.value ?? 0, holidays: config.holidays_as_weekend === true };
@@ -7198,10 +7276,13 @@ function effectivePrices(hass, config) {
     const factor = Number.parseFloat(config.billing_factor);
     prices.factor = factor > 0 ? factor : 1.23;
   }
+  if (bill?.sell && config.settlement !== "net_metering") prices.export = { entity: bill.sell };
   if (config.settlement === "net_billing" && !prices.export) {
     prices.detected = detectRcePrice(hass);
     if (prices.detected) prices.export = { entity: prices.detected };
   }
+  // Energy Bill's sell price is already multiplied for the deposit.
+  if (prices.export?.entity && energyBillKind(hass, prices.export.entity) === "sell" && !(Number.parseFloat(config.billing_factor) > 0)) prices.factor = 1;
   if (config.settlement === "net_metering") {
     prices.ratio = meteringRatio(config);
     prices.export = null;
@@ -7291,7 +7372,13 @@ function priceSlots(items, step, scale) {
 }
 
 function priceChartData(hass, config, now = new Date()) {
-  const effective = effectivePrices(hass, config);
+  const effective = { ...effectivePrices(hass, config) };
+  // Energy Bill's prices list no hours: the bars then come from an RCE sensor
+  // that does.
+  if (effective.export?.entity && energyBillKind(hass, effective.export.entity)) {
+    const rce = detectRcePrice(hass);
+    if (rce && priceItems(hass.states[rce], now).length) effective.export = { entity: rce };
+  }
   const listed = [effective.export, effective.import].filter((p) => p?.entity && hass?.states?.[p.entity])
     .map((setting) => ({ setting, stateObj: hass.states[setting.entity], items: priceItems(hass.states[setting.entity], now) }))
     .filter((p) => p.items.length);
@@ -16464,13 +16551,19 @@ class SolarFlowCardEditor extends HTMLElement {
     const mode = this._config.settlement || "";
     const sensor = (key) => priceSetting(this._config[key])?.entity || "";
     const number = (key, label) => this._numbers(t, [[key, label, "0.01"]]);
-    const detected = mode === "net_billing" && !priceSetting(this._config.price_export) ? detectRcePrice(this._hass) : null;
+    // Energy Bill: used by itself while the card has no prices of its own,
+    // otherwise offered.
+    const bill = energyBillPrices(this._hass);
+    const billAuto = Boolean(bill) && this._config.price_import === undefined && this._config.price_import_periods === undefined && this._config.price_export === undefined;
+    const billInUse = Boolean(bill) && (billAuto || (sensor("price_import") === bill.buy && (!bill.sell || sensor("price_export") === bill.sell)));
+    const billPrices = bill ? [bill.buy && fill(t.editorEnergyBillBuy, { value: fieldValue(this._hass.states[bill.buy], "any", t.locale) }), bill.sell && fill(t.editorEnergyBillSell, { value: fieldValue(this._hass.states[bill.sell], "any", t.locale) })].filter(Boolean).join(", ") : "";
+    const detected = mode === "net_billing" && !priceSetting(this._config.price_export) ? (billAuto && bill.sell) || detectRcePrice(this._hass) : null;
     // What a tariff adds to a market price sensor: per kWh, then a multiplier (VAT).
     const surcharge = `
       <div class="grid">${this._numbers(t, [["price_import_add", "editorPriceImportAdd", "0.0001"], ["price_import_multiplier", "editorPriceImportMultiplier", "0.01"]])}</div>
       <p class="hint">${escapeHtml(t.editorPriceImportAddHint)}</p>`;
     // With fixed prices, an RCE price sensor in Home Assistant is offered.
-    const suggested = mode === "" ? detectRcePrice(this._hass) : null;
+    const suggested = mode === "" && !bill ? detectRcePrice(this._hass) : null;
     const ratio = formatNumber(meteringRatio({ ...this._config, metering_ratio: undefined }), t.locale, 1);
     const option = (value, label) => `<option value="${value}" ${mode === value ? "selected" : ""}>${escapeHtml(label)}</option>`;
     const ratioOption = (value, label) => `<option value="${value}" ${String(this._config.metering_ratio ?? "") === value ? "selected" : ""}>${escapeHtml(label)}</option>`;
@@ -16481,6 +16574,11 @@ class SolarFlowCardEditor extends HTMLElement {
         </select>
       </label>
       <p class="hint">${escapeHtml(fill(t[{ "": "editorSettlementHintFixed", net_billing: "editorSettlementHintBilling", net_metering: "editorSettlementHintMetering" }[mode]], { ratio }))}</p>
+      ${billInUse ? `<p class="note">${escapeHtml(fill(t.editorEnergyBillUsed, { prices: billPrices }))}</p>` : bill ? `
+        <div class="suggest">
+          <p class="note">${escapeHtml(fill(t.editorEnergyBillFound, { prices: billPrices }))}</p>
+          <button type="button" class="link" data-use-energy-bill>${escapeHtml(t.editorEnergyBillUse)}</button>
+        </div>` : ""}
       <div class="grid">
         ${number("price_import", "editorPriceImport")}
         ${mode === "" ? number("price_export", "editorPriceExport") : ""}
@@ -16504,7 +16602,7 @@ class SolarFlowCardEditor extends HTMLElement {
       </label>
       <p class="hint">${escapeHtml(t.editorConsumerCostHint)}</p>
       ${this._billingHtml(t)}
-      ${mode !== "net_metering" && !priceSetting(this._config.price_import) && (mode === "net_billing" || priceSetting(this._config.price_export)) ? `<p class="warn">${escapeHtml(t.editorNoImportPrice)}</p>` : ""}
+      ${!billAuto && mode !== "net_metering" && !priceSetting(this._config.price_import) && (mode === "net_billing" || priceSetting(this._config.price_export)) ? `<p class="warn">${escapeHtml(t.editorNoImportPrice)}</p>` : ""}
       ${mode === "net_billing" ? `
         ${this._picker("price_export", t.editorRcePrice, sensor("price_export"), "sensor", { kind: "price", auto: detected ? { entityId: detected, stateObj: this._hass.states[detected] } : null })}
         ${!detected && !sensor("price_export") ? `<p class="warn">${escapeHtml(t.editorRceMissing)}</p>` : ""}` : ""}
@@ -16661,9 +16759,10 @@ class SolarFlowCardEditor extends HTMLElement {
     const energy = SHARED_CACHE.get("energy-prefs")?.data;
     const source = deyeStations(this._hass).length ? "deye" : energyAuto(energy, this._hass) ? "energy" : integrations.length ? `int:${integrations[0].platform}` : "manual";
     const importPrice = priceSetting(this._config.price_import);
+    const bill = energyBillPrices(this._hass);
     this._wizard = {
       source, entities: null, daily: true,
-      prices: this._config.settlement === "net_billing" ? "billing" : importPrice?.entity ? "sensor" : importPrice ? "fixed" : "none",
+      prices: bill && (!importPrice || importPrice.entity === bill.buy) ? "energy_bill" : this._config.settlement === "net_billing" ? "billing" : importPrice?.entity ? "sensor" : importPrice ? "fixed" : "none",
       priceImport: importPrice?.value ?? "", priceExport: priceSetting(this._config.price_export)?.value ?? "", priceSensor: importPrice?.entity || "",
       theme: this._config.theme || "diorama", preset: Array.isArray(this._config.sections) && this._config.sections.length === 1 ? "chart" : "full",
       // First the media, then a step or two for each one chosen.
@@ -16730,7 +16829,10 @@ class SolarFlowCardEditor extends HTMLElement {
       }
     } else if (step === "prices") {
       const rce = detectRcePrice(this._hass);
+      const bill = energyBillPrices(this._hass);
+      const billPrices = bill ? [bill.buy && fill(t.editorEnergyBillBuy, { value: fieldValue(this._hass.states[bill.buy], "any", t.locale) }), bill.sell && fill(t.editorEnergyBillSell, { value: fieldValue(this._hass.states[bill.sell], "any", t.locale) })].filter(Boolean).join(", ") : "";
       body = `<div class="choices">
+        ${bill ? choice("prices", "energy_bill", t.wizardEnergyBill, fill(t.wizardEnergyBillNote, { prices: billPrices }), w.prices === "energy_bill") : ""}
         ${choice("prices", "none", t.wizardNoPrices, "", w.prices === "none")}
         ${choice("prices", "fixed", t.editorSettlementFixed, t.wizardFixedNote, w.prices === "fixed")}
         ${choice("prices", "billing", t.editorSettlementBilling, rce ? fill(t.editorRceFound, { entity: rce, value: fieldValue(this._hass.states[rce], "any", t.locale) }) : t.wizardBillingNote, w.prices === "billing")}
@@ -16798,6 +16900,12 @@ class SolarFlowCardEditor extends HTMLElement {
     if (w.prices === "fixed") Object.assign(next, { price_import: number(w.priceImport), price_export: number(w.priceExport) });
     if (w.prices === "billing") Object.assign(next, { settlement: "net_billing", price_import: number(w.priceImport) });
     if (w.prices === "sensor" && w.priceSensor) next.price_import = w.priceSensor;
+    const bill = w.prices === "energy_bill" ? energyBillPrices(this._hass) : null;
+    if (bill) {
+      if (bill.buy) next.price_import = bill.buy;
+      if (bill.sell) Object.assign(next, { price_export: bill.sell, settlement: "net_billing" });
+      for (const key of ["price_import_periods", "price_import_add", "price_import_multiplier", "billing_factor"]) delete next[key];
+    }
     delete next.sections;
     delete next.show_solar;
     Object.assign(next, WIZARD_PRESETS[w.preset] || {});
@@ -17135,6 +17243,18 @@ class SolarFlowCardEditor extends HTMLElement {
       this._render();
     });
     root.querySelector("[data-copy-auto]")?.addEventListener("click", () => this._copyAuto());
+    // Energy Bill's prices in place of the card's own: they follow the tariff,
+    // and its sell price already holds the deposit multiplier.
+    root.querySelector("[data-use-energy-bill]")?.addEventListener("click", () => {
+      const bill = energyBillPrices(this._hass);
+      if (!bill) return;
+      const next = { ...this._config, price_import: bill.buy, price_export: bill.sell };
+      if (bill.sell) next.settlement = "net_billing";
+      for (const key of ["price_import_periods", "price_import_add", "price_import_multiplier", "billing_factor"]) delete next[key];
+      for (const key of Object.keys(next)) if (next[key] === undefined) delete next[key];
+      this._emit(next);
+      this._render();
+    });
     root.querySelector("[data-use-billing]")?.addEventListener("click", () => {
       // Net-billing values the energy sold at the RCE price: a fixed export
       // price would take its place, so it goes.
