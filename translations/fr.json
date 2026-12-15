@@ -156,6 +156,7 @@
   "phaseGrid": "réseau {power}",
   "inverterLoad": "Charge de l'onduleur",
   "inverterOf": "{power} sur {rated}",
+  "inverterToBattery": "vers la batterie",
   "batteryTemperature": "Température de la batterie",
   "batteryVoltage": "Tension de la batterie",
   "batteryCurrent": "Courant de la batterie",

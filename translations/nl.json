@@ -156,6 +156,7 @@
   "phaseGrid": "net {power}",
   "inverterLoad": "Omvormerbelasting",
   "inverterOf": "{power} van {rated}",
+  "inverterToBattery": "naar de batterij",
   "batteryTemperature": "Batterijtemperatuur",
   "batteryVoltage": "Batterijspanning",
   "batteryCurrent": "Batterijstroom",

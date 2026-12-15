@@ -704,7 +704,7 @@ function systemHtml(m) {
     <div class="sfc-phases" style="--n:${data.phases.length}">
       ${data.phases.map((p) => `
         <button class="sfc-phase ${p.main === "grid" && isNum(p.grid) ? (p.grid < -ACTIVE_W ? "export" : p.grid > ACTIVE_W ? "import" : "") : ""}" ${attr(p.entityId)}>
-          <small>${escapeHtml(p.main === "grid" ? `${p.name} · ${t.grid}` : p.name)}</small>
+          <small>${escapeHtml(p.main === "grid" ? `${p.name} · ${t.grid}` : p.custom ? p.name : `${p.name} · ${t.home}`)}</small>
           <strong>${escapeHtml(formatPower(p.main === "grid" ? p.grid : p.load, locale))}</strong>
           <i class="${isNum(p.fuseShare) && p.fuseShare >= 90 ? "high" : ""}" style="--p:${(() => { if (p.main === "grid" && isNum(p.fuseShare)) return p.fuseShare.toFixed(0); const v = p.main === "grid" ? Math.abs(p.grid ?? 0) : p.load; return isNum(v) ? ((v / data.phaseMax) * 100).toFixed(0) : 0; })()}%"></i>
           <span>${[
@@ -719,8 +719,9 @@ function systemHtml(m) {
     data.inverter && `
       <button class="sfc-meter inverter" ${attr(data.inverter.entityId)}>
         <small>${escapeHtml(t.inverterLoad)}</small>
-        <b>${escapeHtml(isNum(data.inverter.share) ? formatPercent(data.inverter.share, locale) : formatPower(data.inverter.power, locale))}</b>
-        ${isNum(data.inverter.share) ? `<i style="--p:${data.inverter.share.toFixed(0)}%"></i><span>${escapeHtml(fill(t.inverterOf, { power: formatPower(data.inverter.power, locale), rated: formatPower(data.inverter.rated, locale) }))}</span>` : ""}
+        <b>${escapeHtml(isNum(data.inverter.share) ? formatPercent(data.inverter.share, locale) : formatPower(Math.abs(data.inverter.power), locale))}</b>
+        ${isNum(data.inverter.share) ? `<i style="--p:${data.inverter.share.toFixed(0)}%"></i><span>${escapeHtml([fill(t.inverterOf, { power: formatPower(Math.abs(data.inverter.power), locale), rated: formatPower(data.inverter.rated, locale) }),
+          data.inverter.power < -ACTIVE_W && t.inverterToBattery].filter(Boolean).join(" · "))}</span>` : ""}
       </button>`,
     ...data.battery.map((r) => `
       <button class="sfc-meter battery ${r.kind === "temperature" && data.batteryWarn ? "warn" : ""}" ${attr(r.entityId)}>

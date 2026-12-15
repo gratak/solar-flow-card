@@ -1853,6 +1853,7 @@ function systemData(hass, resolved, config, baseline) {
   const phases = [1, 2, 3].map((n) => ({
     // phase_names: your own names, e.g. for three meters that are not phases.
     name: (Array.isArray(config.phase_names) && String(config.phase_names[n - 1] ?? "").trim()) || `L${n}`,
+    custom: Boolean(Array.isArray(config.phase_names) && String(config.phase_names[n - 1] ?? "").trim()),
     load: watts(`loadL${n}`),
     grid: isNum(watts(`gridL${n}`)) ? watts(`gridL${n}`) * gridSign : null,
     voltage: number(`voltL${n}`),
