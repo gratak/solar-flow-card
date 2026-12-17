@@ -156,6 +156,7 @@
   "phaseGrid": "sieć {power}",
   "inverterLoad": "Obciążenie falownika",
   "inverterOf": "{power} z {rated}",
+  "inverterToBattery": "do magazynu",
   "batteryTemperature": "Temperatura baterii",
   "batteryVoltage": "Napięcie baterii",
   "batteryCurrent": "Prąd baterii",

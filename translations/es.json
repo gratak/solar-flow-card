@@ -156,6 +156,7 @@
   "phaseGrid": "red {power}",
   "inverterLoad": "Carga del inversor",
   "inverterOf": "{power} de {rated}",
+  "inverterToBattery": "hacia la batería",
   "batteryTemperature": "Temperatura de la batería",
   "batteryVoltage": "Tensión de la batería",
   "batteryCurrent": "Corriente de la batería",

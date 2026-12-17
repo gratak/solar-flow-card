@@ -156,6 +156,7 @@
   "phaseGrid": "grid {power}",
   "inverterLoad": "Inverter load",
   "inverterOf": "{power} of {rated}",
+  "inverterToBattery": "into the battery",
   "batteryTemperature": "Battery temperature",
   "batteryVoltage": "Battery voltage",
   "batteryCurrent": "Battery current",

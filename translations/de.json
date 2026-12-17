@@ -156,6 +156,7 @@
   "phaseGrid": "Netz {power}",
   "inverterLoad": "Wechselrichter-Last",
   "inverterOf": "{power} von {rated}",
+  "inverterToBattery": "in den Speicher",
   "batteryTemperature": "Batterie\u00adtemperatur",
   "batteryVoltage": "Batterie\u00adspannung",
   "batteryCurrent": "Batterie\u00adstrom",

@@ -1,5 +1,10 @@
 # Changelog
 
+## 2.4.2
+
+- **Clearer phase tiles**: the big number on each phase tile is the home's use on that phase, and the tile now says so (`L1 · Home`), next to the grid on that phase below it. Tiles with your own `phase_names` keep just the name.
+- **Inverter load while charging from the grid**: the inverter's power is shown without the minus sign, followed by "into the battery" when the inverter is charging the battery (e.g. `10.0 kW of 10.0 kW · into the battery`).
+
 ## 2.4.1
 
 - **Works with [Energy Bill](https://github.com/gratak/ha-energy-bill)**: when the integration is installed and the card has no prices of its own, the card takes its *Current buy price* and *Current sell price* sensors. Costs, savings, the deposit and what each consumer cost then follow your tariff (G11, G12, G13…) hour by hour. Energy Bill's sell price already includes the 1.23 deposit multiplier, so the card no longer multiplies it again. The editor (Prices and billing) shows when they are in use, or offers a button to use them, and the quick start offers them as the prices. The Energy prices chart still takes the hours from an RCE sensor that lists them.

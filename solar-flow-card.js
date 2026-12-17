@@ -38,7 +38,7 @@
  * Built from src/*.js by scripts/build.mjs. Edit the sources, not this file.
  */
 (() => {
-const CARD_VERSION = "2.4.1";
+const CARD_VERSION = "2.4.2";
 // The card's type is custom:home-energy-hub since 2.0.0. The old name stays
 // registered so dashboards with custom:solar-flow-card keep working.
 const CARD_TAG = "home-energy-hub";
@@ -272,6 +272,7 @@ const TRANSLATIONS = {
     "phaseGrid": "grid {power}",
     "inverterLoad": "Inverter load",
     "inverterOf": "{power} of {rated}",
+    "inverterToBattery": "into the battery",
     "batteryTemperature": "Battery temperature",
     "batteryVoltage": "Battery voltage",
     "batteryCurrent": "Battery current",
@@ -1015,6 +1016,7 @@ const TRANSLATIONS = {
     "phaseGrid": "Netz {power}",
     "inverterLoad": "Wechselrichter-Last",
     "inverterOf": "{power} von {rated}",
+    "inverterToBattery": "in den Speicher",
     "batteryTemperature": "Batterie­temperatur",
     "batteryVoltage": "Batterie­spannung",
     "batteryCurrent": "Batterie­strom",
@@ -1758,6 +1760,7 @@ const TRANSLATIONS = {
     "phaseGrid": "red {power}",
     "inverterLoad": "Carga del inversor",
     "inverterOf": "{power} de {rated}",
+    "inverterToBattery": "hacia la batería",
     "batteryTemperature": "Temperatura de la batería",
     "batteryVoltage": "Tensión de la batería",
     "batteryCurrent": "Corriente de la batería",
@@ -2501,6 +2504,7 @@ const TRANSLATIONS = {
     "phaseGrid": "réseau {power}",
     "inverterLoad": "Charge de l'onduleur",
     "inverterOf": "{power} sur {rated}",
+    "inverterToBattery": "vers la batterie",
     "batteryTemperature": "Température de la batterie",
     "batteryVoltage": "Tension de la batterie",
     "batteryCurrent": "Courant de la batterie",
@@ -3244,6 +3248,7 @@ const TRANSLATIONS = {
     "phaseGrid": "rete {power}",
     "inverterLoad": "Carico dell'inverter",
     "inverterOf": "{power} su {rated}",
+    "inverterToBattery": "verso la batteria",
     "batteryTemperature": "Temperatura della batteria",
     "batteryVoltage": "Tensione della batteria",
     "batteryCurrent": "Corrente della batteria",
@@ -3987,6 +3992,7 @@ const TRANSLATIONS = {
     "phaseGrid": "net {power}",
     "inverterLoad": "Omvormerbelasting",
     "inverterOf": "{power} van {rated}",
+    "inverterToBattery": "naar de batterij",
     "batteryTemperature": "Batterijtemperatuur",
     "batteryVoltage": "Batterijspanning",
     "batteryCurrent": "Batterijstroom",
@@ -4730,6 +4736,7 @@ const TRANSLATIONS = {
     "phaseGrid": "sieć {power}",
     "inverterLoad": "Obciążenie falownika",
     "inverterOf": "{power} z {rated}",
+    "inverterToBattery": "do magazynu",
     "batteryTemperature": "Temperatura baterii",
     "batteryVoltage": "Napięcie baterii",
     "batteryCurrent": "Prąd baterii",
@@ -5473,6 +5480,7 @@ const TRANSLATIONS = {
     "phaseGrid": "rede {power}",
     "inverterLoad": "Carga do inversor",
     "inverterOf": "{power} de {rated}",
+    "inverterToBattery": "para a bateria",
     "batteryTemperature": "Temperatura da bateria",
     "batteryVoltage": "Tensão da bateria",
     "batteryCurrent": "Corrente da bateria",
@@ -8330,6 +8338,7 @@ function systemData(hass, resolved, config, baseline) {
   const phases = [1, 2, 3].map((n) => ({
     // phase_names: your own names, e.g. for three meters that are not phases.
     name: (Array.isArray(config.phase_names) && String(config.phase_names[n - 1] ?? "").trim()) || `L${n}`,
+    custom: Boolean(Array.isArray(config.phase_names) && String(config.phase_names[n - 1] ?? "").trim()),
     load: watts(`loadL${n}`),
     grid: isNum(watts(`gridL${n}`)) ? watts(`gridL${n}`) * gridSign : null,
     voltage: number(`voltL${n}`),
@@ -9631,7 +9640,7 @@ function systemHtml(m) {
     <div class="sfc-phases" style="--n:${data.phases.length}">
       ${data.phases.map((p) => `
         <button class="sfc-phase ${p.main === "grid" && isNum(p.grid) ? (p.grid < -ACTIVE_W ? "export" : p.grid > ACTIVE_W ? "import" : "") : ""}" ${attr(p.entityId)}>
-          <small>${escapeHtml(p.main === "grid" ? `${p.name} · ${t.grid}` : p.name)}</small>
+          <small>${escapeHtml(p.main === "grid" ? `${p.name} · ${t.grid}` : p.custom ? p.name : `${p.name} · ${t.home}`)}</small>
           <strong>${escapeHtml(formatPower(p.main === "grid" ? p.grid : p.load, locale))}</strong>
           <i class="${isNum(p.fuseShare) && p.fuseShare >= 90 ? "high" : ""}" style="--p:${(() => { if (p.main === "grid" && isNum(p.fuseShare)) return p.fuseShare.toFixed(0); const v = p.main === "grid" ? Math.abs(p.grid ?? 0) : p.load; return isNum(v) ? ((v / data.phaseMax) * 100).toFixed(0) : 0; })()}%"></i>
           <span>${[
@@ -9646,8 +9655,9 @@ function systemHtml(m) {
     data.inverter && `
       <button class="sfc-meter inverter" ${attr(data.inverter.entityId)}>
         <small>${escapeHtml(t.inverterLoad)}</small>
-        <b>${escapeHtml(isNum(data.inverter.share) ? formatPercent(data.inverter.share, locale) : formatPower(data.inverter.power, locale))}</b>
-        ${isNum(data.inverter.share) ? `<i style="--p:${data.inverter.share.toFixed(0)}%"></i><span>${escapeHtml(fill(t.inverterOf, { power: formatPower(data.inverter.power, locale), rated: formatPower(data.inverter.rated, locale) }))}</span>` : ""}
+        <b>${escapeHtml(isNum(data.inverter.share) ? formatPercent(data.inverter.share, locale) : formatPower(Math.abs(data.inverter.power), locale))}</b>
+        ${isNum(data.inverter.share) ? `<i style="--p:${data.inverter.share.toFixed(0)}%"></i><span>${escapeHtml([fill(t.inverterOf, { power: formatPower(Math.abs(data.inverter.power), locale), rated: formatPower(data.inverter.rated, locale) }),
+          data.inverter.power < -ACTIVE_W && t.inverterToBattery].filter(Boolean).join(" · "))}</span>` : ""}
       </button>`,
     ...data.battery.map((r) => `
       <button class="sfc-meter battery ${r.kind === "temperature" && data.batteryWarn ? "warn" : ""}" ${attr(r.entityId)}>
