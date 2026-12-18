@@ -1,5 +1,9 @@
 # Changelog
 
+## 2.4.3
+
+- **Savings with prices by period** ([#220](https://github.com/gratak/solar-flow-card/issues/220)): with `price_import_periods` and no price sensor, the savings, costs and payback showed "–", because the card asked Home Assistant for price statistics with an empty list of sensors, which it refuses. The card no longer asks for statistics it doesn't need, and works the hours out from the periods.
+
 ## 2.4.2
 
 - **Clearer phase tiles**: the big number on each phase tile is the home's use on that phase, and the tile now says so (`L1 · Home`), next to the grid on that phase below it. Tiles with your own `phase_names` keep just the name.

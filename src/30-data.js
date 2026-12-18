@@ -697,6 +697,9 @@ function currentPrice(states, setting) {
 // The mean price of each hour (or month) from the price sensors' long-term
 // statistics: { import: Map(start ms -> price per kWh), export: … }.
 async function loadPriceStats(hass, ids, start, period) {
+  // Prices by period or fixed have no statistics to load (#220): Home
+  // Assistant refuses a request without statistic ids.
+  if (!Object.keys(ids).length) return {};
   const response = await hass.callWS({
     type: "recorder/statistics_during_period",
     start_time: start.toISOString(),
