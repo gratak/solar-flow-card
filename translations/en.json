@@ -740,5 +740,10 @@
   "editorInvSolarPower": "Solar power",
   "editorInvSolarEnergy": "Solar energy",
   "editorInvPower": "Output power (optional)",
-  "editorInvRated": "Rated power (kW, optional)"
+  "editorInvRated": "Rated power (kW, optional)",
+  "editorDashboardUse": "Use the Energy dashboard's prices",
+  "editorDashboardPrices": "Prices from Home Assistant's Energy dashboard ({prices}), as it counts the costs. Prices set here replace them.",
+  "editorDashboardBuy": "buying {value}",
+  "editorDashboardSell": "selling {value}",
+  "editorDashboardFromCost": "from the costs in {entity}"
 }

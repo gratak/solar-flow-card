@@ -38,7 +38,7 @@
  * Built from src/*.js by scripts/build.mjs. Edit the sources, not this file.
  */
 (() => {
-const CARD_VERSION = "2.4.4";
+const CARD_VERSION = "2.5.0-beta.2";
 // The card's type is custom:home-energy-hub since 2.0.0. The old name stays
 // registered so dashboards with custom:solar-flow-card keep working.
 const CARD_TAG = "home-energy-hub";
@@ -856,7 +856,12 @@ const TRANSLATIONS = {
     "editorInvSolarPower": "Solar power",
     "editorInvSolarEnergy": "Solar energy",
     "editorInvPower": "Output power (optional)",
-    "editorInvRated": "Rated power (kW, optional)"
+    "editorInvRated": "Rated power (kW, optional)",
+    "editorDashboardUse": "Use the Energy dashboard's prices",
+    "editorDashboardPrices": "Prices from Home Assistant's Energy dashboard ({prices}), as it counts the costs. Prices set here replace them.",
+    "editorDashboardBuy": "buying {value}",
+    "editorDashboardSell": "selling {value}",
+    "editorDashboardFromCost": "from the costs in {entity}"
   },
   "de": {
     "languageName": "Deutsch",
@@ -1600,7 +1605,12 @@ const TRANSLATIONS = {
     "editorInvSolarPower": "PV-Leistung",
     "editorInvSolarEnergy": "PV-Energie",
     "editorInvPower": "Ausgangsleistung (optional)",
-    "editorInvRated": "Nennleistung (kW, optional)"
+    "editorInvRated": "Nennleistung (kW, optional)",
+    "editorDashboardUse": "Preise aus dem Energie-Dashboard verwenden",
+    "editorDashboardPrices": "Preise aus dem Energie-Dashboard von Home Assistant ({prices}), wie es die Kosten berechnet. Hier eingetragene Preise ersetzen sie.",
+    "editorDashboardBuy": "Bezug {value}",
+    "editorDashboardSell": "Einspeisung {value}",
+    "editorDashboardFromCost": "aus den Kosten in {entity}"
   },
   "es": {
     "languageName": "Español",
@@ -2344,7 +2354,12 @@ const TRANSLATIONS = {
     "editorInvSolarPower": "Potencia solar",
     "editorInvSolarEnergy": "Energía solar",
     "editorInvPower": "Potencia de salida (opcional)",
-    "editorInvRated": "Potencia nominal (kW, opcional)"
+    "editorInvRated": "Potencia nominal (kW, opcional)",
+    "editorDashboardUse": "Usar los precios del panel de Energía",
+    "editorDashboardPrices": "Precios del panel de Energía de Home Assistant ({prices}), tal como calcula los costes. Los precios que pongas aquí los sustituyen.",
+    "editorDashboardBuy": "compra {value}",
+    "editorDashboardSell": "venta {value}",
+    "editorDashboardFromCost": "a partir de los costes de {entity}"
   },
   "fr": {
     "languageName": "Français",
@@ -3088,7 +3103,12 @@ const TRANSLATIONS = {
     "editorInvSolarPower": "Puissance solaire",
     "editorInvSolarEnergy": "Énergie solaire",
     "editorInvPower": "Puissance de sortie (optionnel)",
-    "editorInvRated": "Puissance nominale (kW, optionnel)"
+    "editorInvRated": "Puissance nominale (kW, optionnel)",
+    "editorDashboardUse": "Utiliser les prix du tableau Énergie",
+    "editorDashboardPrices": "Prix du tableau de bord Énergie de Home Assistant ({prices}), comme il calcule les coûts. Les prix saisis ici les remplacent.",
+    "editorDashboardBuy": "achat {value}",
+    "editorDashboardSell": "vente {value}",
+    "editorDashboardFromCost": "à partir des coûts de {entity}"
   },
   "it": {
     "languageName": "Italiano",
@@ -3832,7 +3852,12 @@ const TRANSLATIONS = {
     "editorInvSolarPower": "Potenza solare",
     "editorInvSolarEnergy": "Energia solare",
     "editorInvPower": "Potenza in uscita (facoltativa)",
-    "editorInvRated": "Potenza nominale (kW, facoltativa)"
+    "editorInvRated": "Potenza nominale (kW, facoltativa)",
+    "editorDashboardUse": "Usa i prezzi della dashboard Energia",
+    "editorDashboardPrices": "Prezzi dalla dashboard Energia di Home Assistant ({prices}), come calcola i costi. I prezzi impostati qui li sostituiscono.",
+    "editorDashboardBuy": "acquisto {value}",
+    "editorDashboardSell": "vendita {value}",
+    "editorDashboardFromCost": "dai costi in {entity}"
   },
   "nl": {
     "languageName": "Nederlands",
@@ -4576,7 +4601,12 @@ const TRANSLATIONS = {
     "editorInvSolarPower": "Zonnevermogen",
     "editorInvSolarEnergy": "Zonne-energie",
     "editorInvPower": "Uitgangsvermogen (optioneel)",
-    "editorInvRated": "Nominaal vermogen (kW, optioneel)"
+    "editorInvRated": "Nominaal vermogen (kW, optioneel)",
+    "editorDashboardUse": "Prijzen uit het energiedashboard gebruiken",
+    "editorDashboardPrices": "Prijzen uit het energiedashboard van Home Assistant ({prices}), zoals het de kosten berekent. Prijzen die je hier invult vervangen ze.",
+    "editorDashboardBuy": "inkoop {value}",
+    "editorDashboardSell": "verkoop {value}",
+    "editorDashboardFromCost": "uit de kosten in {entity}"
   },
   "pl": {
     "languageName": "Polski",
@@ -5320,7 +5350,12 @@ const TRANSLATIONS = {
     "editorInvSolarPower": "Moc PV",
     "editorInvSolarEnergy": "Energia z PV",
     "editorInvPower": "Moc wyjściowa (opcjonalnie)",
-    "editorInvRated": "Moc znamionowa (kW, opcjonalnie)"
+    "editorInvRated": "Moc znamionowa (kW, opcjonalnie)",
+    "editorDashboardUse": "Użyj cen z panelu Energia",
+    "editorDashboardPrices": "Ceny z panelu Energia w Home Assistancie ({prices}), tak jak liczy on koszty. Ceny wpisane tutaj je zastępują.",
+    "editorDashboardBuy": "zakup {value}",
+    "editorDashboardSell": "sprzedaż {value}",
+    "editorDashboardFromCost": "z kosztów w {entity}"
   },
   "pt": {
     "languageName": "Português",
@@ -6064,7 +6099,12 @@ const TRANSLATIONS = {
     "editorInvSolarPower": "Potência solar",
     "editorInvSolarEnergy": "Energia solar",
     "editorInvPower": "Potência de saída (opcional)",
-    "editorInvRated": "Potência nominal (kW, opcional)"
+    "editorInvRated": "Potência nominal (kW, opcional)",
+    "editorDashboardUse": "Usar os preços do painel de Energia",
+    "editorDashboardPrices": "Preços do painel de Energia do Home Assistant ({prices}), tal como calcula os custos. Os preços definidos aqui substituem-nos.",
+    "editorDashboardBuy": "compra {value}",
+    "editorDashboardSell": "venda {value}",
+    "editorDashboardFromCost": "a partir dos custos em {entity}"
   }
 };
 
@@ -7183,24 +7223,39 @@ function currentPrice(states, setting) {
 // statistics: { import: Map(start ms -> price per kWh), export: … }. A sensor
 // with `state_class: measurement` keeps the mean; one with `total` (e.g.
 // Energi Data Service) keeps only the state at the end of each period, which
-// is the hour's price for hourly prices (#223).
+// is the hour's price for hourly prices (#223). A cost statistic from the
+// Energy dashboard gives the hour's cost divided by its energy.
 async function loadPriceStats(hass, ids, start, period) {
   // Prices by period or fixed have no statistics to load (#220): Home
   // Assistant refuses a request without statistic ids.
   if (!Object.keys(ids).length) return {};
+  const wanted = Object.values(ids).flatMap((id) => (typeof id === "string" ? [id] : [id.cost, id.energy]));
   const response = await hass.callWS({
     type: "recorder/statistics_during_period",
     start_time: start.toISOString(),
     end_time: new Date().toISOString(),
-    statistic_ids: [...new Set(Object.values(ids))],
+    statistic_ids: [...new Set(wanted)],
     period,
-    types: ["mean", "state"],
+    types: ["mean", "state", "change"],
+    units: { energy: "kWh" },
   });
   const out = {};
-  for (const [name, entityId] of Object.entries(ids)) {
-    const scale = priceScale(hass.states?.[entityId]);
+  for (const [name, id] of Object.entries(ids)) {
+    if (typeof id !== "string") {
+      const energy = new Map((response?.[id.energy] || []).map((row) => [statStart(row.start), Number.parseFloat(row.change)]));
+      const map = new Map();
+      for (const row of response?.[id.cost] || []) {
+        const kwh = energy.get(statStart(row.start));
+        const cost = Number.parseFloat(row.change);
+        // Hours with almost no energy give no reliable price.
+        if (Number.isFinite(cost) && kwh > 0.05) map.set(statStart(row.start), cost / kwh);
+      }
+      out[name] = map;
+      continue;
+    }
+    const scale = priceScale(hass.states?.[id]);
     const value = (row) => (Number.isFinite(Number.parseFloat(row.mean)) ? Number(row.mean) : Number.isFinite(Number.parseFloat(row.state)) ? Number(row.state) : null);
-    out[name] = new Map((response?.[entityId] || []).filter((row) => value(row) !== null).map((row) => [statStart(row.start), value(row) * scale]));
+    out[name] = new Map((response?.[id] || []).filter((row) => value(row) !== null).map((row) => [statStart(row.start), value(row) * scale]));
   }
   return out;
 }
@@ -7285,6 +7340,38 @@ function energyBillPrices(hass) {
   return found.buy || found.sell ? found : null;
 }
 
+// The Energy dashboard's grid prices (#223): what Home Assistant counts the
+// costs with, used when the card has no prices of its own. Each direction
+// takes the first price set there: a price sensor, a fixed price, or else
+// the cost (compensation) statistic divided by the energy, hour by hour.
+function energyDashboardPrices(prefs, hass) {
+  const states = hass?.states || {};
+  const out = {};
+  for (const source of Array.isArray(prefs?.energy_sources) ? prefs.energy_sources : []) {
+    if (source?.type !== "grid") continue;
+    const sides = { import: [source.flow_from, "stat_energy_from", "stat_cost"], export: [source.flow_to, "stat_energy_to", "stat_compensation"] };
+    for (const [kind, [flows, energyKey, costKey]] of Object.entries(sides)) {
+      const list = Array.isArray(flows) ? flows : typeof source[energyKey] === "string" ? [source] : [];
+      for (const flow of list) {
+        if (out[kind]) break;
+        const fixed = flow?.number_energy_price;
+        if (typeof flow?.entity_energy_price === "string" && states[flow.entity_energy_price]) out[kind] = { entity: flow.entity_energy_price };
+        else if (fixed !== null && fixed !== undefined && fixed !== "" && Number.isFinite(Number(fixed))) out[kind] = { value: Number(fixed) };
+        else if (typeof flow?.[costKey] === "string" && typeof flow?.[energyKey] === "string") out[kind] = { cost: flow[costKey], energy: flow[energyKey] };
+      }
+    }
+  }
+  return out.import || out.export ? out : null;
+}
+
+// What a price setting reads from the statistics: a price sensor, or a cost
+// statistic with its energy.
+function priceStatSource(setting) {
+  if (setting?.entity) return setting.entity;
+  if (setting?.cost) return { cost: setting.cost, energy: setting.energy };
+  return null;
+}
+
 function meteringRatio(config) {
   const ratio = Number.parseFloat(config.metering_ratio);
   if (ratio > 0 && ratio <= 1) return ratio;
@@ -7294,8 +7381,13 @@ function meteringRatio(config) {
 function effectivePrices(hass, config) {
   const prices = { import: priceSetting(config.price_import), export: priceSetting(config.price_export), ratio: null, detected: null, factor: 1 };
   // Energy Bill's prices when the card has none of its own.
-  const bill = config.price_import === undefined && config.price_import_periods === undefined && config.price_export === undefined ? energyBillPrices(hass) : null;
+  const own = config.price_import !== undefined || config.price_import_periods !== undefined || config.price_export !== undefined;
+  const bill = own ? null : energyBillPrices(hass);
   if (bill?.buy) prices.import = { entity: bill.buy };
+  // Else the Energy dashboard's prices (`energy_prices: false` turns that off).
+  const dashboard = own || bill || config.energy_prices === false ? null : energyDashboardPrices(typeof SHARED_CACHE === "undefined" ? null : SHARED_CACHE.get("energy-prefs")?.data, hass);
+  if (dashboard?.import) prices.import = dashboard.import;
+  prices.dashboard = dashboard;
   // Purchase prices by period, around a fixed price for the rest of the time.
   const periods = pricePeriods(config);
   if (periods && !prices.import?.entity) prices.import = { schedule: periods, value: prices.import?.value ?? 0, holidays: config.holidays_as_weekend === true };
@@ -7312,6 +7404,7 @@ function effectivePrices(hass, config) {
     prices.factor = factor > 0 ? factor : 1.23;
   }
   if (bill?.sell && config.settlement !== "net_metering") prices.export = { entity: bill.sell };
+  if (dashboard?.export && config.settlement !== "net_metering") prices.export = dashboard.export;
   if (config.settlement === "net_billing" && !prices.export) {
     prices.detected = detectRcePrice(hass);
     if (prices.detected) prices.export = { entity: prices.detected };
@@ -14315,17 +14408,18 @@ class SolarFlowCard extends HTMLElement {
     const config = this._config;
     const prices = effectivePrices(this._hass, config);
     // Net-metering: a kWh sent back is worth `ratio` of a kWh bought.
-    if (prices.ratio && prices.import) prices.export = prices.import.entity || prices.import.schedule ? { entity: prices.import.entity, ratio: prices.ratio } : { value: prices.import.value * prices.ratio };
+    if (prices.ratio && prices.import) prices.export = prices.import.entity || prices.import.schedule || prices.import.cost ? { entity: prices.import.entity, ratio: prices.ratio } : { value: prices.import.value * prices.ratio };
     // Only an export price: the value of the energy sold.
     const kind = prices.import ? "savings" : "exportValue";
     if (!prices.import && !prices.export) return undefined;
     // Prices that change over time: from a sensor, or by period.
-    const changing = (setting) => Boolean(setting?.entity || setting?.schedule);
+    const changing = (setting) => Boolean(setting?.entity || setting?.schedule || setting?.cost);
     if (!changing(prices.import) && !changing(prices.export)) {
       const totals = energy.totals || {};
       if (!prices.import) return isNum(totals.gridExport) ? { kind, value: totals.gridExport * prices.export.value * prices.factor } : undefined;
-      // Fixed prices as given: the summary works them out from the totals.
-      if (!config.settlement) return undefined;
+      // Fixed prices as given: the summary works them out from the totals
+      // (the Energy dashboard's are not in the config, so they are here).
+      if (!config.settlement && !prices.dashboard) return undefined;
       if (!isNum(totals.load) || !isNum(totals.gridImport)) return undefined;
       const billedImport = net ? net.gridImport : totals.gridImport;
       const billedExport = net ? net.gridExport : totals.gridExport || 0;
@@ -14338,7 +14432,7 @@ class SolarFlowCard extends HTMLElement {
     if (!sources) return undefined;
     const states = this._hass.states;
     const now = { import: currentPrice(states, prices.import), export: prices.export?.ratio ? null : currentPrice(states, prices.export) ?? 0 };
-    const ids = Object.fromEntries(["import", "export"].filter((name) => prices[name]?.entity && !prices[name].ratio).map((name) => [name, prices[name].entity]));
+    const ids = Object.fromEntries(["import", "export"].filter((name) => priceStatSource(prices[name]) && !prices[name].ratio).map((name) => [name, priceStatSource(prices[name])]));
     let rows;
     let start;
     let statPeriod = "hour";
@@ -14346,7 +14440,7 @@ class SolarFlowCard extends HTMLElement {
     // Prices by period need the hours, also for the year and all time.
     // So do price sensors without a mean (`state_class: total`, #223): their
     // monthly statistics hold only the price at the month's end.
-    const noMean = Object.values(ids).some((id) => states[id]?.attributes?.state_class && states[id].attributes.state_class !== "measurement");
+    const noMean = Object.values(ids).some((id) => typeof id === "string" && states[id]?.attributes?.state_class && states[id].attributes.state_class !== "measurement");
     if (MONTHLY_PERIODS.includes(period) && !since && (prices.import?.schedule || noMean)) {
       if (!energy.buckets) return { kind, value: null };
       const first = energy.buckets.find((b) => ENERGY_ORDER.some((name) => isNum(b[name]) && b[name] > 0));
@@ -14364,7 +14458,7 @@ class SolarFlowCard extends HTMLElement {
       // Prices by the quarter or half hour (#187): Home Assistant keeps
       // 5-minute statistics for about ten days, so within them each 5 minutes'
       // energy counts at its own price.
-      const fine = Object.values(ids).some((id) => priceStep(priceItems(states[id])) < 60) && start.getTime() >= Date.now() - FINE_STATS_DAYS * 86400000;
+      const fine = Object.values(ids).some((id) => typeof id === "string" && priceStep(priceItems(states[id])) < 60) && start.getTime() >= Date.now() - FINE_STATS_DAYS * 86400000;
       if (fine) statPeriod = "5minute";
       const hourly = this._fetch(`hourly-energy|${sources}|${start.getTime()}|${statPeriod}`, since ? 60 * 60000 : fine ? 5 * 60000 : 15 * 60000,
         () => loadHourlyEnergy(this._hass, resolved.energy, start, statPeriod));
@@ -14384,6 +14478,8 @@ class SolarFlowCard extends HTMLElement {
       if (!setting) return 0;
       if (setting.ratio) return setting.ratio * basePrice("import", at);
       if (setting.schedule) return periodPrice(setting, at === null ? Date.now() : at);
+      // From the costs: the hour's own, or the latest known for this hour.
+      if (setting.cost) return statPrice(stats.data[kind], at ?? Date.now()) ?? 0;
       if (!setting.entity) return setting.value;
       const mean = at === null ? undefined : statPrice(stats.data[kind], at);
       return mean === undefined ? now[kind] ?? 0 : adjustPrice(setting, mean);
@@ -14407,11 +14503,11 @@ class SolarFlowCard extends HTMLElement {
   // fixed. null without a purchase price, { loading } while the prices load.
   _hourPricer(start) {
     const prices = effectivePrices(this._hass, this._config);
-    if (prices.ratio && prices.import) prices.export = prices.import.entity || prices.import.schedule ? { entity: prices.import.entity, ratio: prices.ratio } : { value: prices.import.value * prices.ratio };
+    if (prices.ratio && prices.import) prices.export = prices.import.entity || prices.import.schedule || prices.import.cost ? { entity: prices.import.entity, ratio: prices.ratio } : { value: prices.import.value * prices.ratio };
     if (!prices.import) return null;
     const states = this._hass.states;
     const now = { import: currentPrice(states, prices.import), export: prices.export?.ratio ? null : currentPrice(states, prices.export) ?? 0 };
-    const ids = Object.fromEntries(["import", "export"].filter((name) => prices[name]?.entity && !prices[name].ratio).map((name) => [name, prices[name].entity]));
+    const ids = Object.fromEntries(["import", "export"].filter((name) => priceStatSource(prices[name]) && !prices[name].ratio).map((name) => [name, priceStatSource(prices[name])]));
     let stats = { data: {} };
     if (Object.keys(ids).length) {
       if (typeof this._hass.callWS !== "function") return null;
@@ -14423,6 +14519,7 @@ class SolarFlowCard extends HTMLElement {
       if (!setting) return 0;
       if (setting.ratio) return setting.ratio * base("import", at);
       if (setting.schedule) return periodPrice(setting, at ?? Date.now());
+      if (setting.cost) return statPrice(stats.data[kind], at ?? Date.now()) ?? 0;
       if (!setting.entity) return setting.value;
       const mean = at === null ? undefined : statPrice(stats.data[kind], at);
       return mean === undefined ? now[kind] ?? 0 : adjustPrice(setting, mean);
@@ -14808,7 +14905,7 @@ class SolarFlowCard extends HTMLElement {
     // charged when it is cheap and used when it is dear counts as it does on
     // the bill. Months would hide that.
     const prices = effectivePrices(this._hass, this._config);
-    const hourly = Boolean(first && (prices.import?.entity || prices.import?.schedule || prices.export?.entity || prices.ratio));
+    const hourly = Boolean(first && (prices.import?.entity || prices.import?.schedule || prices.import?.cost || prices.export?.entity || prices.export?.cost || prices.ratio));
     let money = this._savings(resolved, "all", all, null, hourly ? startOfDay(first.start) : null);
     if (money === undefined) {
       // Fixed prices: from the totals, as in the summary.
@@ -16587,6 +16684,22 @@ class SolarFlowCardEditor extends HTMLElement {
       </details>`;
   }
 
+  // The Energy dashboard's prices (#223), used while the card has none of
+  // its own and no Energy Bill; `energy_prices: false` turns them off.
+  _dashboardPricesHtml(t, bill) {
+    const c = this._config;
+    if (bill || c.price_import !== undefined || c.price_import_periods !== undefined || c.price_export !== undefined) return "";
+    const found = energyDashboardPrices(SHARED_CACHE.get("energy-prefs")?.data, this._hass);
+    if (!found) return "";
+    const describe = (setting) => (setting.entity ? fieldValue(this._hass.states[setting.entity], "any", t.locale) || setting.entity
+      : setting.cost ? fill(t.editorDashboardFromCost, { entity: setting.cost }) : `${formatNumber(setting.value, t.locale, 2)} ${c.currency ?? t.currency}/kWh`);
+    const list = [found.import && fill(t.editorDashboardBuy, { value: describe(found.import) }), found.export && fill(t.editorDashboardSell, { value: describe(found.export) })].filter(Boolean).join(", ");
+    const on = c.energy_prices !== false;
+    return `
+      <div class="switch"><label for="energy-prices">${escapeHtml(t.editorDashboardUse)}</label><input id="energy-prices" type="checkbox" ${on ? "checked" : ""} /></div>
+      <p class="${on ? "note" : "hint"}">${escapeHtml(fill(t.editorDashboardPrices, { prices: list }))}</p>`;
+  }
+
   _pricesHtml(t) {
     const mode = this._config.settlement || "";
     const sensor = (key) => priceSetting(this._config[key])?.entity || "";
@@ -16598,6 +16711,9 @@ class SolarFlowCardEditor extends HTMLElement {
     const billInUse = Boolean(bill) && (billAuto || (sensor("price_import") === bill.buy && (!bill.sell || sensor("price_export") === bill.sell)));
     const billPrices = bill ? [bill.buy && fill(t.editorEnergyBillBuy, { value: fieldValue(this._hass.states[bill.buy], "any", t.locale) }), bill.sell && fill(t.editorEnergyBillSell, { value: fieldValue(this._hass.states[bill.sell], "any", t.locale) })].filter(Boolean).join(", ") : "";
     const detected = mode === "net_billing" && !priceSetting(this._config.price_export) ? (billAuto && bill.sell) || detectRcePrice(this._hass) : null;
+    // The Energy dashboard's purchase price, while in use.
+    const dashImport = !bill && this._config.energy_prices !== false && this._config.price_import === undefined && this._config.price_import_periods === undefined && this._config.price_export === undefined
+      && Boolean(energyDashboardPrices(SHARED_CACHE.get("energy-prefs")?.data, this._hass)?.import);
     // What a tariff adds to a market price sensor: per kWh, then a multiplier (VAT).
     const surcharge = `
       <div class="grid">${this._numbers(t, [["price_import_add", "editorPriceImportAdd", "0.0001"], ["price_import_multiplier", "editorPriceImportMultiplier", "0.01"]])}</div>
@@ -16619,6 +16735,7 @@ class SolarFlowCardEditor extends HTMLElement {
           <p class="note">${escapeHtml(fill(t.editorEnergyBillFound, { prices: billPrices }))}</p>
           <button type="button" class="link" data-use-energy-bill>${escapeHtml(t.editorEnergyBillUse)}</button>
         </div>` : ""}
+      ${this._dashboardPricesHtml(t, bill)}
       <div class="grid">
         ${number("price_import", "editorPriceImport")}
         ${mode === "" ? number("price_export", "editorPriceExport") : ""}
@@ -16642,7 +16759,7 @@ class SolarFlowCardEditor extends HTMLElement {
       </label>
       <p class="hint">${escapeHtml(t.editorConsumerCostHint)}</p>
       ${this._billingHtml(t)}
-      ${!billAuto && mode !== "net_metering" && !priceSetting(this._config.price_import) && (mode === "net_billing" || priceSetting(this._config.price_export)) ? `<p class="warn">${escapeHtml(t.editorNoImportPrice)}</p>` : ""}
+      ${!billAuto && !dashImport && mode !== "net_metering" && !priceSetting(this._config.price_import) && (mode === "net_billing" || priceSetting(this._config.price_export)) ? `<p class="warn">${escapeHtml(t.editorNoImportPrice)}</p>` : ""}
       ${mode === "net_billing" ? `
         ${this._picker("price_export", t.editorRcePrice, sensor("price_export"), "sensor", { kind: "price", auto: detected ? { entityId: detected, stateObj: this._hass.states[detected] } : null })}
         ${!detected && !sensor("price_export") ? `<p class="warn">${escapeHtml(t.editorRceMissing)}</p>` : ""}` : ""}
@@ -17190,6 +17307,10 @@ class SolarFlowCardEditor extends HTMLElement {
       this._setIn("pv_forecast", input.dataset.pvf, e.target.checked ? undefined : false);
       this._render();
     }));
+    root.getElementById("energy-prices")?.addEventListener("change", (e) => {
+      this._set("energy_prices", e.target.checked ? undefined : false);
+      this._render();
+    });
     root.getElementById("vs-on")?.addEventListener("change", (e) => {
       this._set("virtual_storage", e.target.checked ? true : undefined);
       this._render();

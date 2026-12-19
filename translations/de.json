@@ -740,5 +740,10 @@
   "editorInvSolarPower": "PV-Leistung",
   "editorInvSolarEnergy": "PV-Energie",
   "editorInvPower": "Ausgangsleistung (optional)",
-  "editorInvRated": "Nennleistung (kW, optional)"
+  "editorInvRated": "Nennleistung (kW, optional)",
+  "editorDashboardUse": "Preise aus dem Energie-Dashboard verwenden",
+  "editorDashboardPrices": "Preise aus dem Energie-Dashboard von Home Assistant ({prices}), wie es die Kosten berechnet. Hier eingetragene Preise ersetzen sie.",
+  "editorDashboardBuy": "Bezug {value}",
+  "editorDashboardSell": "Einspeisung {value}",
+  "editorDashboardFromCost": "aus den Kosten in {entity}"
 }

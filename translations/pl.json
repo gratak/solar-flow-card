@@ -740,5 +740,10 @@
   "editorInvSolarPower": "Moc PV",
   "editorInvSolarEnergy": "Energia z PV",
   "editorInvPower": "Moc wyjściowa (opcjonalnie)",
-  "editorInvRated": "Moc znamionowa (kW, opcjonalnie)"
+  "editorInvRated": "Moc znamionowa (kW, opcjonalnie)",
+  "editorDashboardUse": "Użyj cen z panelu Energia",
+  "editorDashboardPrices": "Ceny z panelu Energia w Home Assistancie ({prices}), tak jak liczy on koszty. Ceny wpisane tutaj je zastępują.",
+  "editorDashboardBuy": "zakup {value}",
+  "editorDashboardSell": "sprzedaż {value}",
+  "editorDashboardFromCost": "z kosztów w {entity}"
 }

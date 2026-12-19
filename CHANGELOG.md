@@ -1,5 +1,9 @@
 # Changelog
 
+## 2.5.0-beta.2
+
+- **Prices from the Energy dashboard** ([#223](https://github.com/gratak/solar-flow-card/issues/223)): without prices of its own (and without Energy Bill), the card takes the grid prices set in Home Assistant's Energy dashboard: its price sensor, its fixed price, or the cost and compensation statistics divided by the energy, hour by hour. Savings, costs, the value of the energy sold, the payback and what each consumer cost then match the dashboard. The editor (Prices and billing) shows them, and `energy_prices: false` turns them off.
+
 ## 2.4.4
 
 - **Price sensors without a mean** ([#223](https://github.com/gratak/solar-flow-card/issues/223)): sensors with `state_class: total`, such as Energi Data Service's, keep no mean in the statistics, only the state. The card read only the mean, found no prices and priced the whole history at the current price, so the savings, the value of the energy sold and the payback moved with today's price. The card now also reads the state, works the year and all time out hour by hour for such sensors, and fills an hour with no price from the nearest known one instead of the current price.
