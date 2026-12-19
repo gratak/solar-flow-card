@@ -327,7 +327,10 @@ class SolarFlowCard extends HTMLElement {
     let statPeriod = "hour";
     const ended = period === "today" && !offset ? null : statsSpec(period, offset, this._config).end || null;
     // Prices by period need the hours, also for the year and all time.
-    if (MONTHLY_PERIODS.includes(period) && !since && prices.import?.schedule) {
+    // So do price sensors without a mean (`state_class: total`, #223): their
+    // monthly statistics hold only the price at the month's end.
+    const noMean = Object.values(ids).some((id) => states[id]?.attributes?.state_class && states[id].attributes.state_class !== "measurement");
+    if (MONTHLY_PERIODS.includes(period) && !since && (prices.import?.schedule || noMean)) {
       if (!energy.buckets) return { kind, value: null };
       const first = energy.buckets.find((b) => ENERGY_ORDER.some((name) => isNum(b[name]) && b[name] > 0));
       if (!first) return { kind, value: 0, cost: 0, sold: 0 };
@@ -365,7 +368,7 @@ class SolarFlowCard extends HTMLElement {
       if (setting.ratio) return setting.ratio * basePrice("import", at);
       if (setting.schedule) return periodPrice(setting, at === null ? Date.now() : at);
       if (!setting.entity) return setting.value;
-      const mean = at === null ? undefined : stats.data[kind]?.get(at);
+      const mean = at === null ? undefined : statPrice(stats.data[kind], at);
       return mean === undefined ? now[kind] ?? 0 : adjustPrice(setting, mean);
     };
     // What the hourly statistics do not cover yet (the current hour).
@@ -404,7 +407,7 @@ class SolarFlowCard extends HTMLElement {
       if (setting.ratio) return setting.ratio * base("import", at);
       if (setting.schedule) return periodPrice(setting, at ?? Date.now());
       if (!setting.entity) return setting.value;
-      const mean = at === null ? undefined : stats.data[kind]?.get(at);
+      const mean = at === null ? undefined : statPrice(stats.data[kind], at);
       return mean === undefined ? now[kind] ?? 0 : adjustPrice(setting, mean);
     };
     return { price: (kind, at) => (kind === "export" ? prices.factor : 1) * base(kind, at) };

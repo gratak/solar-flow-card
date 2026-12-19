@@ -694,8 +694,11 @@ function currentPrice(states, setting) {
   return value === null ? null : adjustPrice(setting, value * priceScale(stateObj));
 }
 
-// The mean price of each hour (or month) from the price sensors' long-term
-// statistics: { import: Map(start ms -> price per kWh), export: … }.
+// The price of each hour (or month) from the price sensors' long-term
+// statistics: { import: Map(start ms -> price per kWh), export: … }. A sensor
+// with `state_class: measurement` keeps the mean; one with `total` (e.g.
+// Energi Data Service) keeps only the state at the end of each period, which
+// is the hour's price for hourly prices (#223).
 async function loadPriceStats(hass, ids, start, period) {
   // Prices by period or fixed have no statistics to load (#220): Home
   // Assistant refuses a request without statistic ids.
@@ -706,14 +709,35 @@ async function loadPriceStats(hass, ids, start, period) {
     end_time: new Date().toISOString(),
     statistic_ids: [...new Set(Object.values(ids))],
     period,
-    types: ["mean"],
+    types: ["mean", "state"],
   });
   const out = {};
   for (const [name, entityId] of Object.entries(ids)) {
     const scale = priceScale(hass.states?.[entityId]);
-    out[name] = new Map((response?.[entityId] || []).filter((row) => Number.isFinite(Number(row.mean))).map((row) => [statStart(row.start), Number(row.mean) * scale]));
+    const value = (row) => (Number.isFinite(Number.parseFloat(row.mean)) ? Number(row.mean) : Number.isFinite(Number.parseFloat(row.state)) ? Number(row.state) : null);
+    out[name] = new Map((response?.[entityId] || []).filter((row) => value(row) !== null).map((row) => [statStart(row.start), value(row) * scale]));
   }
   return out;
+}
+
+// The price of the hour starting at `at` from loaded statistics: its own, or
+// else the nearest known one before it (or after it, before the first), so
+// past hours never take the current price (#223). undefined without any.
+function statPrice(map, at) {
+  if (!map?.size) return undefined;
+  const own = map.get(at);
+  if (own !== undefined) return own;
+  if (!map.sorted) map.sorted = [...map.keys()].sort((a, b) => a - b);
+  const keys = map.sorted;
+  let lo = 0;
+  let hi = keys.length - 1;
+  if (at < keys[0]) return map.get(keys[0]);
+  while (lo < hi) {
+    const mid = (lo + hi + 1) >> 1;
+    if (keys[mid] <= at) lo = mid;
+    else hi = mid - 1;
+  }
+  return map.get(keys[lo]);
 }
 
 // Savings with prices that change by the hour: for every hour, its energy at

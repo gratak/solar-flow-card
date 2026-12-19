@@ -1,5 +1,9 @@
 # Changelog
 
+## 2.4.4
+
+- **Price sensors without a mean** ([#223](https://github.com/gratak/solar-flow-card/issues/223)): sensors with `state_class: total`, such as Energi Data Service's, keep no mean in the statistics, only the state. The card read only the mean, found no prices and priced the whole history at the current price, so the savings, the value of the energy sold and the payback moved with today's price. The card now also reads the state, works the year and all time out hour by hour for such sensors, and fills an hour with no price from the nearest known one instead of the current price.
+
 ## 2.4.3
 
 - **Savings with prices by period** ([#220](https://github.com/gratak/solar-flow-card/issues/220)): with `price_import_periods` and no price sensor, the savings, costs and payback showed "–", because the card asked Home Assistant for price statistics with an empty list of sensors, which it refuses. The card no longer asks for statistics it doesn't need, and works the hours out from the periods.

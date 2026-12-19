@@ -38,7 +38,7 @@
  * Built from src/*.js by scripts/build.mjs. Edit the sources, not this file.
  */
 (() => {
-const CARD_VERSION = "2.4.3";
+const CARD_VERSION = "2.4.4";
 // The card's type is custom:home-energy-hub since 2.0.0. The old name stays
 // registered so dashboards with custom:solar-flow-card keep working.
 const CARD_TAG = "home-energy-hub";
@@ -7179,8 +7179,11 @@ function currentPrice(states, setting) {
   return value === null ? null : adjustPrice(setting, value * priceScale(stateObj));
 }
 
-// The mean price of each hour (or month) from the price sensors' long-term
-// statistics: { import: Map(start ms -> price per kWh), export: … }.
+// The price of each hour (or month) from the price sensors' long-term
+// statistics: { import: Map(start ms -> price per kWh), export: … }. A sensor
+// with `state_class: measurement` keeps the mean; one with `total` (e.g.
+// Energi Data Service) keeps only the state at the end of each period, which
+// is the hour's price for hourly prices (#223).
 async function loadPriceStats(hass, ids, start, period) {
   // Prices by period or fixed have no statistics to load (#220): Home
   // Assistant refuses a request without statistic ids.
@@ -7191,14 +7194,35 @@ async function loadPriceStats(hass, ids, start, period) {
     end_time: new Date().toISOString(),
     statistic_ids: [...new Set(Object.values(ids))],
     period,
-    types: ["mean"],
+    types: ["mean", "state"],
   });
   const out = {};
   for (const [name, entityId] of Object.entries(ids)) {
     const scale = priceScale(hass.states?.[entityId]);
-    out[name] = new Map((response?.[entityId] || []).filter((row) => Number.isFinite(Number(row.mean))).map((row) => [statStart(row.start), Number(row.mean) * scale]));
+    const value = (row) => (Number.isFinite(Number.parseFloat(row.mean)) ? Number(row.mean) : Number.isFinite(Number.parseFloat(row.state)) ? Number(row.state) : null);
+    out[name] = new Map((response?.[entityId] || []).filter((row) => value(row) !== null).map((row) => [statStart(row.start), value(row) * scale]));
   }
   return out;
+}
+
+// The price of the hour starting at `at` from loaded statistics: its own, or
+// else the nearest known one before it (or after it, before the first), so
+// past hours never take the current price (#223). undefined without any.
+function statPrice(map, at) {
+  if (!map?.size) return undefined;
+  const own = map.get(at);
+  if (own !== undefined) return own;
+  if (!map.sorted) map.sorted = [...map.keys()].sort((a, b) => a - b);
+  const keys = map.sorted;
+  let lo = 0;
+  let hi = keys.length - 1;
+  if (at < keys[0]) return map.get(keys[0]);
+  while (lo < hi) {
+    const mid = (lo + hi + 1) >> 1;
+    if (keys[mid] <= at) lo = mid;
+    else hi = mid - 1;
+  }
+  return map.get(keys[lo]);
 }
 
 // Savings with prices that change by the hour: for every hour, its energy at
@@ -14320,7 +14344,10 @@ class SolarFlowCard extends HTMLElement {
     let statPeriod = "hour";
     const ended = period === "today" && !offset ? null : statsSpec(period, offset, this._config).end || null;
     // Prices by period need the hours, also for the year and all time.
-    if (MONTHLY_PERIODS.includes(period) && !since && prices.import?.schedule) {
+    // So do price sensors without a mean (`state_class: total`, #223): their
+    // monthly statistics hold only the price at the month's end.
+    const noMean = Object.values(ids).some((id) => states[id]?.attributes?.state_class && states[id].attributes.state_class !== "measurement");
+    if (MONTHLY_PERIODS.includes(period) && !since && (prices.import?.schedule || noMean)) {
       if (!energy.buckets) return { kind, value: null };
       const first = energy.buckets.find((b) => ENERGY_ORDER.some((name) => isNum(b[name]) && b[name] > 0));
       if (!first) return { kind, value: 0, cost: 0, sold: 0 };
@@ -14358,7 +14385,7 @@ class SolarFlowCard extends HTMLElement {
       if (setting.ratio) return setting.ratio * basePrice("import", at);
       if (setting.schedule) return periodPrice(setting, at === null ? Date.now() : at);
       if (!setting.entity) return setting.value;
-      const mean = at === null ? undefined : stats.data[kind]?.get(at);
+      const mean = at === null ? undefined : statPrice(stats.data[kind], at);
       return mean === undefined ? now[kind] ?? 0 : adjustPrice(setting, mean);
     };
     // What the hourly statistics do not cover yet (the current hour).
@@ -14397,7 +14424,7 @@ class SolarFlowCard extends HTMLElement {
       if (setting.ratio) return setting.ratio * base("import", at);
       if (setting.schedule) return periodPrice(setting, at ?? Date.now());
       if (!setting.entity) return setting.value;
-      const mean = at === null ? undefined : stats.data[kind]?.get(at);
+      const mean = at === null ? undefined : statPrice(stats.data[kind], at);
       return mean === undefined ? now[kind] ?? 0 : adjustPrice(setting, mean);
     };
     return { price: (kind, at) => (kind === "export" ? prices.factor : 1) * base(kind, at) };
