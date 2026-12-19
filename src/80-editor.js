@@ -988,6 +988,22 @@ class SolarFlowCardEditor extends HTMLElement {
       </details>`;
   }
 
+  // The Energy dashboard's prices (#223), used while the card has none of
+  // its own and no Energy Bill; `energy_prices: false` turns them off.
+  _dashboardPricesHtml(t, bill) {
+    const c = this._config;
+    if (bill || c.price_import !== undefined || c.price_import_periods !== undefined || c.price_export !== undefined) return "";
+    const found = energyDashboardPrices(SHARED_CACHE.get("energy-prefs")?.data, this._hass);
+    if (!found) return "";
+    const describe = (setting) => (setting.entity ? fieldValue(this._hass.states[setting.entity], "any", t.locale) || setting.entity
+      : setting.cost ? fill(t.editorDashboardFromCost, { entity: setting.cost }) : `${formatNumber(setting.value, t.locale, 2)} ${c.currency ?? t.currency}/kWh`);
+    const list = [found.import && fill(t.editorDashboardBuy, { value: describe(found.import) }), found.export && fill(t.editorDashboardSell, { value: describe(found.export) })].filter(Boolean).join(", ");
+    const on = c.energy_prices !== false;
+    return `
+      <div class="switch"><label for="energy-prices">${escapeHtml(t.editorDashboardUse)}</label><input id="energy-prices" type="checkbox" ${on ? "checked" : ""} /></div>
+      <p class="${on ? "note" : "hint"}">${escapeHtml(fill(t.editorDashboardPrices, { prices: list }))}</p>`;
+  }
+
   _pricesHtml(t) {
     const mode = this._config.settlement || "";
     const sensor = (key) => priceSetting(this._config[key])?.entity || "";
@@ -999,6 +1015,9 @@ class SolarFlowCardEditor extends HTMLElement {
     const billInUse = Boolean(bill) && (billAuto || (sensor("price_import") === bill.buy && (!bill.sell || sensor("price_export") === bill.sell)));
     const billPrices = bill ? [bill.buy && fill(t.editorEnergyBillBuy, { value: fieldValue(this._hass.states[bill.buy], "any", t.locale) }), bill.sell && fill(t.editorEnergyBillSell, { value: fieldValue(this._hass.states[bill.sell], "any", t.locale) })].filter(Boolean).join(", ") : "";
     const detected = mode === "net_billing" && !priceSetting(this._config.price_export) ? (billAuto && bill.sell) || detectRcePrice(this._hass) : null;
+    // The Energy dashboard's purchase price, while in use.
+    const dashImport = !bill && this._config.energy_prices !== false && this._config.price_import === undefined && this._config.price_import_periods === undefined && this._config.price_export === undefined
+      && Boolean(energyDashboardPrices(SHARED_CACHE.get("energy-prefs")?.data, this._hass)?.import);
     // What a tariff adds to a market price sensor: per kWh, then a multiplier (VAT).
     const surcharge = `
       <div class="grid">${this._numbers(t, [["price_import_add", "editorPriceImportAdd", "0.0001"], ["price_import_multiplier", "editorPriceImportMultiplier", "0.01"]])}</div>
@@ -1020,6 +1039,7 @@ class SolarFlowCardEditor extends HTMLElement {
           <p class="note">${escapeHtml(fill(t.editorEnergyBillFound, { prices: billPrices }))}</p>
           <button type="button" class="link" data-use-energy-bill>${escapeHtml(t.editorEnergyBillUse)}</button>
         </div>` : ""}
+      ${this._dashboardPricesHtml(t, bill)}
       <div class="grid">
         ${number("price_import", "editorPriceImport")}
         ${mode === "" ? number("price_export", "editorPriceExport") : ""}
@@ -1043,7 +1063,7 @@ class SolarFlowCardEditor extends HTMLElement {
       </label>
       <p class="hint">${escapeHtml(t.editorConsumerCostHint)}</p>
       ${this._billingHtml(t)}
-      ${!billAuto && mode !== "net_metering" && !priceSetting(this._config.price_import) && (mode === "net_billing" || priceSetting(this._config.price_export)) ? `<p class="warn">${escapeHtml(t.editorNoImportPrice)}</p>` : ""}
+      ${!billAuto && !dashImport && mode !== "net_metering" && !priceSetting(this._config.price_import) && (mode === "net_billing" || priceSetting(this._config.price_export)) ? `<p class="warn">${escapeHtml(t.editorNoImportPrice)}</p>` : ""}
       ${mode === "net_billing" ? `
         ${this._picker("price_export", t.editorRcePrice, sensor("price_export"), "sensor", { kind: "price", auto: detected ? { entityId: detected, stateObj: this._hass.states[detected] } : null })}
         ${!detected && !sensor("price_export") ? `<p class="warn">${escapeHtml(t.editorRceMissing)}</p>` : ""}` : ""}
@@ -1591,6 +1611,10 @@ class SolarFlowCardEditor extends HTMLElement {
       this._setIn("pv_forecast", input.dataset.pvf, e.target.checked ? undefined : false);
       this._render();
     }));
+    root.getElementById("energy-prices")?.addEventListener("change", (e) => {
+      this._set("energy_prices", e.target.checked ? undefined : false);
+      this._render();
+    });
     root.getElementById("vs-on")?.addEventListener("change", (e) => {
       this._set("virtual_storage", e.target.checked ? true : undefined);
       this._render();

@@ -740,5 +740,10 @@
   "editorInvSolarPower": "Potenza solare",
   "editorInvSolarEnergy": "Energia solare",
   "editorInvPower": "Potenza in uscita (facoltativa)",
-  "editorInvRated": "Potenza nominale (kW, facoltativa)"
+  "editorInvRated": "Potenza nominale (kW, facoltativa)",
+  "editorDashboardUse": "Usa i prezzi della dashboard Energia",
+  "editorDashboardPrices": "Prezzi dalla dashboard Energia di Home Assistant ({prices}), come calcola i costi. I prezzi impostati qui li sostituiscono.",
+  "editorDashboardBuy": "acquisto {value}",
+  "editorDashboardSell": "vendita {value}",
+  "editorDashboardFromCost": "dai costi in {entity}"
 }

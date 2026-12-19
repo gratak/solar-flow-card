@@ -740,5 +740,10 @@
   "editorInvSolarPower": "Potência solar",
   "editorInvSolarEnergy": "Energia solar",
   "editorInvPower": "Potência de saída (opcional)",
-  "editorInvRated": "Potência nominal (kW, opcional)"
+  "editorInvRated": "Potência nominal (kW, opcional)",
+  "editorDashboardUse": "Usar os preços do painel de Energia",
+  "editorDashboardPrices": "Preços do painel de Energia do Home Assistant ({prices}), tal como calcula os custos. Os preços definidos aqui substituem-nos.",
+  "editorDashboardBuy": "compra {value}",
+  "editorDashboardSell": "venda {value}",
+  "editorDashboardFromCost": "a partir dos custos em {entity}"
 }

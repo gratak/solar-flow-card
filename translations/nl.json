@@ -740,5 +740,10 @@
   "editorInvSolarPower": "Zonnevermogen",
   "editorInvSolarEnergy": "Zonne-energie",
   "editorInvPower": "Uitgangsvermogen (optioneel)",
-  "editorInvRated": "Nominaal vermogen (kW, optioneel)"
+  "editorInvRated": "Nominaal vermogen (kW, optioneel)",
+  "editorDashboardUse": "Prijzen uit het energiedashboard gebruiken",
+  "editorDashboardPrices": "Prijzen uit het energiedashboard van Home Assistant ({prices}), zoals het de kosten berekent. Prijzen die je hier invult vervangen ze.",
+  "editorDashboardBuy": "inkoop {value}",
+  "editorDashboardSell": "verkoop {value}",
+  "editorDashboardFromCost": "uit de kosten in {entity}"
 }
