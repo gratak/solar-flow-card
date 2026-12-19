@@ -232,6 +232,101 @@ function pvForecastHtml(m) {
     </section>`;
 }
 
+// The sun around the house (#222): a compass with the house turned the way
+// it stands, today's path of the sun over it (solid where it has been,
+// dashed where it is going), sunrise and sunset on the horizon and the sun
+// now. Beside it the times, the day's length and what the light gives.
+function sunHtml(m) {
+  const s = m.sun;
+  if (!s) return "";
+  const { t, locale } = m;
+  const C = 100;
+  const R = 70;
+  const xy = (az, el) => {
+    const r = (R * (90 - clamp(el, 0, 90))) / 90;
+    const a = (az * Math.PI) / 180;
+    return [C + r * Math.sin(a), C - r * Math.cos(a)];
+  };
+  const pts = (list) => list.map((p) => xy(p.az, p.el).map((v) => v.toFixed(1)).join(",")).join(" ");
+  const day = s.day;
+  const done = day ? day.path.filter((p) => p.at <= s.at) : [];
+  const ahead = day ? day.path.filter((p) => p.at >= s.at) : [];
+  if (done.length && ahead.length && s.now.up) {
+    done.push({ az: s.now.az, el: s.now.el });
+    ahead.unshift({ az: s.now.az, el: s.now.el });
+  }
+  const deg = (v) => `${formatNumber(v, locale, 0)}°`;
+  const compass = [[0, t.sunN], [90, t.sunE], [180, t.sunS], [270, t.sunW]].map(([az, label]) => {
+    const a = (az * Math.PI) / 180;
+    return `<text x="${(C + 88 * Math.sin(a)).toFixed(1)}" y="${(C - 88 * Math.cos(a) + 3.5).toFixed(1)}">${escapeHtml(label)}</text>`;
+  }).join("");
+  // The house: its front (the side facing `orientation`) drawn thicker.
+  const turn = isNum(s.orientation) ? s.orientation : 0;
+  const house = `
+    <g class="sfc-sun-house" transform="rotate(${turn.toFixed(1)} ${C} ${C})">
+      <rect x="${C - 15}" y="${C - 11}" width="30" height="22" rx="2"></rect>
+      <path d="M${C - 15} ${C} L${C + 15} ${C}"></path>
+      ${isNum(s.orientation) ? `<path class="front" d="M${C - 15} ${C - 11} L${C + 15} ${C - 11}"></path><path class="front" d="M${C} ${C - 15} L${C} ${C - 22}"></path>` : ""}
+    </g>`;
+  const marks = [day?.rise, day?.set].filter(Boolean).map((p) => {
+    const [x, y] = xy(p.az, 0);
+    return `<circle class="sfc-sun-horizon" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="3.2"><title>${escapeHtml(formatClock(new Date(p.at), locale))}</title></circle>`;
+  }).join("");
+  const hours = (day?.hours || []).map((p) => {
+    const [x, y] = xy(p.az, p.el);
+    return `<circle class="sfc-sun-hour" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="1.6"><title>${escapeHtml(formatClock(new Date(p.at), locale))}</title></circle>`;
+  }).join("");
+  const [sx, sy] = xy(s.now.az, s.now.up ? s.now.el : 0);
+  const sun = s.now.up
+    ? `<line class="sfc-sun-ray" x1="${sx.toFixed(1)}" y1="${sy.toFixed(1)}" x2="${C}" y2="${C}"></line><circle class="sfc-sun-glow" cx="${sx.toFixed(1)}" cy="${sy.toFixed(1)}" r="11"></circle><circle class="sfc-sun-now" cx="${sx.toFixed(1)}" cy="${sy.toFixed(1)}" r="6.5"></circle>`
+    : `<circle class="sfc-sun-now down" cx="${sx.toFixed(1)}" cy="${sy.toFixed(1)}" r="5"></circle>`;
+  const svg = `
+    <svg class="sfc-sun-map" viewBox="0 0 200 200" role="img" aria-label="${escapeHtml(t.sunTitle)}">
+      <circle class="sfc-sun-ring" cx="${C}" cy="${C}" r="${R}"></circle>
+      <circle class="sfc-sun-ring minor" cx="${C}" cy="${C}" r="${((R * 60) / 90).toFixed(1)}"></circle>
+      <circle class="sfc-sun-ring minor" cx="${C}" cy="${C}" r="${((R * 30) / 90).toFixed(1)}"></circle>
+      <g class="sfc-sun-compass">${compass}</g>
+      ${house}
+      ${ahead.length > 1 ? `<polyline class="sfc-sun-path ahead" points="${pts(ahead)}"></polyline>` : ""}
+      ${done.length > 1 ? `<polyline class="sfc-sun-path" points="${pts(done)}"></polyline>` : ""}
+      ${hours}${marks}${sun}
+    </svg>`;
+  const clock = (at) => formatClock(new Date(at), locale);
+  const rows = [];
+  rows.push([t.sunRise, day?.rise ? `${clock(day.rise.at)} · ${deg(day.rise.az)}` : t.sunNoRise]);
+  rows.push([t.sunSet, day?.set ? `${clock(day.set.at)} · ${deg(day.set.az)}` : t.sunNoSet]);
+  rows.push([t.sunNow, s.now.up ? deg(s.now.el) : t.sunBelow]);
+  if (day?.top) rows.push([t.sunHigh, fill(t.sunHighAt, { el: deg(day.top.el), time: clock(day.top.at) })]);
+  if (isNum(s.dayLength)) {
+    const change = isNum(s.dayChange) ? Math.round(s.dayChange / 60000) : null;
+    const sign = change > 0 ? "+" : change < 0 ? "−" : "±";
+    const text = isNum(change) ? `${sign}${Math.abs(change)} ${t.minShort}` : "";
+    rows.push([t.sunDay, `${formatDuration(s.dayLength / 3600000, t)}${text ? ` (${text})` : ""}`, null, text ? fill(t.sunDayChange, { change: text }) : ""]);
+  }
+  if (s.front) rows.push([t.sunFront, s.front.length ? s.front.map((r) => `${clock(r.from)}–${clock(r.to)}`).join(", ") : t.sunFrontNever]);
+  if (s.irradiance) rows.push([t.sunLight, `${formatNumber(s.irradiance.value, locale, 0)} ${s.irradiance.unit}`, s.irradiance.entityId]);
+  if (isNum(s.pvShare)) rows.push([t.sunPv, fill(t.sunPvShare, { pct: formatPercent(s.pvShare, locale) })]);
+  const next = s.next?.length ? `
+        <div class="sfc-sun-next">
+          <small>${escapeHtml(t.sunNext)}</small>
+          <div>${s.next.map((h) => `<span title="${escapeHtml(`${clock(h.at)} · ${formatPower(h.w, locale)}`)}"><i style="height:${clamp((h.w / s.nextMax) * 100, 2, 100).toFixed(0)}%"></i><em>${escapeHtml(String(new Date(h.at).getHours()))}</em></span>`).join("")}</div>
+        </div>` : "";
+  return `
+    <section class="sfc-section sfc-sun">
+      <div class="sfc-head">
+        <div><span class="sfc-kicker">${MINI_ICONS.sun}</span><h3>${escapeHtml(t.sunTitle)}</h3></div>
+        ${s.upcoming ? `<span class="sfc-hint"${s.entityId ? ` data-entity="${s.entityId}"` : ""}>${escapeHtml(fill(s.upcoming.kind === "set" ? t.sunSetIn : t.sunRiseIn, { time: formatDuration(Math.max(0, s.upcoming.at - s.at) / 3600000, t) }))}</span>` : ""}
+      </div>
+      <div class="sfc-sun-body">
+        ${svg}
+        <div class="sfc-sun-info">
+          <dl>${rows.map(([label, value, entity, title]) => `<div${entity ? ` data-entity="${escapeHtml(entity)}"` : ""}${title ? ` title="${escapeHtml(title)}"` : ""}><dt>${escapeHtml(label)}</dt><dd>${escapeHtml(value)}</dd></div>`).join("")}</dl>
+          ${next}
+        </div>
+      </div>
+    </section>`;
+}
+
 // The day opened hour by hour (#163): each hour's forecast as a pale bar,
 // the peak marked; today also what each hour produced, green above the
 // forecast, red below it, in the solar colour when about as expected.
@@ -817,6 +912,7 @@ const SECTION_HTML = {
   inverter: inverterHtml,
   forecast: forecastHtml,
   pv_forecast: pvForecastHtml,
+  sun: sunHtml,
   prices: pricesHtml,
   virtual_storage: virtualStorageHtml,
   system: systemHtml,
@@ -827,8 +923,8 @@ const SECTION_HTML = {
   panels: panelsHtml,
 };
 const SECTION_IDS = ["flow", "today", "sources", "production", ...Object.keys(SECTION_HTML)];
-const SECTION_ORDER = ["inverter", "forecast", "pv_forecast", "prices", "virtual_storage", "system", "consumers", "energy", "insights", "comparison", "panels"];
-const SECTION_ORDER_WIDE = ["energy", "inverter", "forecast", "pv_forecast", "prices", "virtual_storage", "insights", "comparison", "system", "consumers", "panels"];
+const SECTION_ORDER = ["inverter", "forecast", "pv_forecast", "sun", "prices", "virtual_storage", "system", "consumers", "energy", "insights", "comparison", "panels"];
+const SECTION_ORDER_WIDE = ["energy", "inverter", "forecast", "pv_forecast", "sun", "prices", "virtual_storage", "insights", "comparison", "system", "consumers", "panels"];
 
 // custom_1, custom_2… for the sections of `custom_sections:`.
 function customIds(config) {
@@ -864,6 +960,10 @@ function foldSummary(m, id) {
   }
   if (id === "forecast") return [t.batteryForecast, t.battery, formatPercent(m.forecast.soc, locale)];
   if (id === "pv_forecast") return [t.pvForecastTitle, "", pvForecastNote(m)];
+  if (id === "sun") {
+    const next = m.sun?.upcoming;
+    return [t.sunTitle, next ? (next.kind === "set" ? t.sunSet : t.sunRise) : "", next ? formatWhen(new Date(next.at), locale) : ""];
+  }
   if (id === "prices") return [t.pricesTitle, "", isNum(m.priceChart?.current) ? fill(t.priceNow, { price: `${formatNumber(m.priceChart.current, locale, 2)} ${m.config.currency ?? t.currency}/kWh` }) : ""];
   if (id === "virtual_storage") {
     const v = m.virtualStorage?.value;

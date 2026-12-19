@@ -992,6 +992,107 @@ function priceChartData(hass, config, now = new Date()) {
 }
 
 // PV production forecast (#69) from forecast sensors such as Solcast or
+// The sun around the house (#222). Where the sun is: azimuth (degrees
+// clockwise from north) and elevation above the horizon, from the date and
+// the place (a short form of NOAA's formulas, within a few tenths of a
+// degree of Home Assistant's own `sun.sun`).
+function sunPosition(date, lat, lon) {
+  const rad = Math.PI / 180;
+  const n = date.getTime() / 86400000 + 2440587.5 - 2451545;
+  const mean = (280.46 + 0.9856474 * n) % 360;
+  const anomaly = ((357.528 + 0.9856003 * n) % 360) * rad;
+  const lambda = (mean + 1.915 * Math.sin(anomaly) + 0.02 * Math.sin(2 * anomaly)) * rad;
+  const tilt = (23.439 - 0.0000004 * n) * rad;
+  const ra = Math.atan2(Math.cos(tilt) * Math.sin(lambda), Math.cos(lambda));
+  const dec = Math.asin(Math.sin(tilt) * Math.sin(lambda));
+  const sidereal = (((18.697374558 + 24.06570982441908 * n) % 24) + 24) % 24;
+  const hour = (sidereal * 15 + lon) * rad - ra;
+  const phi = lat * rad;
+  const el = Math.asin(Math.sin(phi) * Math.sin(dec) + Math.cos(phi) * Math.cos(dec) * Math.cos(hour));
+  const az = Math.atan2(-Math.sin(hour), Math.tan(dec) * Math.cos(phi) - Math.sin(phi) * Math.cos(hour));
+  return { az: (((az / rad) % 360) + 360) % 360, el: el / rad };
+}
+
+// The sun's day: its path above the horizon every 10 minutes, sunrise,
+// sunset and the highest point. Kept per day and place.
+const SUN_HORIZON = -0.833;
+const SUN_DAYS = new Map();
+function sunDay(date, lat, lon) {
+  const start = startOfDay(date).getTime();
+  const key = `${start}|${lat}|${lon}`;
+  if (SUN_DAYS.has(key)) return SUN_DAYS.get(key);
+  const day = { rise: null, set: null, top: null, path: [], hours: [] };
+  let prev = null;
+  for (let at = start; at <= start + 86400000; at += 120000) {
+    const p = sunPosition(new Date(at), lat, lon);
+    const up = p.el >= SUN_HORIZON;
+    // The moment it crosses the horizon, between the two samples.
+    const cross = () => Math.round(at - 120000 + (120000 * (SUN_HORIZON - prev.el)) / (p.el - prev.el));
+    if (prev && up && !prev.up) day.rise = { at: cross(), az: p.az };
+    if (prev && !up && prev.up) day.set = { at: cross(), az: prev.az };
+    if (up && (!day.top || p.el > day.top.el)) day.top = { at, az: p.az, el: p.el };
+    if (up && (at - start) % 600000 === 0) day.path.push({ at, az: p.az, el: Math.max(0, p.el) });
+    if (up && (at - start) % 3600000 === 0 && at < start + 86400000) day.hours.push({ at, az: p.az, el: Math.max(0, p.el) });
+    prev = { ...p, up };
+  }
+  // The path from the horizon to the horizon.
+  if (day.rise) day.path.unshift({ at: day.rise.at, az: day.rise.az, el: 0 });
+  if (day.set) day.path.push({ at: day.set.at, az: day.set.az, el: 0 });
+  day.path.sort((a, b) => a.at - b.at);
+  if (SUN_DAYS.size > 8) SUN_DAYS.clear();
+  SUN_DAYS.set(key, day);
+  return day;
+}
+
+// `sun: true` or `sun: { orientation, irradiance, latitude, longitude }`:
+// the place from Home Assistant's settings, the sun's position now from
+// `sun.sun` when there is one, the house's orientation (the compass
+// direction its front faces) and a light sensor (W/m²).
+function sunData(hass, config, now = new Date()) {
+  const opt = config.sun && typeof config.sun === "object" ? config.sun : {};
+  const lat = Number.parseFloat(opt.latitude ?? hass?.config?.latitude);
+  const lon = Number.parseFloat(opt.longitude ?? hass?.config?.longitude);
+  const located = Number.isFinite(lat) && Number.isFinite(lon) && Math.abs(lat) <= 90;
+  const state = hass?.states?.["sun.sun"];
+  const ha = { az: Number.parseFloat(state?.attributes?.azimuth), el: Number.parseFloat(state?.attributes?.elevation) };
+  const pos = Number.isFinite(ha.az) && Number.isFinite(ha.el) ? ha : located ? sunPosition(now, lat, lon) : null;
+  if (!pos) return null;
+  const today = located ? sunDay(now, lat, lon) : null;
+  const yesterday = located ? sunDay(addDays(now, -1), lat, lon) : null;
+  const length = (d) => (d?.rise && d?.set ? d.set.at - d.rise.at : null);
+  const orientation = Number.parseFloat(opt.orientation);
+  const light = typeof opt.irradiance === "string" ? hass?.states?.[opt.irradiance] : null;
+  // When the house's front has the sun: the times the sun is up and less
+  // than 90° from the way the front faces.
+  let front = null;
+  if (Number.isFinite(orientation) && today) {
+    front = [];
+    for (const p of today.path) {
+      const off = Math.abs(((p.az - orientation + 540) % 360) - 180);
+      const last = front.at(-1);
+      if (off < 90 && last && last.open) last.to = p.at;
+      else if (off < 90) front.push({ from: p.at, to: p.at, open: true });
+      else if (last) last.open = false;
+    }
+    front = front.filter((r) => r.to > r.from).map(({ from, to }) => ({ from, to }));
+  }
+  // What comes next: today's sunset while the sun is up, else the next sunrise.
+  const nextRise = today?.rise && today.rise.at > now.getTime() ? today.rise : located ? sunDay(addDays(now, 1), lat, lon).rise : null;
+  const up = pos.el >= SUN_HORIZON;
+  return {
+    at: now.getTime(),
+    upcoming: up ? (today?.set ? { kind: "set", at: today.set.at } : null) : nextRise ? { kind: "rise", at: nextRise.at } : null,
+    front,
+    now: { az: pos.az, el: pos.el, up },
+    day: today,
+    dayLength: length(today),
+    dayChange: isNum(length(today)) && isNum(length(yesterday)) ? length(today) - length(yesterday) : null,
+    orientation: Number.isFinite(orientation) ? ((orientation % 360) + 360) % 360 : null,
+    irradiance: light && stateNumber(light) !== null ? { value: stateNumber(light), unit: stateUnit(light) || "W/m²", entityId: light.entity_id } : null,
+    entityId: state ? "sun.sun" : null,
+  };
+}
+
 // Forecast.Solar: `pv_forecast: { today, remaining, days: [...] }`, where
 // `days` lists the sensors for tomorrow and the days after it.
 // The hourly PV forecast as average watts per hour, keyed by the hour's
