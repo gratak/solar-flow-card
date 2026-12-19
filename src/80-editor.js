@@ -165,7 +165,7 @@ const SECTION_SHOW_KEYS = { energy: "show_energy", forecast: "show_forecast", sy
 function editorSections(config) {
   const order = ["flow", "today", "sources", "production", ...SECTION_ORDER, ...customIds(config)];
   const listed = sectionList(config);
-  const on = listed || order.filter((id) => id !== "production" && config[SECTION_SHOW_KEYS[id]] !== false && (id !== "insights" && id !== "comparison" || insightsShown(config)));
+  const on = listed || order.filter((id) => id !== "production" && config[SECTION_SHOW_KEYS[id]] !== false && (id !== "insights" && id !== "comparison" || insightsShown(config)) && (id !== "sun" || config.sun));
   return [...on.map((id) => ({ id, on: true })), ...order.filter((id) => !on.includes(id)).map((id) => ({ id, on: false }))];
 }
 
@@ -354,6 +354,7 @@ class SolarFlowCardEditor extends HTMLElement {
     else if (group === "virtual_storage") this._setVirtual(key, value);
     else if (group === "pv_forecast" && key === "days") return this._setList(["pv_forecast", "days"], Number(index), value);
     else if (group === "pv_forecast") this._setIn("pv_forecast", key, value);
+    else if (group === "sun") this._setSun(key, value);
     else if (group === "list") return this._setItem(key, Number(index), path.split(".")[3], value);
     else if (group === "custom") return this._setCustomEntity(Number(key), Number(index), value);
     else if (group === "ev") this._setIn("ev", key, value);
@@ -1183,7 +1184,32 @@ class SolarFlowCardEditor extends HTMLElement {
         <div class="pickers">${[...days, ""].slice(0, 13).map((id, i) => this._picker(`pv_forecast.days.${i}`, fill(t.editorDayN, { n: i + 1 }), id)).join("")}</div>
       </div>
       ${[["hourly", t.editorPvfHourly], ["range", t.editorPvfRange]].map(([key, label]) => `
-      <div class="switch"><label for="pvf-${key}">${escapeHtml(label)}</label><input id="pvf-${key}" type="checkbox" data-pvf="${key}" ${f[key] === false ? "" : "checked"} /></div>`).join("")}`;
+      <div class="switch"><label for="pvf-${key}">${escapeHtml(label)}</label><input id="pvf-${key}" type="checkbox" data-pvf="${key}" ${f[key] === false ? "" : "checked"} /></div>`).join("")}
+      ${this._sunHtml(t)}`;
+  }
+
+  // The Sun section (#222): on or off, the way the house faces and a
+  // sunlight sensor.
+  _sunHtml(t) {
+    const sun = this._config.sun;
+    const on = sun ? true : sun !== false && (sectionList(this._config) || []).includes("sun");
+    const opt = sun && typeof sun === "object" ? sun : {};
+    return `
+      <div class="box">
+        <span class="title">${escapeHtml(t.editorSun)}</span>
+        <div class="switch"><label for="sun-on">${escapeHtml(t.editorSunOn)}</label><input id="sun-on" type="checkbox" ${on ? "checked" : ""} /></div>
+        ${on ? `<label><span>${escapeHtml(t.editorSunOrientation)}</span><input data-sun="orientation" type="number" min="0" max="359" step="1" value="${escapeHtml(opt.orientation ?? "")}" placeholder="180" /></label>
+        ${this._picker("sun.irradiance", t.editorSunIrradiance, opt.irradiance, "sensor", { kind: "any" })}` : ""}
+        <p class="hint">${escapeHtml(t.editorSunHint)}</p>
+      </div>`;
+  }
+
+  _setSun(key, value) {
+    const sun = this._config.sun;
+    const inner = { ...(sun && typeof sun === "object" ? sun : {}) };
+    if (value === undefined || value === null || value === "") delete inner[key];
+    else inner[key] = value;
+    this._set("sun", Object.keys(inner).length ? inner : true);
   }
 
   _moreHtml(t) {
@@ -1591,6 +1617,15 @@ class SolarFlowCardEditor extends HTMLElement {
       this._setIn("pv_forecast", input.dataset.pvf, e.target.checked ? undefined : false);
       this._render();
     }));
+    root.getElementById("sun-on")?.addEventListener("change", (e) => {
+      const listed = (sectionList(this._config) || []).includes("sun");
+      this._set("sun", e.target.checked ? (this._config.sun && typeof this._config.sun === "object" ? this._config.sun : true) : listed ? false : undefined);
+      this._render();
+    });
+    root.querySelector("[data-sun]")?.addEventListener("change", (e) => {
+      const value = Number.parseFloat(e.target.value);
+      this._setSun(e.target.dataset.sun, Number.isFinite(value) ? ((Math.round(value) % 360) + 360) % 360 : undefined);
+    });
     root.getElementById("vs-on")?.addEventListener("change", (e) => {
       this._set("virtual_storage", e.target.checked ? true : undefined);
       this._render();
@@ -1721,6 +1756,12 @@ class SolarFlowCardEditor extends HTMLElement {
 
   _wireSections(root) {
     root.querySelectorAll("[data-section]").forEach((input) => input.addEventListener("change", (e) => {
+      // The Sun section has its own switch (`sun:`): without a list of
+      // sections, ticking it needs no list.
+      if (input.dataset.section === "sun" && !sectionList(this._config)) {
+        this._set("sun", e.target.checked ? this._config.sun || true : undefined);
+        return;
+      }
       const rows = editorSections(this._config);
       const row = rows.find((r) => r.id === input.dataset.section);
       row.on = e.target.checked;

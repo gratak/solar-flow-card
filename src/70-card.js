@@ -1069,6 +1069,21 @@ class SolarFlowCard extends HTMLElement {
       this._renderPopup({ config, resolved, live, today, consumers, t,
         className: ["sfc", `theme-${theme}`, darkMode(config, this._hass) && "dark", config.animation === false && "no-anim"].filter(Boolean).join(" ") });
       const insights = this._insights(resolved, today, forecast);
+      // The sun around the house (#222): `sun:` or "sun" in `sections:`.
+      let sun = null;
+      if (config.sun ? true : config.sun !== false && (sectionList(config) || []).includes("sun")) {
+        sun = sunData(this._hass, config, new Date());
+        if (sun && showSolar) {
+          const peak = positiveNumber(config.pv_capacity);
+          if (peak && isNum(live.solar)) sun.pvShare = clamp((live.solar / (peak * 1000)) * 100, 0, 100);
+          const hours = this._forecastHours(true).hours;
+          const from = new Date();
+          from.setMinutes(0, 0, 0);
+          sun.next = hours?.size ? Array.from({ length: 6 }, (_, i) => from.getTime() + i * 3600000).map((at) => ({ at, w: hours.get(at) || 0 })) : [];
+          sun.nextMax = Math.max(1, ...sun.next.map((h) => h.w));
+          if (!sun.next.some((h) => h.w > 1)) sun.next = [];
+        }
+      }
       const weather = ["diorama", "schematic", "reactor"].includes(theme) ? weatherData(this._hass, config) : null;
       // The wide layout has room for everything: inverter details stay open.
       const sections = sectionList(config);
@@ -1122,6 +1137,7 @@ class SolarFlowCard extends HTMLElement {
         money && [money.kind, isNum(money.value) ? Math.round(money.value * 100) : null, isNum(money.cost) ? Math.round(money.cost * 100) : null],
         pvForecast && [pvForecast.total, pvForecast.remaining, pvForecast.days.map((d) => [d.value, d.hourly])],
         pvDetail && [pvDetail.date.getTime(), pvDetail.hours.map((r) => [r.forecast, r.actual])],
+        sun && [Math.round(sun.now.az * 2), Math.round(sun.now.el * 2), sun.irradiance?.value, isNum(sun.pvShare) ? Math.round(sun.pvShare) : null, sun.next?.map((h) => Math.round(h.w / 10))],
         priceChart && [priceChart.nowAt, priceChart.current, priceChart.hours.length, priceChart.step, priceChart.line?.length, priceChart.window?.from, pvHours?.size],
         custom.map((c) => c.items.map((item) => item.state)),
         ev && [Math.round(ev.power || 0), ev.soc],
@@ -1177,6 +1193,7 @@ class SolarFlowCard extends HTMLElement {
         pvHourSel: this._pvHourSel,
         priceChart,
         pvHours,
+        sun,
         custom,
         ev,
         heatPump,
