@@ -745,5 +745,8 @@
   "editorDashboardPrices": "Preise aus dem Energie-Dashboard von Home Assistant ({prices}), wie es die Kosten berechnet. Hier eingetragene Preise ersetzen sie.",
   "editorDashboardBuy": "Bezug {value}",
   "editorDashboardSell": "Einspeisung {value}",
-  "editorDashboardFromCost": "aus den Kosten in {entity}"
+  "editorDashboardFromCost": "aus den Kosten in {entity}",
+  "wizardDashboard": "Preise aus dem Energie-Dashboard",
+  "wizardDashboardNote": "Wie Home Assistant die Kosten berechnet: {prices}.",
+  "wizardBillingHint": "Optional: wie auf deinen Rechnungen, z. B. ab 15. November alle 2 Monate. Fügt einen Tab für den Abrechnungszeitraum hinzu."
 }

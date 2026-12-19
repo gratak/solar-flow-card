@@ -995,13 +995,18 @@ class SolarFlowCardEditor extends HTMLElement {
     if (bill || c.price_import !== undefined || c.price_import_periods !== undefined || c.price_export !== undefined) return "";
     const found = energyDashboardPrices(SHARED_CACHE.get("energy-prefs")?.data, this._hass);
     if (!found) return "";
-    const describe = (setting) => (setting.entity ? fieldValue(this._hass.states[setting.entity], "any", t.locale) || setting.entity
-      : setting.cost ? fill(t.editorDashboardFromCost, { entity: setting.cost }) : `${formatNumber(setting.value, t.locale, 2)} ${c.currency ?? t.currency}/kWh`);
-    const list = [found.import && fill(t.editorDashboardBuy, { value: describe(found.import) }), found.export && fill(t.editorDashboardSell, { value: describe(found.export) })].filter(Boolean).join(", ");
+    const list = this._dashboardPriceList(t, found);
     const on = c.energy_prices !== false;
     return `
       <div class="switch"><label for="energy-prices">${escapeHtml(t.editorDashboardUse)}</label><input id="energy-prices" type="checkbox" ${on ? "checked" : ""} /></div>
       <p class="${on ? "note" : "hint"}">${escapeHtml(fill(t.editorDashboardPrices, { prices: list }))}</p>`;
+  }
+
+  // "buying …, selling …" for the Energy dashboard's prices.
+  _dashboardPriceList(t, found) {
+    const describe = (setting) => (setting.entity ? fieldValue(this._hass.states[setting.entity], "any", t.locale) || setting.entity
+      : setting.cost ? fill(t.editorDashboardFromCost, { entity: setting.cost }) : `${formatNumber(setting.value, t.locale, 2)} ${this._config.currency ?? t.currency}/kWh`);
+    return [found.import && fill(t.editorDashboardBuy, { value: describe(found.import) }), found.export && fill(t.editorDashboardSell, { value: describe(found.export) })].filter(Boolean).join(", ");
   }
 
   _pricesHtml(t) {
@@ -1223,7 +1228,9 @@ class SolarFlowCardEditor extends HTMLElement {
     const bill = energyBillPrices(this._hass);
     this._wizard = {
       source, entities: null, daily: true,
-      prices: bill && (!importPrice || importPrice.entity === bill.buy) ? "energy_bill" : this._config.settlement === "net_billing" ? "billing" : importPrice?.entity ? "sensor" : importPrice ? "fixed" : "none",
+      prices: bill && (!importPrice || importPrice.entity === bill.buy) ? "energy_bill" : this._config.settlement === "net_billing" ? "billing" : importPrice?.entity ? "sensor" : importPrice ? "fixed"
+        : this._config.energy_prices !== false && energyDashboardPrices(energy, this._hass) ? "dashboard" : "none",
+      billingStart: this._config.billing_period?.start ?? "", billingMonths: String(this._config.billing_period?.months ?? 1),
       priceImport: importPrice?.value ?? "", priceExport: priceSetting(this._config.price_export)?.value ?? "", priceSensor: importPrice?.entity || "",
       theme: this._config.theme || "diorama", preset: Array.isArray(this._config.sections) && this._config.sections.length === 1 ? "chart" : "full",
       // First the media, then a step or two for each one chosen.
@@ -1291,9 +1298,11 @@ class SolarFlowCardEditor extends HTMLElement {
     } else if (step === "prices") {
       const rce = detectRcePrice(this._hass);
       const bill = energyBillPrices(this._hass);
+      const dashboard = bill ? null : energyDashboardPrices(SHARED_CACHE.get("energy-prefs")?.data, this._hass);
       const billPrices = bill ? [bill.buy && fill(t.editorEnergyBillBuy, { value: fieldValue(this._hass.states[bill.buy], "any", t.locale) }), bill.sell && fill(t.editorEnergyBillSell, { value: fieldValue(this._hass.states[bill.sell], "any", t.locale) })].filter(Boolean).join(", ") : "";
       body = `<div class="choices">
         ${bill ? choice("prices", "energy_bill", t.wizardEnergyBill, fill(t.wizardEnergyBillNote, { prices: billPrices }), w.prices === "energy_bill") : ""}
+        ${dashboard ? choice("prices", "dashboard", t.wizardDashboard, fill(t.wizardDashboardNote, { prices: this._dashboardPriceList(t, dashboard) }), w.prices === "dashboard") : ""}
         ${choice("prices", "none", t.wizardNoPrices, "", w.prices === "none")}
         ${choice("prices", "fixed", t.editorSettlementFixed, t.wizardFixedNote, w.prices === "fixed")}
         ${choice("prices", "billing", t.editorSettlementBilling, rce ? fill(t.editorRceFound, { entity: rce, value: fieldValue(this._hass.states[rce], "any", t.locale) }) : t.wizardBillingNote, w.prices === "billing")}
@@ -1301,7 +1310,18 @@ class SolarFlowCardEditor extends HTMLElement {
       </div>
       ${w.prices === "fixed" || w.prices === "billing" ? `<label><span>${escapeHtml(t.editorPriceImport)}</span><input type="number" min="0" step="0.01" data-wiz-input="priceImport" value="${escapeHtml(String(w.priceImport))}" /></label>` : ""}
       ${w.prices === "fixed" ? `<label><span>${escapeHtml(t.editorPriceExport)}</span><input type="number" min="0" step="0.01" data-wiz-input="priceExport" value="${escapeHtml(String(w.priceExport))}" /></label>` : ""}
-      ${w.prices === "sensor" ? this._picker("wizard.priceSensor", t.editorPriceImportSensor, w.priceSensor, "sensor", { kind: "price" }) : ""}`;
+      ${w.prices === "sensor" ? this._picker("wizard.priceSensor", t.editorPriceImportSensor, w.priceSensor, "sensor", { kind: "price" }) : ""}
+      ${w.prices === "none" ? "" : `
+      <div class="box">
+        <span class="title">${escapeHtml(t.editorBillingPeriod)}</span>
+        <div class="grid">
+          <label><span>${escapeHtml(t.editorBillingStart)}</span><input type="date" data-wiz-input="billingStart" value="${escapeHtml(String(w.billingStart))}" /></label>
+          <label><span>${escapeHtml(t.editorBillingMonths)}</span>
+            <select data-wiz-input="billingMonths">${[1, 2, 3, 4, 6, 12].map((n) => `<option value="${n}" ${String(w.billingMonths) === String(n) ? "selected" : ""}>${n}</option>`).join("")}</select>
+          </label>
+        </div>
+        <p class="hint">${escapeHtml(t.wizardBillingHint)}</p>
+      </div>`}`;
     } else {
       const labels = { simple: [t.wizardSimple, t.wizardSimpleNote], full: [t.wizardFull, t.wizardFullNote], battery: [t.wizardBattery, t.wizardBatteryNote], chart: [t.wizardChart, t.wizardChartNote] };
       body = `<div class="themes">${THEMES.map((theme) => `<button type="button" data-wiz="theme" data-value="${theme}" class="${w.theme === theme ? "on" : ""}">${escapeHtml(t.themeNames[theme])}</button>`).join("")}</div>
@@ -1357,7 +1377,15 @@ class SolarFlowCardEditor extends HTMLElement {
       else next.energy_sensors = "total";
       Object.assign(next, INTEGRATION_SIGNS[w.source.slice(4)] || {});
     }
-    for (const key of ["price_import", "price_export", "settlement"]) delete next[key];
+    for (const key of ["price_import", "price_export", "settlement", "energy_prices"]) delete next[key];
+    // "No prices" also means none from the Energy dashboard.
+    if (w.prices === "none" && !energyBillPrices(this._hass) && energyDashboardPrices(SHARED_CACHE.get("energy-prefs")?.data, this._hass)) next.energy_prices = false;
+    // The billing period, as on the bills (left as it was without prices).
+    if (w.prices !== "none") {
+      const period = billingSetting({ start: w.billingStart }) ? { ...(next.billing_period || {}), start: w.billingStart, months: Number(w.billingMonths) || 1 } : null;
+      if (period) next.billing_period = period;
+      else delete next.billing_period;
+    }
     if (w.prices === "fixed") Object.assign(next, { price_import: number(w.priceImport), price_export: number(w.priceExport) });
     if (w.prices === "billing") Object.assign(next, { settlement: "net_billing", price_import: number(w.priceImport) });
     if (w.prices === "sensor" && w.priceSensor) next.price_import = w.priceSensor;

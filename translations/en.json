@@ -745,5 +745,8 @@
   "editorDashboardPrices": "Prices from Home Assistant's Energy dashboard ({prices}), as it counts the costs. Prices set here replace them.",
   "editorDashboardBuy": "buying {value}",
   "editorDashboardSell": "selling {value}",
-  "editorDashboardFromCost": "from the costs in {entity}"
+  "editorDashboardFromCost": "from the costs in {entity}",
+  "wizardDashboard": "Prices from the Energy dashboard",
+  "wizardDashboardNote": "As Home Assistant counts the costs: {prices}.",
+  "wizardBillingHint": "Optional: as on your bills, e.g. from 15 November every 2 months. Adds a billing period tab."
 }

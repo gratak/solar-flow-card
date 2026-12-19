@@ -3,6 +3,7 @@
 ## 2.5.0-beta.2
 
 - **Prices from the Energy dashboard** ([#223](https://github.com/gratak/solar-flow-card/issues/223)): without prices of its own (and without Energy Bill), the card takes the grid prices set in Home Assistant's Energy dashboard: its price sensor, its fixed price, or the cost and compensation statistics divided by the energy, hour by hour. Savings, costs, the value of the energy sold, the payback and what each consumer cost then match the dashboard. The editor (Prices and billing) shows them, and `energy_prices: false` turns them off.
+- **More in the quick start**: the prices step offers the Energy dashboard's prices when it has some (*No prices* then really means none), and asks for the billing period as on your bills.
 
 ## 2.4.4
 

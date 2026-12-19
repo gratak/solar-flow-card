@@ -745,5 +745,8 @@
   "editorDashboardPrices": "Ceny z panelu Energia w Home Assistancie ({prices}), tak jak liczy on koszty. Ceny wpisane tutaj je zastępują.",
   "editorDashboardBuy": "zakup {value}",
   "editorDashboardSell": "sprzedaż {value}",
-  "editorDashboardFromCost": "z kosztów w {entity}"
+  "editorDashboardFromCost": "z kosztów w {entity}",
+  "wizardDashboard": "Ceny z panelu Energia",
+  "wizardDashboardNote": "Tak jak Home Assistant liczy koszty: {prices}.",
+  "wizardBillingHint": "Opcjonalnie: jak na rachunkach, np. od 15 listopada co 2 miesiące. Dodaje zakładkę okresu rozliczeniowego."
 }

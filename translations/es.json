@@ -745,5 +745,8 @@
   "editorDashboardPrices": "Precios del panel de Energía de Home Assistant ({prices}), tal como calcula los costes. Los precios que pongas aquí los sustituyen.",
   "editorDashboardBuy": "compra {value}",
   "editorDashboardSell": "venta {value}",
-  "editorDashboardFromCost": "a partir de los costes de {entity}"
+  "editorDashboardFromCost": "a partir de los costes de {entity}",
+  "wizardDashboard": "Precios del panel de Energía",
+  "wizardDashboardNote": "Tal como Home Assistant calcula los costes: {prices}.",
+  "wizardBillingHint": "Opcional: como en tus facturas, p. ej. desde el 15 de noviembre cada 2 meses. Añade una pestaña del periodo de facturación."
 }

@@ -745,5 +745,8 @@
   "editorDashboardPrices": "Prezzi dalla dashboard Energia di Home Assistant ({prices}), come calcola i costi. I prezzi impostati qui li sostituiscono.",
   "editorDashboardBuy": "acquisto {value}",
   "editorDashboardSell": "vendita {value}",
-  "editorDashboardFromCost": "dai costi in {entity}"
+  "editorDashboardFromCost": "dai costi in {entity}",
+  "wizardDashboard": "Prezzi dalla dashboard Energia",
+  "wizardDashboardNote": "Come Home Assistant calcola i costi: {prices}.",
+  "wizardBillingHint": "Facoltativo: come nelle bollette, ad es. dal 15 novembre ogni 2 mesi. Aggiunge una scheda del periodo di fatturazione."
 }

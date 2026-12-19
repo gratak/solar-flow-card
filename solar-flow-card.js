@@ -861,7 +861,10 @@ const TRANSLATIONS = {
     "editorDashboardPrices": "Prices from Home Assistant's Energy dashboard ({prices}), as it counts the costs. Prices set here replace them.",
     "editorDashboardBuy": "buying {value}",
     "editorDashboardSell": "selling {value}",
-    "editorDashboardFromCost": "from the costs in {entity}"
+    "editorDashboardFromCost": "from the costs in {entity}",
+    "wizardDashboard": "Prices from the Energy dashboard",
+    "wizardDashboardNote": "As Home Assistant counts the costs: {prices}.",
+    "wizardBillingHint": "Optional: as on your bills, e.g. from 15 November every 2 months. Adds a billing period tab."
   },
   "de": {
     "languageName": "Deutsch",
@@ -1610,7 +1613,10 @@ const TRANSLATIONS = {
     "editorDashboardPrices": "Preise aus dem Energie-Dashboard von Home Assistant ({prices}), wie es die Kosten berechnet. Hier eingetragene Preise ersetzen sie.",
     "editorDashboardBuy": "Bezug {value}",
     "editorDashboardSell": "Einspeisung {value}",
-    "editorDashboardFromCost": "aus den Kosten in {entity}"
+    "editorDashboardFromCost": "aus den Kosten in {entity}",
+    "wizardDashboard": "Preise aus dem Energie-Dashboard",
+    "wizardDashboardNote": "Wie Home Assistant die Kosten berechnet: {prices}.",
+    "wizardBillingHint": "Optional: wie auf deinen Rechnungen, z. B. ab 15. November alle 2 Monate. Fügt einen Tab für den Abrechnungszeitraum hinzu."
   },
   "es": {
     "languageName": "Español",
@@ -2359,7 +2365,10 @@ const TRANSLATIONS = {
     "editorDashboardPrices": "Precios del panel de Energía de Home Assistant ({prices}), tal como calcula los costes. Los precios que pongas aquí los sustituyen.",
     "editorDashboardBuy": "compra {value}",
     "editorDashboardSell": "venta {value}",
-    "editorDashboardFromCost": "a partir de los costes de {entity}"
+    "editorDashboardFromCost": "a partir de los costes de {entity}",
+    "wizardDashboard": "Precios del panel de Energía",
+    "wizardDashboardNote": "Tal como Home Assistant calcula los costes: {prices}.",
+    "wizardBillingHint": "Opcional: como en tus facturas, p. ej. desde el 15 de noviembre cada 2 meses. Añade una pestaña del periodo de facturación."
   },
   "fr": {
     "languageName": "Français",
@@ -3108,7 +3117,10 @@ const TRANSLATIONS = {
     "editorDashboardPrices": "Prix du tableau de bord Énergie de Home Assistant ({prices}), comme il calcule les coûts. Les prix saisis ici les remplacent.",
     "editorDashboardBuy": "achat {value}",
     "editorDashboardSell": "vente {value}",
-    "editorDashboardFromCost": "à partir des coûts de {entity}"
+    "editorDashboardFromCost": "à partir des coûts de {entity}",
+    "wizardDashboard": "Prix du tableau Énergie",
+    "wizardDashboardNote": "Comme Home Assistant calcule les coûts : {prices}.",
+    "wizardBillingHint": "Facultatif : comme sur vos factures, p. ex. à partir du 15 novembre tous les 2 mois. Ajoute un onglet pour la période de facturation."
   },
   "it": {
     "languageName": "Italiano",
@@ -3857,7 +3869,10 @@ const TRANSLATIONS = {
     "editorDashboardPrices": "Prezzi dalla dashboard Energia di Home Assistant ({prices}), come calcola i costi. I prezzi impostati qui li sostituiscono.",
     "editorDashboardBuy": "acquisto {value}",
     "editorDashboardSell": "vendita {value}",
-    "editorDashboardFromCost": "dai costi in {entity}"
+    "editorDashboardFromCost": "dai costi in {entity}",
+    "wizardDashboard": "Prezzi dalla dashboard Energia",
+    "wizardDashboardNote": "Come Home Assistant calcola i costi: {prices}.",
+    "wizardBillingHint": "Facoltativo: come nelle bollette, ad es. dal 15 novembre ogni 2 mesi. Aggiunge una scheda del periodo di fatturazione."
   },
   "nl": {
     "languageName": "Nederlands",
@@ -4606,7 +4621,10 @@ const TRANSLATIONS = {
     "editorDashboardPrices": "Prijzen uit het energiedashboard van Home Assistant ({prices}), zoals het de kosten berekent. Prijzen die je hier invult vervangen ze.",
     "editorDashboardBuy": "inkoop {value}",
     "editorDashboardSell": "verkoop {value}",
-    "editorDashboardFromCost": "uit de kosten in {entity}"
+    "editorDashboardFromCost": "uit de kosten in {entity}",
+    "wizardDashboard": "Prijzen uit het energiedashboard",
+    "wizardDashboardNote": "Zoals Home Assistant de kosten berekent: {prices}.",
+    "wizardBillingHint": "Optioneel: zoals op je rekeningen, bv. vanaf 15 november elke 2 maanden. Voegt een tab voor de factuurperiode toe."
   },
   "pl": {
     "languageName": "Polski",
@@ -5355,7 +5373,10 @@ const TRANSLATIONS = {
     "editorDashboardPrices": "Ceny z panelu Energia w Home Assistancie ({prices}), tak jak liczy on koszty. Ceny wpisane tutaj je zastępują.",
     "editorDashboardBuy": "zakup {value}",
     "editorDashboardSell": "sprzedaż {value}",
-    "editorDashboardFromCost": "z kosztów w {entity}"
+    "editorDashboardFromCost": "z kosztów w {entity}",
+    "wizardDashboard": "Ceny z panelu Energia",
+    "wizardDashboardNote": "Tak jak Home Assistant liczy koszty: {prices}.",
+    "wizardBillingHint": "Opcjonalnie: jak na rachunkach, np. od 15 listopada co 2 miesiące. Dodaje zakładkę okresu rozliczeniowego."
   },
   "pt": {
     "languageName": "Português",
@@ -6104,7 +6125,10 @@ const TRANSLATIONS = {
     "editorDashboardPrices": "Preços do painel de Energia do Home Assistant ({prices}), tal como calcula os custos. Os preços definidos aqui substituem-nos.",
     "editorDashboardBuy": "compra {value}",
     "editorDashboardSell": "venda {value}",
-    "editorDashboardFromCost": "a partir dos custos em {entity}"
+    "editorDashboardFromCost": "a partir dos custos em {entity}",
+    "wizardDashboard": "Preços do painel de Energia",
+    "wizardDashboardNote": "Tal como o Home Assistant calcula os custos: {prices}.",
+    "wizardBillingHint": "Opcional: como nas faturas, p. ex. a partir de 15 de novembro a cada 2 meses. Acrescenta um separador do período de faturação."
   }
 };
 
@@ -16691,13 +16715,18 @@ class SolarFlowCardEditor extends HTMLElement {
     if (bill || c.price_import !== undefined || c.price_import_periods !== undefined || c.price_export !== undefined) return "";
     const found = energyDashboardPrices(SHARED_CACHE.get("energy-prefs")?.data, this._hass);
     if (!found) return "";
-    const describe = (setting) => (setting.entity ? fieldValue(this._hass.states[setting.entity], "any", t.locale) || setting.entity
-      : setting.cost ? fill(t.editorDashboardFromCost, { entity: setting.cost }) : `${formatNumber(setting.value, t.locale, 2)} ${c.currency ?? t.currency}/kWh`);
-    const list = [found.import && fill(t.editorDashboardBuy, { value: describe(found.import) }), found.export && fill(t.editorDashboardSell, { value: describe(found.export) })].filter(Boolean).join(", ");
+    const list = this._dashboardPriceList(t, found);
     const on = c.energy_prices !== false;
     return `
       <div class="switch"><label for="energy-prices">${escapeHtml(t.editorDashboardUse)}</label><input id="energy-prices" type="checkbox" ${on ? "checked" : ""} /></div>
       <p class="${on ? "note" : "hint"}">${escapeHtml(fill(t.editorDashboardPrices, { prices: list }))}</p>`;
+  }
+
+  // "buying …, selling …" for the Energy dashboard's prices.
+  _dashboardPriceList(t, found) {
+    const describe = (setting) => (setting.entity ? fieldValue(this._hass.states[setting.entity], "any", t.locale) || setting.entity
+      : setting.cost ? fill(t.editorDashboardFromCost, { entity: setting.cost }) : `${formatNumber(setting.value, t.locale, 2)} ${this._config.currency ?? t.currency}/kWh`);
+    return [found.import && fill(t.editorDashboardBuy, { value: describe(found.import) }), found.export && fill(t.editorDashboardSell, { value: describe(found.export) })].filter(Boolean).join(", ");
   }
 
   _pricesHtml(t) {
@@ -16919,7 +16948,9 @@ class SolarFlowCardEditor extends HTMLElement {
     const bill = energyBillPrices(this._hass);
     this._wizard = {
       source, entities: null, daily: true,
-      prices: bill && (!importPrice || importPrice.entity === bill.buy) ? "energy_bill" : this._config.settlement === "net_billing" ? "billing" : importPrice?.entity ? "sensor" : importPrice ? "fixed" : "none",
+      prices: bill && (!importPrice || importPrice.entity === bill.buy) ? "energy_bill" : this._config.settlement === "net_billing" ? "billing" : importPrice?.entity ? "sensor" : importPrice ? "fixed"
+        : this._config.energy_prices !== false && energyDashboardPrices(energy, this._hass) ? "dashboard" : "none",
+      billingStart: this._config.billing_period?.start ?? "", billingMonths: String(this._config.billing_period?.months ?? 1),
       priceImport: importPrice?.value ?? "", priceExport: priceSetting(this._config.price_export)?.value ?? "", priceSensor: importPrice?.entity || "",
       theme: this._config.theme || "diorama", preset: Array.isArray(this._config.sections) && this._config.sections.length === 1 ? "chart" : "full",
       // First the media, then a step or two for each one chosen.
@@ -16987,9 +17018,11 @@ class SolarFlowCardEditor extends HTMLElement {
     } else if (step === "prices") {
       const rce = detectRcePrice(this._hass);
       const bill = energyBillPrices(this._hass);
+      const dashboard = bill ? null : energyDashboardPrices(SHARED_CACHE.get("energy-prefs")?.data, this._hass);
       const billPrices = bill ? [bill.buy && fill(t.editorEnergyBillBuy, { value: fieldValue(this._hass.states[bill.buy], "any", t.locale) }), bill.sell && fill(t.editorEnergyBillSell, { value: fieldValue(this._hass.states[bill.sell], "any", t.locale) })].filter(Boolean).join(", ") : "";
       body = `<div class="choices">
         ${bill ? choice("prices", "energy_bill", t.wizardEnergyBill, fill(t.wizardEnergyBillNote, { prices: billPrices }), w.prices === "energy_bill") : ""}
+        ${dashboard ? choice("prices", "dashboard", t.wizardDashboard, fill(t.wizardDashboardNote, { prices: this._dashboardPriceList(t, dashboard) }), w.prices === "dashboard") : ""}
         ${choice("prices", "none", t.wizardNoPrices, "", w.prices === "none")}
         ${choice("prices", "fixed", t.editorSettlementFixed, t.wizardFixedNote, w.prices === "fixed")}
         ${choice("prices", "billing", t.editorSettlementBilling, rce ? fill(t.editorRceFound, { entity: rce, value: fieldValue(this._hass.states[rce], "any", t.locale) }) : t.wizardBillingNote, w.prices === "billing")}
@@ -16997,7 +17030,18 @@ class SolarFlowCardEditor extends HTMLElement {
       </div>
       ${w.prices === "fixed" || w.prices === "billing" ? `<label><span>${escapeHtml(t.editorPriceImport)}</span><input type="number" min="0" step="0.01" data-wiz-input="priceImport" value="${escapeHtml(String(w.priceImport))}" /></label>` : ""}
       ${w.prices === "fixed" ? `<label><span>${escapeHtml(t.editorPriceExport)}</span><input type="number" min="0" step="0.01" data-wiz-input="priceExport" value="${escapeHtml(String(w.priceExport))}" /></label>` : ""}
-      ${w.prices === "sensor" ? this._picker("wizard.priceSensor", t.editorPriceImportSensor, w.priceSensor, "sensor", { kind: "price" }) : ""}`;
+      ${w.prices === "sensor" ? this._picker("wizard.priceSensor", t.editorPriceImportSensor, w.priceSensor, "sensor", { kind: "price" }) : ""}
+      ${w.prices === "none" ? "" : `
+      <div class="box">
+        <span class="title">${escapeHtml(t.editorBillingPeriod)}</span>
+        <div class="grid">
+          <label><span>${escapeHtml(t.editorBillingStart)}</span><input type="date" data-wiz-input="billingStart" value="${escapeHtml(String(w.billingStart))}" /></label>
+          <label><span>${escapeHtml(t.editorBillingMonths)}</span>
+            <select data-wiz-input="billingMonths">${[1, 2, 3, 4, 6, 12].map((n) => `<option value="${n}" ${String(w.billingMonths) === String(n) ? "selected" : ""}>${n}</option>`).join("")}</select>
+          </label>
+        </div>
+        <p class="hint">${escapeHtml(t.wizardBillingHint)}</p>
+      </div>`}`;
     } else {
       const labels = { simple: [t.wizardSimple, t.wizardSimpleNote], full: [t.wizardFull, t.wizardFullNote], battery: [t.wizardBattery, t.wizardBatteryNote], chart: [t.wizardChart, t.wizardChartNote] };
       body = `<div class="themes">${THEMES.map((theme) => `<button type="button" data-wiz="theme" data-value="${theme}" class="${w.theme === theme ? "on" : ""}">${escapeHtml(t.themeNames[theme])}</button>`).join("")}</div>
@@ -17053,7 +17097,15 @@ class SolarFlowCardEditor extends HTMLElement {
       else next.energy_sensors = "total";
       Object.assign(next, INTEGRATION_SIGNS[w.source.slice(4)] || {});
     }
-    for (const key of ["price_import", "price_export", "settlement"]) delete next[key];
+    for (const key of ["price_import", "price_export", "settlement", "energy_prices"]) delete next[key];
+    // "No prices" also means none from the Energy dashboard.
+    if (w.prices === "none" && !energyBillPrices(this._hass) && energyDashboardPrices(SHARED_CACHE.get("energy-prefs")?.data, this._hass)) next.energy_prices = false;
+    // The billing period, as on the bills (left as it was without prices).
+    if (w.prices !== "none") {
+      const period = billingSetting({ start: w.billingStart }) ? { ...(next.billing_period || {}), start: w.billingStart, months: Number(w.billingMonths) || 1 } : null;
+      if (period) next.billing_period = period;
+      else delete next.billing_period;
+    }
     if (w.prices === "fixed") Object.assign(next, { price_import: number(w.priceImport), price_export: number(w.priceExport) });
     if (w.prices === "billing") Object.assign(next, { settlement: "net_billing", price_import: number(w.priceImport) });
     if (w.prices === "sensor" && w.priceSensor) next.price_import = w.priceSensor;
