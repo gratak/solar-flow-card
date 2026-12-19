@@ -885,7 +885,11 @@ const TRANSLATIONS = {
     "editorSunOn": "Show the Sun section",
     "editorSunOrientation": "House front faces (degrees: 0 north, 90 east, 180 south, 270 west)",
     "editorSunIrradiance": "Sunlight sensor (W/m², optional)",
-    "editorSunHint": "The place comes from Home Assistant's settings (Settings → System → General). The section shows the sun's path today over your house, sunrise and sunset, the day's length and when the sun is on the front of the house."
+    "editorSunHint": "The place comes from Home Assistant's settings (Settings → System → General). The section shows the sun's path today over your house, sunrise and sunset, the day's length and when the sun is on the front of the house.",
+    "wizardStepExtras": "Installation and extras",
+    "wizardExtrasHint": "Optional: enough for the battery forecast, the PV share, the payback and the Sun section. Leave empty what you don't know.",
+    "wizardForecastFound": "Found {entity}: the PV forecast section shows today and the next days.",
+    "wizardForecastHint": "With Solcast or Forecast.Solar: the forecast for today, what is left of it and tomorrow."
   },
   "de": {
     "languageName": "Deutsch",
@@ -1658,7 +1662,11 @@ const TRANSLATIONS = {
     "editorSunOn": "Abschnitt Sonne anzeigen",
     "editorSunOrientation": "Hausfront zeigt nach (Grad: 0 Nord, 90 Ost, 180 Süd, 270 West)",
     "editorSunIrradiance": "Einstrahlungssensor (W/m², optional)",
-    "editorSunHint": "Der Standort kommt aus den Home-Assistant-Einstellungen (Einstellungen → System → Allgemein). Der Abschnitt zeigt den heutigen Sonnenweg über dem Haus, Auf- und Untergang, die Tageslänge und wann die Sonne auf die Hausfront scheint."
+    "editorSunHint": "Der Standort kommt aus den Home-Assistant-Einstellungen (Einstellungen → System → Allgemein). Der Abschnitt zeigt den heutigen Sonnenweg über dem Haus, Auf- und Untergang, die Tageslänge und wann die Sonne auf die Hausfront scheint.",
+    "wizardStepExtras": "Anlage und Extras",
+    "wizardExtrasHint": "Optional: für die Speicherprognose, den PV-Anteil, die Amortisation und den Abschnitt Sonne. Was du nicht weißt, leer lassen.",
+    "wizardForecastFound": "{entity} gefunden: der Abschnitt PV-Prognose zeigt heute und die nächsten Tage.",
+    "wizardForecastHint": "Mit Solcast oder Forecast.Solar: die Prognose für heute, der Rest davon und morgen."
   },
   "es": {
     "languageName": "Español",
@@ -2431,7 +2439,11 @@ const TRANSLATIONS = {
     "editorSunOn": "Mostrar la sección Sol",
     "editorSunOrientation": "La fachada mira hacia (grados: 0 norte, 90 este, 180 sur, 270 oeste)",
     "editorSunIrradiance": "Sensor de irradiancia (W/m², opcional)",
-    "editorSunHint": "La ubicación sale de los ajustes de Home Assistant (Ajustes → Sistema → General). La sección muestra el recorrido del sol hoy sobre tu casa, la salida y la puesta, la duración del día y cuándo da el sol en la fachada."
+    "editorSunHint": "La ubicación sale de los ajustes de Home Assistant (Ajustes → Sistema → General). La sección muestra el recorrido del sol hoy sobre tu casa, la salida y la puesta, la duración del día y cuándo da el sol en la fachada.",
+    "wizardStepExtras": "Instalación y extras",
+    "wizardExtrasHint": "Opcional: para la previsión de la batería, la parte FV, la amortización y la sección Sol. Deja vacío lo que no sepas.",
+    "wizardForecastFound": "Encontrado {entity}: la sección Previsión FV muestra hoy y los próximos días.",
+    "wizardForecastHint": "Con Solcast o Forecast.Solar: la previsión de hoy, lo que queda de ella y la de mañana."
   },
   "fr": {
     "languageName": "Français",
@@ -3204,7 +3216,11 @@ const TRANSLATIONS = {
     "editorSunOn": "Afficher la section Soleil",
     "editorSunOrientation": "Façade orientée vers (degrés : 0 nord, 90 est, 180 sud, 270 ouest)",
     "editorSunIrradiance": "Capteur d’ensoleillement (W/m², facultatif)",
-    "editorSunHint": "La position vient des réglages de Home Assistant (Paramètres → Système → Général). La section montre la course du soleil aujourd’hui au-dessus de la maison, le lever et le coucher, la durée du jour et quand le soleil éclaire la façade."
+    "editorSunHint": "La position vient des réglages de Home Assistant (Paramètres → Système → Général). La section montre la course du soleil aujourd’hui au-dessus de la maison, le lever et le coucher, la durée du jour et quand le soleil éclaire la façade.",
+    "wizardStepExtras": "Installation et extras",
+    "wizardExtrasHint": "Facultatif : pour la prévision de la batterie, la part PV, le retour sur investissement et la section Soleil. Laissez vide ce que vous ne savez pas.",
+    "wizardForecastFound": "{entity} trouvé : la section Prévision PV montre aujourd’hui et les jours suivants.",
+    "wizardForecastHint": "Avec Solcast ou Forecast.Solar : la prévision du jour, ce qu’il en reste et celle de demain."
   },
   "it": {
     "languageName": "Italiano",
@@ -3977,7 +3993,11 @@ const TRANSLATIONS = {
     "editorSunOn": "Mostra la sezione Sole",
     "editorSunOrientation": "La facciata guarda verso (gradi: 0 nord, 90 est, 180 sud, 270 ovest)",
     "editorSunIrradiance": "Sensore di irraggiamento (W/m², facoltativo)",
-    "editorSunHint": "La posizione viene dalle impostazioni di Home Assistant (Impostazioni → Sistema → Generale). La sezione mostra il percorso del sole oggi sopra la casa, alba e tramonto, la durata del giorno e quando il sole batte sulla facciata."
+    "editorSunHint": "La posizione viene dalle impostazioni di Home Assistant (Impostazioni → Sistema → Generale). La sezione mostra il percorso del sole oggi sopra la casa, alba e tramonto, la durata del giorno e quando il sole batte sulla facciata.",
+    "wizardStepExtras": "Impianto ed extra",
+    "wizardExtrasHint": "Facoltativo: per la previsione della batteria, la quota FV, il rientro dell’investimento e la sezione Sole. Lascia vuoto ciò che non sai.",
+    "wizardForecastFound": "Trovato {entity}: la sezione Previsione FV mostra oggi e i giorni successivi.",
+    "wizardForecastHint": "Con Solcast o Forecast.Solar: la previsione di oggi, quanto ne resta e quella di domani."
   },
   "nl": {
     "languageName": "Nederlands",
@@ -4750,7 +4770,11 @@ const TRANSLATIONS = {
     "editorSunOn": "Sectie Zon tonen",
     "editorSunOrientation": "Voorgevel kijkt naar (graden: 0 noord, 90 oost, 180 zuid, 270 west)",
     "editorSunIrradiance": "Instralingssensor (W/m², optioneel)",
-    "editorSunHint": "De locatie komt uit de instellingen van Home Assistant (Instellingen → Systeem → Algemeen). De sectie toont de baan van de zon vandaag boven je huis, zonsopkomst en -ondergang, de daglengte en wanneer de zon op de voorgevel staat."
+    "editorSunHint": "De locatie komt uit de instellingen van Home Assistant (Instellingen → Systeem → Algemeen). De sectie toont de baan van de zon vandaag boven je huis, zonsopkomst en -ondergang, de daglengte en wanneer de zon op de voorgevel staat.",
+    "wizardStepExtras": "Installatie en extra's",
+    "wizardExtrasHint": "Optioneel: voor de batterijprognose, het PV-aandeel, de terugverdientijd en de sectie Zon. Laat leeg wat je niet weet.",
+    "wizardForecastFound": "{entity} gevonden: de sectie PV-prognose toont vandaag en de komende dagen.",
+    "wizardForecastHint": "Met Solcast of Forecast.Solar: de prognose voor vandaag, wat ervan over is en morgen."
   },
   "pl": {
     "languageName": "Polski",
@@ -5523,7 +5547,11 @@ const TRANSLATIONS = {
     "editorSunOn": "Pokaż sekcję Słońce",
     "editorSunOrientation": "Front domu skierowany na (stopnie: 0 północ, 90 wschód, 180 południe, 270 zachód)",
     "editorSunIrradiance": "Czujnik nasłonecznienia (W/m², opcjonalnie)",
-    "editorSunHint": "Położenie karta bierze z ustawień Home Assistanta (Ustawienia → System → Ogólne). Sekcja pokazuje dzisiejszą drogę słońca nad domem, wschód i zachód, długość dnia i to, kiedy słońce świeci na front domu."
+    "editorSunHint": "Położenie karta bierze z ustawień Home Assistanta (Ustawienia → System → Ogólne). Sekcja pokazuje dzisiejszą drogę słońca nad domem, wschód i zachód, długość dnia i to, kiedy słońce świeci na front domu.",
+    "wizardStepExtras": "Instalacja i dodatki",
+    "wizardExtrasHint": "Opcjonalne: potrzebne do prognozy magazynu, udziału PV, zwrotu inwestycji i sekcji Słońce. Czego nie wiesz, zostaw puste.",
+    "wizardForecastFound": "Znaleziono {entity}: sekcja Prognoza PV pokaże dziś i kolejne dni.",
+    "wizardForecastHint": "Z Solcast albo Forecast.Solar: prognoza na dziś, ile z niej zostało i na jutro."
   },
   "pt": {
     "languageName": "Português",
@@ -6296,7 +6324,11 @@ const TRANSLATIONS = {
     "editorSunOn": "Mostrar a secção Sol",
     "editorSunOrientation": "Fachada da casa virada para (graus: 0 norte, 90 leste, 180 sul, 270 oeste)",
     "editorSunIrradiance": "Sensor de irradiância (W/m², opcional)",
-    "editorSunHint": "A localização vem das definições do Home Assistant (Definições → Sistema → Geral). A secção mostra o percurso do sol hoje sobre a casa, o nascer e o pôr do sol, a duração do dia e quando o sol bate na fachada."
+    "editorSunHint": "A localização vem das definições do Home Assistant (Definições → Sistema → Geral). A secção mostra o percurso do sol hoje sobre a casa, o nascer e o pôr do sol, a duração do dia e quando o sol bate na fachada.",
+    "wizardStepExtras": "Instalação e extras",
+    "wizardExtrasHint": "Opcional: para a previsão da bateria, a parte FV, o retorno do investimento e a secção Sol. Deixe vazio o que não sabe.",
+    "wizardForecastFound": "Encontrado {entity}: a secção Previsão FV mostra hoje e os próximos dias.",
+    "wizardForecastHint": "Com Solcast ou Forecast.Solar: a previsão de hoje, o que falta dela e a de amanhã."
   }
 };
 
@@ -7807,6 +7839,20 @@ function sunData(hass, config, now = new Date()) {
     orientation: Number.isFinite(orientation) ? ((orientation % 360) + 360) % 360 : null,
     irradiance: light && stateNumber(light) !== null ? { value: stateNumber(light), unit: stateUnit(light) || "W/m²", entityId: light.entity_id } : null,
     entityId: state ? "sun.sun" : null,
+  };
+}
+
+// The forecast sensors of Solcast or Forecast.Solar, found by their usual
+// entity ids, for the quick start: { today, remaining, tomorrow }.
+function detectPvForecast(hass) {
+  const states = hass?.states || {};
+  const find = (pattern) => Object.keys(states).filter((id) => id.startsWith("sensor.") && pattern.test(id) && kwhOf(states[id]) !== null).sort()[0] || "";
+  const today = find(/_(forecast_today|energy_production_today)(_\d+)?$/);
+  if (!today) return null;
+  return {
+    today,
+    remaining: find(/_(forecast_remaining_today|energy_production_today_remaining)(_\d+)?$/),
+    tomorrow: find(/_(forecast_tomorrow|energy_production_tomorrow)(_\d+)?$/),
   };
 }
 
@@ -16441,6 +16487,7 @@ class SolarFlowCardEditor extends HTMLElement {
     else if (group === "gas" || group === "water") this._setIn(group, key, value);
     else if (group === "wizard") {
       if (key === "priceSensor") this._wizard.priceSensor = value || "";
+      else if (/^fc[A-Z]/.test(key)) this._wizard.forecast = { ...this._wizard.forecast, [key.slice(2).toLowerCase()]: value || "", found: false };
       else if (UTILITY_KINDS.includes(key)) this._wizard[key].meter = value || "";
       else this._wizard.entities = { ...this._wizard.entities, [key]: value || undefined };
     }
@@ -17314,14 +17361,26 @@ class SolarFlowCardEditor extends HTMLElement {
       // First the media, then a step or two for each one chosen.
       at: 0, media: ["energy", ...UTILITY_KINDS].filter((kind) => this._mediaOn(kind)),
       gas: { meter: "", price: "" }, water: { meter: "", price: "" },
+      // Installation and extras: what the forecasts, the payback and the Sun use.
+      pvCapacity: this._config.pv_capacity ?? "", batteryCapacity: this._config.battery_capacity ?? "",
+      forecast: this._wizardForecast(),
+      sun: Boolean(this._config.sun), orientation: (this._config.sun && typeof this._config.sun === "object" ? this._config.sun.orientation : "") ?? "",
     };
     this._withAuto();
     this._render();
   }
 
+  // The PV forecast sensors set in the card, else the ones found.
+  _wizardForecast() {
+    const f = this._config.pv_forecast && typeof this._config.pv_forecast === "object" ? this._config.pv_forecast : null;
+    if (f?.today) return { today: f.today || "", remaining: f.remaining || "", tomorrow: Array.isArray(f.days) ? f.days[0] || "" : "", found: false };
+    const found = detectPvForecast(this._hass);
+    return found ? { ...found, found: true } : { today: "", remaining: "", tomorrow: "", found: false };
+  }
+
   _wizardSteps() {
     const media = this._wizard.media;
-    return ["media", ...(media.includes("energy") ? ["source", "prices"] : []), ...UTILITY_KINDS.filter((kind) => media.includes(kind)), "look"];
+    return ["media", ...(media.includes("energy") ? ["source", "prices", "extras"] : []), ...UTILITY_KINDS.filter((kind) => media.includes(kind)), "look"];
   }
 
   _wizardHtml(t) {
@@ -17387,12 +17446,33 @@ class SolarFlowCardEditor extends HTMLElement {
       ${w.prices === "fixed" || w.prices === "billing" ? `<label><span>${escapeHtml(t.editorPriceImport)}</span><input type="number" min="0" step="0.01" data-wiz-input="priceImport" value="${escapeHtml(String(w.priceImport))}" /></label>` : ""}
       ${w.prices === "fixed" ? `<label><span>${escapeHtml(t.editorPriceExport)}</span><input type="number" min="0" step="0.01" data-wiz-input="priceExport" value="${escapeHtml(String(w.priceExport))}" /></label>` : ""}
       ${w.prices === "sensor" ? this._picker("wizard.priceSensor", t.editorPriceImportSensor, w.priceSensor, "sensor", { kind: "price" }) : ""}`;
+    } else if (step === "extras") {
+      const f = w.forecast;
+      body = `<p class="hint">${escapeHtml(t.wizardExtrasHint)}</p>
+        <div class="grid">
+          <label><span>${escapeHtml(t.editorPvCapacity)}</span><input type="number" min="0" step="0.1" inputmode="decimal" data-wiz-input="pvCapacity" value="${escapeHtml(String(w.pvCapacity))}" /></label>
+          <label><span>${escapeHtml(t.editorBatteryCapacity)}</span><input type="number" min="0" step="0.1" inputmode="decimal" data-wiz-input="batteryCapacity" value="${escapeHtml(String(w.batteryCapacity))}" /></label>
+        </div>
+        <div class="box">
+          <span class="title">${escapeHtml(t.pvForecastTitle)}</span>
+          <p class="hint">${escapeHtml(f.found ? fill(t.wizardForecastFound, { entity: f.today }) : t.wizardForecastHint)}</p>
+          <div class="pickers">
+            ${this._picker("wizard.fcToday", t.editorPvfToday, f.today)}
+            ${this._picker("wizard.fcRemaining", t.editorPvfRemaining, f.remaining)}
+            ${this._picker("wizard.fcTomorrow", t.tomorrow.charAt(0).toUpperCase() + t.tomorrow.slice(1), f.tomorrow)}
+          </div>
+        </div>
+        <div class="box">
+          <div class="switch"><label for="wiz-sun">${escapeHtml(t.editorSunOn)}</label><input id="wiz-sun" type="checkbox" data-wiz-sun ${w.sun ? "checked" : ""} /></div>
+          ${w.sun ? `<label><span>${escapeHtml(t.editorSunOrientation)}</span><input type="number" min="0" max="359" step="1" data-wiz-input="orientation" placeholder="180" value="${escapeHtml(String(w.orientation ?? ""))}" /></label>` : ""}
+          <p class="hint">${escapeHtml(t.editorSunHint)}</p>
+        </div>`;
     } else {
       const labels = { simple: [t.wizardSimple, t.wizardSimpleNote], full: [t.wizardFull, t.wizardFullNote], battery: [t.wizardBattery, t.wizardBatteryNote], chart: [t.wizardChart, t.wizardChartNote] };
       body = `<div class="themes">${THEMES.map((theme) => `<button type="button" data-wiz="theme" data-value="${theme}" class="${w.theme === theme ? "on" : ""}">${escapeHtml(t.themeNames[theme])}</button>`).join("")}</div>
         ${w.media.includes("energy") ? `<div class="choices">${Object.keys(WIZARD_PRESETS).map((key) => choice("preset", key, labels[key][0], labels[key][1], w.preset === key)).join("")}</div>` : ""}`;
     }
-    const titles = { media: t.wizardStepMedia, source: t.wizardStepSource, prices: t.wizardStepPrices, gas: `${MEDIA_ICON.gas} ${t.utility_gas}`, water: `${MEDIA_ICON.water} ${t.utility_water}`, look: t.wizardStepLook };
+    const titles = { media: t.wizardStepMedia, source: t.wizardStepSource, prices: t.wizardStepPrices, extras: t.wizardStepExtras, gas: `${MEDIA_ICON.gas} ${t.utility_gas}`, water: `${MEDIA_ICON.water} ${t.utility_water}`, look: t.wizardStepLook };
     const first = w.at === 0;
     const last = w.at === steps.length - 1;
     return `<div class="wizard">
@@ -17452,6 +17532,23 @@ class SolarFlowCardEditor extends HTMLElement {
       if (bill.sell) Object.assign(next, { price_export: bill.sell, settlement: "net_billing" });
       for (const key of ["price_import_periods", "price_import_add", "price_import_multiplier", "billing_factor"]) delete next[key];
     }
+    // Installation and extras.
+    next.pv_capacity = number(w.pvCapacity);
+    next.battery_capacity = number(w.batteryCapacity);
+    const f = w.forecast;
+    const pvf = next.pv_forecast && typeof next.pv_forecast === "object" ? { ...next.pv_forecast } : {};
+    if (f.today) {
+      Object.assign(pvf, { today: f.today, remaining: f.remaining || undefined });
+      const rest = Array.isArray(pvf.days) ? pvf.days.slice(1) : [];
+      pvf.days = f.tomorrow ? [f.tomorrow, ...rest] : rest.length ? rest : undefined;
+      for (const key of Object.keys(pvf)) if (pvf[key] === undefined) delete pvf[key];
+      next.pv_forecast = pvf;
+    } else delete next.pv_forecast;
+    const orientation = number(w.orientation);
+    const sunOpt = next.sun && typeof next.sun === "object" ? { ...next.sun } : {};
+    if (isNum(orientation)) sunOpt.orientation = ((Math.round(orientation) % 360) + 360) % 360;
+    else delete sunOpt.orientation;
+    next.sun = w.sun ? (Object.keys(sunOpt).length ? sunOpt : true) : undefined;
     delete next.sections;
     delete next.show_solar;
     Object.assign(next, WIZARD_PRESETS[w.preset] || {});
@@ -17730,6 +17827,10 @@ class SolarFlowCardEditor extends HTMLElement {
     root.querySelectorAll("[data-wiz-price]").forEach((input) => input.addEventListener("change", (e) => { this._wizard[input.dataset.wizPrice].price = e.target.value; }));
     root.querySelectorAll("[data-wiz-input]").forEach((input) => input.addEventListener("change", (e) => { this._wizard[input.dataset.wizInput] = e.target.value; }));
     root.querySelector("[data-wiz-daily]")?.addEventListener("change", (e) => { this._wizard.daily = Boolean(e.target.value); });
+    root.querySelector("[data-wiz-sun]")?.addEventListener("change", (e) => {
+      this._wizard.sun = e.target.checked;
+      this._render();
+    });
     root.querySelectorAll("[data-wiz-nav]").forEach((button) => button.addEventListener("click", () => {
       const action = button.dataset.wizNav;
       if (action === "close") this._wizard = null;

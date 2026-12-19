@@ -3,6 +3,7 @@
 ## 2.5.0-beta.1
 
 - **The Sun section** ([#222](https://github.com/gratak/solar-flow-card/issues/222)): `sun: true` (or in the editor under PV forecast) shows a compass with your house in the middle and today's path of the sun over it, sunrise and sunset with their direction, the sun now and its highest point, the day's length against yesterday and, with a PV forecast, the next hours' production. `orientation:` turns the house the way it stands and tells when the sun is on its front; `irradiance:` adds a sunlight sensor in W/m². The place comes from Home Assistant's settings.
+- **More in the quick start**: a new step, *Installation and extras*, asks for the PV power and the battery capacity, sets the PV forecast (it finds Solcast's or Forecast.Solar's sensors itself) and turns on the Sun section with the way the house faces.
 
 ## 2.4.4
 

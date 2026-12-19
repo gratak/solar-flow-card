@@ -769,5 +769,9 @@
   "editorSunOn": "Afficher la section Soleil",
   "editorSunOrientation": "Façade orientée vers (degrés : 0 nord, 90 est, 180 sud, 270 ouest)",
   "editorSunIrradiance": "Capteur d’ensoleillement (W/m², facultatif)",
-  "editorSunHint": "La position vient des réglages de Home Assistant (Paramètres → Système → Général). La section montre la course du soleil aujourd’hui au-dessus de la maison, le lever et le coucher, la durée du jour et quand le soleil éclaire la façade."
+  "editorSunHint": "La position vient des réglages de Home Assistant (Paramètres → Système → Général). La section montre la course du soleil aujourd’hui au-dessus de la maison, le lever et le coucher, la durée du jour et quand le soleil éclaire la façade.",
+  "wizardStepExtras": "Installation et extras",
+  "wizardExtrasHint": "Facultatif : pour la prévision de la batterie, la part PV, le retour sur investissement et la section Soleil. Laissez vide ce que vous ne savez pas.",
+  "wizardForecastFound": "{entity} trouvé : la section Prévision PV montre aujourd’hui et les jours suivants.",
+  "wizardForecastHint": "Avec Solcast ou Forecast.Solar : la prévision du jour, ce qu’il en reste et celle de demain."
 }

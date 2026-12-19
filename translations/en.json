@@ -769,5 +769,9 @@
   "editorSunOn": "Show the Sun section",
   "editorSunOrientation": "House front faces (degrees: 0 north, 90 east, 180 south, 270 west)",
   "editorSunIrradiance": "Sunlight sensor (W/m², optional)",
-  "editorSunHint": "The place comes from Home Assistant's settings (Settings → System → General). The section shows the sun's path today over your house, sunrise and sunset, the day's length and when the sun is on the front of the house."
+  "editorSunHint": "The place comes from Home Assistant's settings (Settings → System → General). The section shows the sun's path today over your house, sunrise and sunset, the day's length and when the sun is on the front of the house.",
+  "wizardStepExtras": "Installation and extras",
+  "wizardExtrasHint": "Optional: enough for the battery forecast, the PV share, the payback and the Sun section. Leave empty what you don't know.",
+  "wizardForecastFound": "Found {entity}: the PV forecast section shows today and the next days.",
+  "wizardForecastHint": "With Solcast or Forecast.Solar: the forecast for today, what is left of it and tomorrow."
 }

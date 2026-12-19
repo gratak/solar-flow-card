@@ -769,5 +769,9 @@
   "editorSunOn": "Pokaż sekcję Słońce",
   "editorSunOrientation": "Front domu skierowany na (stopnie: 0 północ, 90 wschód, 180 południe, 270 zachód)",
   "editorSunIrradiance": "Czujnik nasłonecznienia (W/m², opcjonalnie)",
-  "editorSunHint": "Położenie karta bierze z ustawień Home Assistanta (Ustawienia → System → Ogólne). Sekcja pokazuje dzisiejszą drogę słońca nad domem, wschód i zachód, długość dnia i to, kiedy słońce świeci na front domu."
+  "editorSunHint": "Położenie karta bierze z ustawień Home Assistanta (Ustawienia → System → Ogólne). Sekcja pokazuje dzisiejszą drogę słońca nad domem, wschód i zachód, długość dnia i to, kiedy słońce świeci na front domu.",
+  "wizardStepExtras": "Instalacja i dodatki",
+  "wizardExtrasHint": "Opcjonalne: potrzebne do prognozy magazynu, udziału PV, zwrotu inwestycji i sekcji Słońce. Czego nie wiesz, zostaw puste.",
+  "wizardForecastFound": "Znaleziono {entity}: sekcja Prognoza PV pokaże dziś i kolejne dni.",
+  "wizardForecastHint": "Z Solcast albo Forecast.Solar: prognoza na dziś, ile z niej zostało i na jutro."
 }

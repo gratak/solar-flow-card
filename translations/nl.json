@@ -769,5 +769,9 @@
   "editorSunOn": "Sectie Zon tonen",
   "editorSunOrientation": "Voorgevel kijkt naar (graden: 0 noord, 90 oost, 180 zuid, 270 west)",
   "editorSunIrradiance": "Instralingssensor (W/m², optioneel)",
-  "editorSunHint": "De locatie komt uit de instellingen van Home Assistant (Instellingen → Systeem → Algemeen). De sectie toont de baan van de zon vandaag boven je huis, zonsopkomst en -ondergang, de daglengte en wanneer de zon op de voorgevel staat."
+  "editorSunHint": "De locatie komt uit de instellingen van Home Assistant (Instellingen → Systeem → Algemeen). De sectie toont de baan van de zon vandaag boven je huis, zonsopkomst en -ondergang, de daglengte en wanneer de zon op de voorgevel staat.",
+  "wizardStepExtras": "Installatie en extra's",
+  "wizardExtrasHint": "Optioneel: voor de batterijprognose, het PV-aandeel, de terugverdientijd en de sectie Zon. Laat leeg wat je niet weet.",
+  "wizardForecastFound": "{entity} gevonden: de sectie PV-prognose toont vandaag en de komende dagen.",
+  "wizardForecastHint": "Met Solcast of Forecast.Solar: de prognose voor vandaag, wat ervan over is en morgen."
 }

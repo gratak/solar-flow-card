@@ -769,5 +769,9 @@
   "editorSunOn": "Mostrar la sección Sol",
   "editorSunOrientation": "La fachada mira hacia (grados: 0 norte, 90 este, 180 sur, 270 oeste)",
   "editorSunIrradiance": "Sensor de irradiancia (W/m², opcional)",
-  "editorSunHint": "La ubicación sale de los ajustes de Home Assistant (Ajustes → Sistema → General). La sección muestra el recorrido del sol hoy sobre tu casa, la salida y la puesta, la duración del día y cuándo da el sol en la fachada."
+  "editorSunHint": "La ubicación sale de los ajustes de Home Assistant (Ajustes → Sistema → General). La sección muestra el recorrido del sol hoy sobre tu casa, la salida y la puesta, la duración del día y cuándo da el sol en la fachada.",
+  "wizardStepExtras": "Instalación y extras",
+  "wizardExtrasHint": "Opcional: para la previsión de la batería, la parte FV, la amortización y la sección Sol. Deja vacío lo que no sepas.",
+  "wizardForecastFound": "Encontrado {entity}: la sección Previsión FV muestra hoy y los próximos días.",
+  "wizardForecastHint": "Con Solcast o Forecast.Solar: la previsión de hoy, lo que queda de ella y la de mañana."
 }

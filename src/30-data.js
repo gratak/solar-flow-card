@@ -1093,6 +1093,20 @@ function sunData(hass, config, now = new Date()) {
   };
 }
 
+// The forecast sensors of Solcast or Forecast.Solar, found by their usual
+// entity ids, for the quick start: { today, remaining, tomorrow }.
+function detectPvForecast(hass) {
+  const states = hass?.states || {};
+  const find = (pattern) => Object.keys(states).filter((id) => id.startsWith("sensor.") && pattern.test(id) && kwhOf(states[id]) !== null).sort()[0] || "";
+  const today = find(/_(forecast_today|energy_production_today)(_\d+)?$/);
+  if (!today) return null;
+  return {
+    today,
+    remaining: find(/_(forecast_remaining_today|energy_production_today_remaining)(_\d+)?$/),
+    tomorrow: find(/_(forecast_tomorrow|energy_production_tomorrow)(_\d+)?$/),
+  };
+}
+
 // Forecast.Solar: `pv_forecast: { today, remaining, days: [...] }`, where
 // `days` lists the sensors for tomorrow and the days after it.
 // The hourly PV forecast as average watts per hour, keyed by the hour's

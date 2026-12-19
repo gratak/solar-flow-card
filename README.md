@@ -102,7 +102,7 @@ Copy `solar-flow-card.js` to `config/www/` and add a dashboard resource `/local/
 
 ## Configuration
 
-**Quick start:** for a new card the editor asks whether to use a short wizard or to set the card up by hand (the wizard is also behind its "Quick start" button): first what the card should follow (electricity, gas, water: any of them), then for electricity where the data comes from (DeyeCloud, the Energy dashboard, or your inverter's integration, whose sensors it proposes) and the prices, for gas and water the meter and its price, and last the look.
+**Quick start:** for a new card the editor asks whether to use a short wizard or to set the card up by hand (the wizard is also behind its "Quick start" button): first what the card should follow (electricity, gas, water: any of them), then for electricity where the data comes from (DeyeCloud, the Energy dashboard, or your inverter's integration, whose sensors it proposes), the prices, and the installation and extras (PV power, battery capacity, the PV forecast sensors of Solcast or Forecast.Solar, which it finds itself, and the Sun section with the way the house faces), for gas and water the meter and its price, and last the look.
 
 **Works out of the box in two cases:**
 - **DeyeCloud:** the integration's sensors are found automatically.
