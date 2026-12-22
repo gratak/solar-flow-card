@@ -102,7 +102,7 @@ Copy `solar-flow-card.js` to `config/www/` and add a dashboard resource `/local/
 
 ## Configuration
 
-**Quick start:** for a new card the editor asks whether to use a short wizard or to set the card up by hand (the wizard is also behind its "Quick start" button): first what the card should follow (electricity, gas, water: any of them), then for electricity where the data comes from (DeyeCloud, the Energy dashboard, or your inverter's integration, whose sensors it proposes) and the prices, for gas and water the meter and its price, and last the look.
+**Quick start:** for a new card the editor asks whether to use a short wizard or to set the card up by hand (the wizard is also behind its "Quick start" button): first what the card should follow (electricity, gas, water: any of them), then for electricity where the data comes from (DeyeCloud, the Energy dashboard, or your inverter's integration, whose sensors it proposes), the prices, and the installation and extras (PV power, battery capacity, the PV forecast sensors of Solcast or Forecast.Solar, which it finds itself, and the Sun section with the way the house faces), for gas and water the meter and its price, and last the look.
 
 **Works out of the box in two cases:**
 - **DeyeCloud:** the integration's sensors are found automatically.
@@ -219,6 +219,7 @@ A font installed on your device is used too, with neither option.
 | `inverter_details` | – | Any sensors to show in the Inverter details, e.g. the temperature or status of an inverter that is not DeyeCloud. When the solar power is not from DeyeCloud, they replace DeyeCloud's inverter readings. See the [configuration guide](docs/configuration.md#installation-section-all-optional). |
 | `virtual_storage` | – | Virtual storage with hourly net balancing, see [below](#virtual-storage-hourly-net-balancing). |
 | `pv_forecast` | – | PV production forecast from Solcast, Forecast.Solar or similar sensors, see [below](#pv-production-forecast). |
+| `sun` | – | The **Sun** section: today's path of the sun over your house, sunrise and sunset, the day's length and when the sun is on the front of the house, see [below](#sun). `true`, or `orientation:` / `irradiance:` as below. In the editor under PV forecast. |
 | `sections` | all | Which parts the card shows and in what order, see [Choosing and ordering sections](#choosing-and-ordering-sections). |
 | `collapsible` | `false` | `true`: tap a section's title to fold it into one line with its key value (also in the editor). The browser remembers what you folded. |
 | `collapsed` | – | With `collapsible`: the sections that start folded, e.g. `[panels, system]`. |
@@ -237,6 +238,7 @@ A font installed on your device is used too, with neither option.
 | `inverter` | Inverter details (opened from the inverter in the main view) |
 | `forecast` | Battery forecast |
 | `pv_forecast` | PV production forecast |
+| `sun` | Sun: the sun's path over the house (needs `sun:` or this id) |
 | `prices` | Energy prices by the hour, half hour or quarter hour, from a price sensor |
 | `virtual_storage` | Virtual storage |
 | `system` | Installation |
@@ -436,6 +438,18 @@ pv_forecast:
 ```
 
 With Forecast.Solar: `today: sensor.energy_production_today`, `remaining: sensor.energy_production_today_remaining`, `days: [sensor.energy_production_tomorrow]`. The sensors are read in kWh (Wh and MWh are converted). Without `remaining` the card shows today's forecast instead; the value is never calculated, so a missing sensor shows nothing rather than a guess.
+
+### Sun
+
+`sun: true` adds a **Sun** section: a compass with your house in the middle and today's path of the sun over it (solid where the sun has been, dashed where it is going, a dot for each hour), sunrise and sunset on the horizon with their direction, the sun now, its highest point, the day's length against yesterday and, with a PV forecast, the next hours' production. The place comes from Home Assistant's settings (Settings → System → General), the sun now from `sun.sun`; nothing else is needed.
+
+```yaml
+sun:
+  orientation: 180                   # optional: the compass direction the front of the house faces (0 north, 90 east, 180 south, 270 west)
+  irradiance: sensor.solar_radiation # optional: a sunlight sensor in W/m², e.g. from a weather station
+```
+
+With `orientation` the house is turned the way it stands, its front marked, and the section says when the sun is on the front today. `latitude:` and `longitude:` set another place. The section is also on with `sun` in `sections:`. In the editor under PV forecast.
 
 ### Gas and water
 

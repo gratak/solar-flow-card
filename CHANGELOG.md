@@ -5,6 +5,11 @@
 - **Prices from the Energy dashboard** ([#223](https://github.com/gratak/solar-flow-card/issues/223)): without prices of its own (and without Energy Bill), the card takes the grid prices set in Home Assistant's Energy dashboard: its price sensor, its fixed price, or the cost and compensation statistics divided by the energy, hour by hour. Savings, costs, the value of the energy sold, the payback and what each consumer cost then match the dashboard. The editor (Prices and billing) shows them, and `energy_prices: false` turns them off.
 - **More in the quick start**: the prices step offers the Energy dashboard's prices when it has some (*No prices* then really means none), and asks for the billing period as on your bills.
 
+## 2.5.0-beta.1
+
+- **The Sun section** ([#222](https://github.com/gratak/solar-flow-card/issues/222)): `sun: true` (or in the editor under PV forecast) shows a compass with your house in the middle and today's path of the sun over it, sunrise and sunset with their direction, the sun now and its highest point, the day's length against yesterday and, with a PV forecast, the next hours' production. `orientation:` turns the house the way it stands and tells when the sun is on its front; `irradiance:` adds a sunlight sensor in W/m². The place comes from Home Assistant's settings.
+- **More in the quick start**: a new step, *Installation and extras*, asks for the PV power and the battery capacity, sets the PV forecast (it finds Solcast's or Forecast.Solar's sensors itself) and turns on the Sun section with the way the house faces.
+
 ## 2.4.4
 
 - **Price sensors without a mean** ([#223](https://github.com/gratak/solar-flow-card/issues/223)): sensors with `state_class: total`, such as Energi Data Service's, keep no mean in the statistics, only the state. The card read only the mean, found no prices and priced the whole history at the current price, so the savings, the value of the energy sold and the payback moved with today's price. The card now also reads the state, works the year and all time out hour by hour for such sensors, and fills an hour with no price from the nearest known one instead of the current price.

@@ -105,6 +105,36 @@ const BASE_CSS = `
   .sfc-pvf-day.hourly { cursor: pointer; }
   .sfc-pvf-day.hourly small::after { content: " ›"; color: var(--sfc-muted); }
   .sfc-pvf-day.open small::after { content: " ⌄"; }
+  .sfc-sun-body { display: grid; grid-template-columns: minmax(130px, 180px) minmax(0, 400px); align-items: center; gap: 16px; }
+  .sfc-sun { container-type: inline-size; }
+  @container (max-width: 380px) { .sfc-sun-body { grid-template-columns: minmax(0, 1fr); gap: 8px; } .sfc-sun-map { max-width: 230px; margin: 0 auto; } }
+  .sfc-sun-map { display: block; width: 100%; height: auto; overflow: visible; }
+  .sfc-sun-ring { fill: color-mix(in srgb, var(--sfc-pv) 5%, transparent); stroke: var(--sfc-border); stroke-width: 1.2; }
+  .sfc-sun-ring.minor { fill: none; stroke-dasharray: 2 3; stroke-width: 0.8; }
+  .sfc-sun-compass text { fill: var(--sfc-muted); font-size: 11px; font-weight: 700; text-anchor: middle; font-family: var(--sfc-num-font, inherit); }
+  .sfc-sun-house rect { fill: var(--sfc-tile-bg, transparent); stroke: var(--sfc-text); stroke-width: 1.4; opacity: 0.85; }
+  .sfc-sun-house path { fill: none; stroke: var(--sfc-muted); stroke-width: 0.9; }
+  .sfc-sun-house path.front { stroke: var(--sfc-accent, var(--sfc-pv)); stroke-width: 3; stroke-linecap: round; }
+  .sfc-sun-path { fill: none; stroke: var(--sfc-pv); stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+  .sfc-sun-path.ahead { stroke-width: 1.6; stroke-dasharray: 3 4; opacity: 0.75; }
+  .sfc-sun-hour { fill: var(--sfc-pv); opacity: 0.7; }
+  .sfc-sun-horizon { fill: var(--sfc-bg, #fff); stroke: var(--sfc-pv); stroke-width: 1.4; }
+  .sfc-sun-ray { stroke: var(--sfc-pv); stroke-width: 1; stroke-dasharray: 1 3; opacity: 0.6; }
+  .sfc-sun-glow { fill: var(--sfc-pv); opacity: 0.18; }
+  .sfc-sun-now { fill: var(--sfc-pv); stroke: color-mix(in srgb, var(--sfc-pv) 60%, #fff); stroke-width: 1.5; }
+  .sfc-sun-now.down { fill: none; stroke: var(--sfc-muted); stroke-dasharray: 2 2; }
+  .sfc-sun-info { min-width: 0; }
+  .sfc-sun-info dl { display: grid; gap: 5px; margin: 0; }
+  .sfc-sun-info dl > div { display: flex; justify-content: space-between; align-items: baseline; gap: 4px 10px; flex-wrap: wrap; font-size: 13px; }
+  .sfc-sun-info dl > div[data-entity] { cursor: pointer; }
+  .sfc-sun-info dt { color: var(--sfc-muted); font-size: 12px; }
+  .sfc-sun-info dd { margin: 0; margin-left: auto; text-align: right; font-weight: 600; font-family: var(--sfc-num-font, inherit); }
+  .sfc-sun-next { margin-top: 10px; }
+  .sfc-sun-next small { color: var(--sfc-muted); font-size: 12px; }
+  .sfc-sun-next > div { display: flex; align-items: flex-end; gap: 4px; height: 30px; margin: 4px 0 14px; border-bottom: 1px solid var(--sfc-border); }
+  .sfc-sun-next span { position: relative; display: flex; flex: 1; flex-direction: column; justify-content: flex-end; height: 100%; }
+  .sfc-sun-next i { display: block; border-radius: 3px 3px 0 0; background: var(--sfc-pv); opacity: 0.8; }
+  .sfc-sun-next em { position: absolute; top: 100%; left: 0; right: 0; padding-top: 1px; color: var(--sfc-muted); font-size: 10px; font-style: normal; text-align: center; }
   .sfc-pvf-detail { margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--sfc-border); }
   .sfc-pvf-dhead { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 10px; margin-bottom: 8px; font-size: 13px; }
   .sfc-pvf-dhead span { color: var(--sfc-muted); font-size: 12px; }
