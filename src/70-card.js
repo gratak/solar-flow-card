@@ -298,17 +298,18 @@ class SolarFlowCard extends HTMLElement {
     const config = this._config;
     const prices = effectivePrices(this._hass, config);
     // Net-metering: a kWh sent back is worth `ratio` of a kWh bought.
-    if (prices.ratio && prices.import) prices.export = prices.import.entity || prices.import.schedule ? { entity: prices.import.entity, ratio: prices.ratio } : { value: prices.import.value * prices.ratio };
+    if (prices.ratio && prices.import) prices.export = prices.import.entity || prices.import.schedule || prices.import.cost ? { entity: prices.import.entity, ratio: prices.ratio } : { value: prices.import.value * prices.ratio };
     // Only an export price: the value of the energy sold.
     const kind = prices.import ? "savings" : "exportValue";
     if (!prices.import && !prices.export) return undefined;
     // Prices that change over time: from a sensor, or by period.
-    const changing = (setting) => Boolean(setting?.entity || setting?.schedule);
+    const changing = (setting) => Boolean(setting?.entity || setting?.schedule || setting?.cost);
     if (!changing(prices.import) && !changing(prices.export)) {
       const totals = energy.totals || {};
       if (!prices.import) return isNum(totals.gridExport) ? { kind, value: totals.gridExport * prices.export.value * prices.factor } : undefined;
-      // Fixed prices as given: the summary works them out from the totals.
-      if (!config.settlement) return undefined;
+      // Fixed prices as given: the summary works them out from the totals
+      // (the Energy dashboard's are not in the config, so they are here).
+      if (!config.settlement && !prices.dashboard) return undefined;
       if (!isNum(totals.load) || !isNum(totals.gridImport)) return undefined;
       const billedImport = net ? net.gridImport : totals.gridImport;
       const billedExport = net ? net.gridExport : totals.gridExport || 0;
@@ -321,7 +322,7 @@ class SolarFlowCard extends HTMLElement {
     if (!sources) return undefined;
     const states = this._hass.states;
     const now = { import: currentPrice(states, prices.import), export: prices.export?.ratio ? null : currentPrice(states, prices.export) ?? 0 };
-    const ids = Object.fromEntries(["import", "export"].filter((name) => prices[name]?.entity && !prices[name].ratio).map((name) => [name, prices[name].entity]));
+    const ids = Object.fromEntries(["import", "export"].filter((name) => priceStatSource(prices[name]) && !prices[name].ratio).map((name) => [name, priceStatSource(prices[name])]));
     let rows;
     let start;
     let statPeriod = "hour";
@@ -329,7 +330,7 @@ class SolarFlowCard extends HTMLElement {
     // Prices by period need the hours, also for the year and all time.
     // So do price sensors without a mean (`state_class: total`, #223): their
     // monthly statistics hold only the price at the month's end.
-    const noMean = Object.values(ids).some((id) => states[id]?.attributes?.state_class && states[id].attributes.state_class !== "measurement");
+    const noMean = Object.values(ids).some((id) => typeof id === "string" && states[id]?.attributes?.state_class && states[id].attributes.state_class !== "measurement");
     if (MONTHLY_PERIODS.includes(period) && !since && (prices.import?.schedule || noMean)) {
       if (!energy.buckets) return { kind, value: null };
       const first = energy.buckets.find((b) => ENERGY_ORDER.some((name) => isNum(b[name]) && b[name] > 0));
@@ -347,7 +348,7 @@ class SolarFlowCard extends HTMLElement {
       // Prices by the quarter or half hour (#187): Home Assistant keeps
       // 5-minute statistics for about ten days, so within them each 5 minutes'
       // energy counts at its own price.
-      const fine = Object.values(ids).some((id) => priceStep(priceItems(states[id])) < 60) && start.getTime() >= Date.now() - FINE_STATS_DAYS * 86400000;
+      const fine = Object.values(ids).some((id) => typeof id === "string" && priceStep(priceItems(states[id])) < 60) && start.getTime() >= Date.now() - FINE_STATS_DAYS * 86400000;
       if (fine) statPeriod = "5minute";
       const hourly = this._fetch(`hourly-energy|${sources}|${start.getTime()}|${statPeriod}`, since ? 60 * 60000 : fine ? 5 * 60000 : 15 * 60000,
         () => loadHourlyEnergy(this._hass, resolved.energy, start, statPeriod));
@@ -367,6 +368,8 @@ class SolarFlowCard extends HTMLElement {
       if (!setting) return 0;
       if (setting.ratio) return setting.ratio * basePrice("import", at);
       if (setting.schedule) return periodPrice(setting, at === null ? Date.now() : at);
+      // From the costs: the hour's own, or the latest known for this hour.
+      if (setting.cost) return statPrice(stats.data[kind], at ?? Date.now()) ?? 0;
       if (!setting.entity) return setting.value;
       const mean = at === null ? undefined : statPrice(stats.data[kind], at);
       return mean === undefined ? now[kind] ?? 0 : adjustPrice(setting, mean);
@@ -390,11 +393,11 @@ class SolarFlowCard extends HTMLElement {
   // fixed. null without a purchase price, { loading } while the prices load.
   _hourPricer(start) {
     const prices = effectivePrices(this._hass, this._config);
-    if (prices.ratio && prices.import) prices.export = prices.import.entity || prices.import.schedule ? { entity: prices.import.entity, ratio: prices.ratio } : { value: prices.import.value * prices.ratio };
+    if (prices.ratio && prices.import) prices.export = prices.import.entity || prices.import.schedule || prices.import.cost ? { entity: prices.import.entity, ratio: prices.ratio } : { value: prices.import.value * prices.ratio };
     if (!prices.import) return null;
     const states = this._hass.states;
     const now = { import: currentPrice(states, prices.import), export: prices.export?.ratio ? null : currentPrice(states, prices.export) ?? 0 };
-    const ids = Object.fromEntries(["import", "export"].filter((name) => prices[name]?.entity && !prices[name].ratio).map((name) => [name, prices[name].entity]));
+    const ids = Object.fromEntries(["import", "export"].filter((name) => priceStatSource(prices[name]) && !prices[name].ratio).map((name) => [name, priceStatSource(prices[name])]));
     let stats = { data: {} };
     if (Object.keys(ids).length) {
       if (typeof this._hass.callWS !== "function") return null;
@@ -406,6 +409,7 @@ class SolarFlowCard extends HTMLElement {
       if (!setting) return 0;
       if (setting.ratio) return setting.ratio * base("import", at);
       if (setting.schedule) return periodPrice(setting, at ?? Date.now());
+      if (setting.cost) return statPrice(stats.data[kind], at ?? Date.now()) ?? 0;
       if (!setting.entity) return setting.value;
       const mean = at === null ? undefined : statPrice(stats.data[kind], at);
       return mean === undefined ? now[kind] ?? 0 : adjustPrice(setting, mean);
@@ -791,7 +795,7 @@ class SolarFlowCard extends HTMLElement {
     // charged when it is cheap and used when it is dear counts as it does on
     // the bill. Months would hide that.
     const prices = effectivePrices(this._hass, this._config);
-    const hourly = Boolean(first && (prices.import?.entity || prices.import?.schedule || prices.export?.entity || prices.ratio));
+    const hourly = Boolean(first && (prices.import?.entity || prices.import?.schedule || prices.import?.cost || prices.export?.entity || prices.export?.cost || prices.ratio));
     let money = this._savings(resolved, "all", all, null, hourly ? startOfDay(first.start) : null);
     if (money === undefined) {
       // Fixed prices: from the totals, as in the summary.

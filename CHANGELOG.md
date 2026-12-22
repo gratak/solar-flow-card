@@ -1,5 +1,10 @@
 # Changelog
 
+## 2.5.0-beta.2
+
+- **Prices from the Energy dashboard** ([#223](https://github.com/gratak/solar-flow-card/issues/223)): without prices of its own (and without Energy Bill), the card takes the grid prices set in Home Assistant's Energy dashboard: its price sensor, its fixed price, or the cost and compensation statistics divided by the energy, hour by hour. Savings, costs, the value of the energy sold, the payback and what each consumer cost then match the dashboard. The editor (Prices and billing) shows them, and `energy_prices: false` turns them off.
+- **More in the quick start**: the prices step offers the Energy dashboard's prices when it has some (*No prices* then really means none), and asks for the billing period as on your bills.
+
 ## 2.5.0-beta.1
 
 - **The Sun section** ([#222](https://github.com/gratak/solar-flow-card/issues/222)): `sun: true` (or in the editor under PV forecast) shows a compass with your house in the middle and today's path of the sun over it, sunrise and sunset with their direction, the sun now and its highest point, the day's length against yesterday and, with a PV forecast, the next hours' production. `orientation:` turns the house the way it stands and tells when the sun is on its front; `irradiance:` adds a sunlight sensor in W/m². The place comes from Home Assistant's settings.

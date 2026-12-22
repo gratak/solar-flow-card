@@ -698,24 +698,39 @@ function currentPrice(states, setting) {
 // statistics: { import: Map(start ms -> price per kWh), export: … }. A sensor
 // with `state_class: measurement` keeps the mean; one with `total` (e.g.
 // Energi Data Service) keeps only the state at the end of each period, which
-// is the hour's price for hourly prices (#223).
+// is the hour's price for hourly prices (#223). A cost statistic from the
+// Energy dashboard gives the hour's cost divided by its energy.
 async function loadPriceStats(hass, ids, start, period) {
   // Prices by period or fixed have no statistics to load (#220): Home
   // Assistant refuses a request without statistic ids.
   if (!Object.keys(ids).length) return {};
+  const wanted = Object.values(ids).flatMap((id) => (typeof id === "string" ? [id] : [id.cost, id.energy]));
   const response = await hass.callWS({
     type: "recorder/statistics_during_period",
     start_time: start.toISOString(),
     end_time: new Date().toISOString(),
-    statistic_ids: [...new Set(Object.values(ids))],
+    statistic_ids: [...new Set(wanted)],
     period,
-    types: ["mean", "state"],
+    types: ["mean", "state", "change"],
+    units: { energy: "kWh" },
   });
   const out = {};
-  for (const [name, entityId] of Object.entries(ids)) {
-    const scale = priceScale(hass.states?.[entityId]);
+  for (const [name, id] of Object.entries(ids)) {
+    if (typeof id !== "string") {
+      const energy = new Map((response?.[id.energy] || []).map((row) => [statStart(row.start), Number.parseFloat(row.change)]));
+      const map = new Map();
+      for (const row of response?.[id.cost] || []) {
+        const kwh = energy.get(statStart(row.start));
+        const cost = Number.parseFloat(row.change);
+        // Hours with almost no energy give no reliable price.
+        if (Number.isFinite(cost) && kwh > 0.05) map.set(statStart(row.start), cost / kwh);
+      }
+      out[name] = map;
+      continue;
+    }
+    const scale = priceScale(hass.states?.[id]);
     const value = (row) => (Number.isFinite(Number.parseFloat(row.mean)) ? Number(row.mean) : Number.isFinite(Number.parseFloat(row.state)) ? Number(row.state) : null);
-    out[name] = new Map((response?.[entityId] || []).filter((row) => value(row) !== null).map((row) => [statStart(row.start), value(row) * scale]));
+    out[name] = new Map((response?.[id] || []).filter((row) => value(row) !== null).map((row) => [statStart(row.start), value(row) * scale]));
   }
   return out;
 }
@@ -800,6 +815,38 @@ function energyBillPrices(hass) {
   return found.buy || found.sell ? found : null;
 }
 
+// The Energy dashboard's grid prices (#223): what Home Assistant counts the
+// costs with, used when the card has no prices of its own. Each direction
+// takes the first price set there: a price sensor, a fixed price, or else
+// the cost (compensation) statistic divided by the energy, hour by hour.
+function energyDashboardPrices(prefs, hass) {
+  const states = hass?.states || {};
+  const out = {};
+  for (const source of Array.isArray(prefs?.energy_sources) ? prefs.energy_sources : []) {
+    if (source?.type !== "grid") continue;
+    const sides = { import: [source.flow_from, "stat_energy_from", "stat_cost"], export: [source.flow_to, "stat_energy_to", "stat_compensation"] };
+    for (const [kind, [flows, energyKey, costKey]] of Object.entries(sides)) {
+      const list = Array.isArray(flows) ? flows : typeof source[energyKey] === "string" ? [source] : [];
+      for (const flow of list) {
+        if (out[kind]) break;
+        const fixed = flow?.number_energy_price;
+        if (typeof flow?.entity_energy_price === "string" && states[flow.entity_energy_price]) out[kind] = { entity: flow.entity_energy_price };
+        else if (fixed !== null && fixed !== undefined && fixed !== "" && Number.isFinite(Number(fixed))) out[kind] = { value: Number(fixed) };
+        else if (typeof flow?.[costKey] === "string" && typeof flow?.[energyKey] === "string") out[kind] = { cost: flow[costKey], energy: flow[energyKey] };
+      }
+    }
+  }
+  return out.import || out.export ? out : null;
+}
+
+// What a price setting reads from the statistics: a price sensor, or a cost
+// statistic with its energy.
+function priceStatSource(setting) {
+  if (setting?.entity) return setting.entity;
+  if (setting?.cost) return { cost: setting.cost, energy: setting.energy };
+  return null;
+}
+
 function meteringRatio(config) {
   const ratio = Number.parseFloat(config.metering_ratio);
   if (ratio > 0 && ratio <= 1) return ratio;
@@ -809,8 +856,13 @@ function meteringRatio(config) {
 function effectivePrices(hass, config) {
   const prices = { import: priceSetting(config.price_import), export: priceSetting(config.price_export), ratio: null, detected: null, factor: 1 };
   // Energy Bill's prices when the card has none of its own.
-  const bill = config.price_import === undefined && config.price_import_periods === undefined && config.price_export === undefined ? energyBillPrices(hass) : null;
+  const own = config.price_import !== undefined || config.price_import_periods !== undefined || config.price_export !== undefined;
+  const bill = own ? null : energyBillPrices(hass);
   if (bill?.buy) prices.import = { entity: bill.buy };
+  // Else the Energy dashboard's prices (`energy_prices: false` turns that off).
+  const dashboard = own || bill || config.energy_prices === false ? null : energyDashboardPrices(typeof SHARED_CACHE === "undefined" ? null : SHARED_CACHE.get("energy-prefs")?.data, hass);
+  if (dashboard?.import) prices.import = dashboard.import;
+  prices.dashboard = dashboard;
   // Purchase prices by period, around a fixed price for the rest of the time.
   const periods = pricePeriods(config);
   if (periods && !prices.import?.entity) prices.import = { schedule: periods, value: prices.import?.value ?? 0, holidays: config.holidays_as_weekend === true };
@@ -827,6 +879,7 @@ function effectivePrices(hass, config) {
     prices.factor = factor > 0 ? factor : 1.23;
   }
   if (bill?.sell && config.settlement !== "net_metering") prices.export = { entity: bill.sell };
+  if (dashboard?.export && config.settlement !== "net_metering") prices.export = dashboard.export;
   if (config.settlement === "net_billing" && !prices.export) {
     prices.detected = detectRcePrice(hass);
     if (prices.detected) prices.export = { entity: prices.detected };
