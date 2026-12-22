@@ -52,7 +52,17 @@ function deyeStations(hass) {
 
 async function loadEnergyPrefs(hass) {
   try {
-    return (await hass.callWS({ type: "energy/get_prefs" })) || null;
+    // `cost_sensors`: the cost sensors Home Assistant keeps itself for meters
+    // with a price, by the meter's entity id.
+    const prefs = await hass.callWS({ type: "energy/get_prefs" });
+    if (!prefs) return null;
+    let info = null;
+    try {
+      info = await hass.callWS({ type: "energy/info" });
+    } catch (error) {
+      // Without it the prices come from the price sensors alone.
+    }
+    return { ...prefs, cost_sensors: info?.cost_sensors || {} };
   } catch (error) {
     // The Energy dashboard is not set up.
     return null;
@@ -704,7 +714,7 @@ async function loadPriceStats(hass, ids, start, period) {
   // Prices by period or fixed have no statistics to load (#220): Home
   // Assistant refuses a request without statistic ids.
   if (!Object.keys(ids).length) return {};
-  const wanted = Object.values(ids).flatMap((id) => (typeof id === "string" ? [id] : [id.cost, id.energy]));
+  const wanted = Object.values(ids).flatMap((id) => (typeof id === "string" ? [id] : [id.cost, id.energy, id.entity].filter(Boolean)));
   const response = await hass.callWS({
     type: "recorder/statistics_during_period",
     start_time: start.toISOString(),
@@ -715,10 +725,16 @@ async function loadPriceStats(hass, ids, start, period) {
     units: { energy: "kWh" },
   });
   const out = {};
+  // A price sensor's own statistics.
+  const fromSensor = (id) => {
+    const scale = priceScale(hass.states?.[id]);
+    const value = (row) => (Number.isFinite(Number.parseFloat(row.mean)) ? Number(row.mean) : Number.isFinite(Number.parseFloat(row.state)) ? Number(row.state) : null);
+    return new Map((response?.[id] || []).filter((row) => value(row) !== null).map((row) => [statStart(row.start), value(row) * scale]));
+  };
   for (const [name, id] of Object.entries(ids)) {
     if (typeof id !== "string") {
       const energy = new Map((response?.[id.energy] || []).map((row) => [statStart(row.start), Number.parseFloat(row.change)]));
-      const map = new Map();
+      const map = id.entity ? fromSensor(id.entity) : new Map();
       for (const row of response?.[id.cost] || []) {
         const kwh = energy.get(statStart(row.start));
         const cost = Number.parseFloat(row.change);
@@ -728,9 +744,7 @@ async function loadPriceStats(hass, ids, start, period) {
       out[name] = map;
       continue;
     }
-    const scale = priceScale(hass.states?.[id]);
-    const value = (row) => (Number.isFinite(Number.parseFloat(row.mean)) ? Number(row.mean) : Number.isFinite(Number.parseFloat(row.state)) ? Number(row.state) : null);
-    out[name] = new Map((response?.[id] || []).filter((row) => value(row) !== null).map((row) => [statStart(row.start), value(row) * scale]));
+    out[name] = fromSensor(id);
   }
   return out;
 }
@@ -817,22 +831,35 @@ function energyBillPrices(hass) {
 
 // The Energy dashboard's grid prices (#223): what Home Assistant counts the
 // costs with, used when the card has no prices of its own. Each direction
-// takes the first price set there: a price sensor, a fixed price, or else
-// the cost (compensation) statistic divided by the energy, hour by hour.
+// takes the first meter with a price: its cost (compensation) statistic, a
+// price sensor, or a fixed price. With a price sensor Home Assistant counts
+// the costs in a sensor of its own; divided by the energy they give each
+// hour's exact price, also for prices by the quarter of an hour.
 function energyDashboardPrices(prefs, hass) {
   const states = hass?.states || {};
+  const text = (value) => (typeof value === "string" && value ? value : null);
   const out = {};
   for (const source of Array.isArray(prefs?.energy_sources) ? prefs.energy_sources : []) {
     if (source?.type !== "grid") continue;
-    const sides = { import: [source.flow_from, "stat_energy_from", "stat_cost"], export: [source.flow_to, "stat_energy_to", "stat_compensation"] };
-    for (const [kind, [flows, energyKey, costKey]] of Object.entries(sides)) {
-      const list = Array.isArray(flows) ? flows : typeof source[energyKey] === "string" ? [source] : [];
-      for (const flow of list) {
-        if (out[kind]) break;
-        const fixed = flow?.number_energy_price;
-        if (typeof flow?.entity_energy_price === "string" && states[flow.entity_energy_price]) out[kind] = { entity: flow.entity_energy_price };
+    // Since Home Assistant 2026.3 a grid source is one import and one export
+    // meter, with the export's prices in fields of their own; before that it
+    // held lists of meters.
+    const old = Array.isArray(source.flow_from) || Array.isArray(source.flow_to);
+    const flows = (list) => (Array.isArray(list) ? list.filter(Boolean) : []);
+    const sides = {
+      import: (old ? flows(source.flow_from) : [source]).map((f) => ({ energy: f.stat_energy_from, cost: f.stat_cost, entity: f.entity_energy_price, fixed: f.number_energy_price })),
+      export: old
+        ? flows(source.flow_to).map((f) => ({ energy: f.stat_energy_to, cost: f.stat_compensation, entity: f.entity_energy_price, fixed: f.number_energy_price }))
+        : [{ energy: source.stat_energy_to, cost: source.stat_compensation, entity: source.entity_energy_price_export, fixed: source.number_energy_price_export }],
+    };
+    for (const [kind, meters] of Object.entries(sides)) {
+      for (const { energy, cost, entity, fixed } of meters) {
+        if (out[kind] || !text(energy)) continue;
+        const counted = text(prefs.cost_sensors?.[energy]);
+        if (text(cost)) out[kind] = { cost, energy };
+        else if (text(entity) && states[entity]) out[kind] = counted ? { entity, cost: counted, energy } : { entity };
         else if (fixed !== null && fixed !== undefined && fixed !== "" && Number.isFinite(Number(fixed))) out[kind] = { value: Number(fixed) };
-        else if (typeof flow?.[costKey] === "string" && typeof flow?.[energyKey] === "string") out[kind] = { cost: flow[costKey], energy: flow[energyKey] };
+        else if (text(entity) && counted) out[kind] = { cost: counted, energy };
       }
     }
   }
@@ -840,11 +867,10 @@ function energyDashboardPrices(prefs, hass) {
 }
 
 // What a price setting reads from the statistics: a price sensor, or a cost
-// statistic with its energy.
+// statistic with its energy (and the price sensor for hours without energy).
 function priceStatSource(setting) {
-  if (setting?.entity) return setting.entity;
-  if (setting?.cost) return { cost: setting.cost, energy: setting.energy };
-  return null;
+  if (setting?.cost) return { cost: setting.cost, energy: setting.energy, ...(setting.entity ? { entity: setting.entity } : {}) };
+  return setting?.entity || null;
 }
 
 function meteringRatio(config) {

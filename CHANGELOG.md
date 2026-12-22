@@ -1,5 +1,11 @@
 # Changelog
 
+## 2.5.0-beta.3
+
+- **Selling price from the Energy dashboard** ([#223](https://github.com/gratak/solar-flow-card/issues/223)): since Home Assistant 2026.3 the dashboard keeps the selling price in a field of its own. 2.5.0-beta.2 did not read it and valued the energy sold at the purchase price (or not at all, with only a selling price set there). Fixed; prices set in the card or taken from Energy Bill were not affected.
+- **Exact prices with a price sensor in the Energy dashboard**: 2.5.0-beta.2 read the price sensor itself, so with prices by the quarter of an hour older hours were approximate. The card now takes the costs Home Assistant counts for that meter, divided by the energy, hour by hour; the price sensor fills the hours with almost no energy.
+- **The year and all time with cost sensors** are now worked out hour by hour. A month in which the cost sensor began counted too low a price.
+
 ## 2.5.0-beta.2
 
 - **Prices from the Energy dashboard** ([#223](https://github.com/gratak/solar-flow-card/issues/223)): without prices of its own (and without Energy Bill), the card takes the grid prices set in Home Assistant's Energy dashboard: its price sensor, its fixed price, or the cost and compensation statistics divided by the energy, hour by hour. Savings, costs, the value of the energy sold, the payback and what each consumer cost then match the dashboard. The editor (Prices and billing) shows them, and `energy_prices: false` turns them off.

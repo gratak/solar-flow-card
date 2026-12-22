@@ -329,8 +329,9 @@ class SolarFlowCard extends HTMLElement {
     const ended = period === "today" && !offset ? null : statsSpec(period, offset, this._config).end || null;
     // Prices by period need the hours, also for the year and all time.
     // So do price sensors without a mean (`state_class: total`, #223): their
-    // monthly statistics hold only the price at the month's end.
-    const noMean = Object.values(ids).some((id) => typeof id === "string" && states[id]?.attributes?.state_class && states[id].attributes.state_class !== "measurement");
+    // monthly statistics hold only the price at the month's end. And so do
+    // costs: they may begin in the middle of a month, its energy does not.
+    const noMean = Object.values(ids).some((id) => typeof id !== "string" || states[id]?.attributes?.state_class && states[id].attributes.state_class !== "measurement");
     if (MONTHLY_PERIODS.includes(period) && !since && (prices.import?.schedule || noMean)) {
       if (!energy.buckets) return { kind, value: null };
       const first = energy.buckets.find((b) => ENERGY_ORDER.some((name) => isNum(b[name]) && b[name] > 0));
@@ -348,7 +349,7 @@ class SolarFlowCard extends HTMLElement {
       // Prices by the quarter or half hour (#187): Home Assistant keeps
       // 5-minute statistics for about ten days, so within them each 5 minutes'
       // energy counts at its own price.
-      const fine = Object.values(ids).some((id) => typeof id === "string" && priceStep(priceItems(states[id])) < 60) && start.getTime() >= Date.now() - FINE_STATS_DAYS * 86400000;
+      const fine = Object.values(ids).some((id) => priceStep(priceItems(states[typeof id === "string" ? id : id.entity])) < 60) && start.getTime() >= Date.now() - FINE_STATS_DAYS * 86400000;
       if (fine) statPeriod = "5minute";
       const hourly = this._fetch(`hourly-energy|${sources}|${start.getTime()}|${statPeriod}`, since ? 60 * 60000 : fine ? 5 * 60000 : 15 * 60000,
         () => loadHourlyEnergy(this._hass, resolved.energy, start, statPeriod));
@@ -369,7 +370,7 @@ class SolarFlowCard extends HTMLElement {
       if (setting.ratio) return setting.ratio * basePrice("import", at);
       if (setting.schedule) return periodPrice(setting, at === null ? Date.now() : at);
       // From the costs: the hour's own, or the latest known for this hour.
-      if (setting.cost) return statPrice(stats.data[kind], at ?? Date.now()) ?? 0;
+      if (setting.cost && !setting.entity) return statPrice(stats.data[kind], at ?? Date.now()) ?? 0;
       if (!setting.entity) return setting.value;
       const mean = at === null ? undefined : statPrice(stats.data[kind], at);
       return mean === undefined ? now[kind] ?? 0 : adjustPrice(setting, mean);
@@ -409,7 +410,7 @@ class SolarFlowCard extends HTMLElement {
       if (!setting) return 0;
       if (setting.ratio) return setting.ratio * base("import", at);
       if (setting.schedule) return periodPrice(setting, at ?? Date.now());
-      if (setting.cost) return statPrice(stats.data[kind], at ?? Date.now()) ?? 0;
+      if (setting.cost && !setting.entity) return statPrice(stats.data[kind], at ?? Date.now()) ?? 0;
       if (!setting.entity) return setting.value;
       const mean = at === null ? undefined : statPrice(stats.data[kind], at);
       return mean === undefined ? now[kind] ?? 0 : adjustPrice(setting, mean);
