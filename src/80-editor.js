@@ -165,7 +165,7 @@ const SECTION_SHOW_KEYS = { energy: "show_energy", forecast: "show_forecast", sy
 function editorSections(config) {
   const order = ["flow", "today", "sources", "production", ...SECTION_ORDER, ...customIds(config)];
   const listed = sectionList(config);
-  const on = listed || order.filter((id) => id !== "production" && config[SECTION_SHOW_KEYS[id]] !== false && (id !== "insights" && id !== "comparison" || insightsShown(config)));
+  const on = listed || order.filter((id) => id !== "production" && config[SECTION_SHOW_KEYS[id]] !== false && (id !== "insights" && id !== "comparison" || insightsShown(config)) && (id !== "sun" || config.sun));
   return [...on.map((id) => ({ id, on: true })), ...order.filter((id) => !on.includes(id)).map((id) => ({ id, on: false }))];
 }
 
@@ -354,6 +354,7 @@ class SolarFlowCardEditor extends HTMLElement {
     else if (group === "virtual_storage") this._setVirtual(key, value);
     else if (group === "pv_forecast" && key === "days") return this._setList(["pv_forecast", "days"], Number(index), value);
     else if (group === "pv_forecast") this._setIn("pv_forecast", key, value);
+    else if (group === "sun") this._setSun(key, value);
     else if (group === "list") return this._setItem(key, Number(index), path.split(".")[3], value);
     else if (group === "custom") return this._setCustomEntity(Number(key), Number(index), value);
     else if (group === "ev") this._setIn("ev", key, value);
@@ -361,6 +362,7 @@ class SolarFlowCardEditor extends HTMLElement {
     else if (group === "gas" || group === "water") this._setIn(group, key, value);
     else if (group === "wizard") {
       if (key === "priceSensor") this._wizard.priceSensor = value || "";
+      else if (/^fc[A-Z]/.test(key)) this._wizard.forecast = { ...this._wizard.forecast, [key.slice(2).toLowerCase()]: value || "", found: false };
       else if (UTILITY_KINDS.includes(key)) this._wizard[key].meter = value || "";
       else this._wizard.entities = { ...this._wizard.entities, [key]: value || undefined };
     }
@@ -1183,7 +1185,32 @@ class SolarFlowCardEditor extends HTMLElement {
         <div class="pickers">${[...days, ""].slice(0, 13).map((id, i) => this._picker(`pv_forecast.days.${i}`, fill(t.editorDayN, { n: i + 1 }), id)).join("")}</div>
       </div>
       ${[["hourly", t.editorPvfHourly], ["range", t.editorPvfRange]].map(([key, label]) => `
-      <div class="switch"><label for="pvf-${key}">${escapeHtml(label)}</label><input id="pvf-${key}" type="checkbox" data-pvf="${key}" ${f[key] === false ? "" : "checked"} /></div>`).join("")}`;
+      <div class="switch"><label for="pvf-${key}">${escapeHtml(label)}</label><input id="pvf-${key}" type="checkbox" data-pvf="${key}" ${f[key] === false ? "" : "checked"} /></div>`).join("")}
+      ${this._sunHtml(t)}`;
+  }
+
+  // The Sun section (#222): on or off, the way the house faces and a
+  // sunlight sensor.
+  _sunHtml(t) {
+    const sun = this._config.sun;
+    const on = sun ? true : sun !== false && (sectionList(this._config) || []).includes("sun");
+    const opt = sun && typeof sun === "object" ? sun : {};
+    return `
+      <div class="box">
+        <span class="title">${escapeHtml(t.editorSun)}</span>
+        <div class="switch"><label for="sun-on">${escapeHtml(t.editorSunOn)}</label><input id="sun-on" type="checkbox" ${on ? "checked" : ""} /></div>
+        ${on ? `<label><span>${escapeHtml(t.editorSunOrientation)}</span><input data-sun="orientation" type="number" min="0" max="359" step="1" value="${escapeHtml(opt.orientation ?? "")}" placeholder="180" /></label>
+        ${this._picker("sun.irradiance", t.editorSunIrradiance, opt.irradiance, "sensor", { kind: "any" })}` : ""}
+        <p class="hint">${escapeHtml(t.editorSunHint)}</p>
+      </div>`;
+  }
+
+  _setSun(key, value) {
+    const sun = this._config.sun;
+    const inner = { ...(sun && typeof sun === "object" ? sun : {}) };
+    if (value === undefined || value === null || value === "") delete inner[key];
+    else inner[key] = value;
+    this._set("sun", Object.keys(inner).length ? inner : true);
   }
 
   _moreHtml(t) {
@@ -1209,14 +1236,26 @@ class SolarFlowCardEditor extends HTMLElement {
       // First the media, then a step or two for each one chosen.
       at: 0, media: ["energy", ...UTILITY_KINDS].filter((kind) => this._mediaOn(kind)),
       gas: { meter: "", price: "" }, water: { meter: "", price: "" },
+      // Installation and extras: what the forecasts, the payback and the Sun use.
+      pvCapacity: this._config.pv_capacity ?? "", batteryCapacity: this._config.battery_capacity ?? "",
+      forecast: this._wizardForecast(),
+      sun: Boolean(this._config.sun), orientation: (this._config.sun && typeof this._config.sun === "object" ? this._config.sun.orientation : "") ?? "",
     };
     this._withAuto();
     this._render();
   }
 
+  // The PV forecast sensors set in the card, else the ones found.
+  _wizardForecast() {
+    const f = this._config.pv_forecast && typeof this._config.pv_forecast === "object" ? this._config.pv_forecast : null;
+    if (f?.today) return { today: f.today || "", remaining: f.remaining || "", tomorrow: Array.isArray(f.days) ? f.days[0] || "" : "", found: false };
+    const found = detectPvForecast(this._hass);
+    return found ? { ...found, found: true } : { today: "", remaining: "", tomorrow: "", found: false };
+  }
+
   _wizardSteps() {
     const media = this._wizard.media;
-    return ["media", ...(media.includes("energy") ? ["source", "prices"] : []), ...UTILITY_KINDS.filter((kind) => media.includes(kind)), "look"];
+    return ["media", ...(media.includes("energy") ? ["source", "prices", "extras"] : []), ...UTILITY_KINDS.filter((kind) => media.includes(kind)), "look"];
   }
 
   _wizardHtml(t) {
@@ -1282,12 +1321,33 @@ class SolarFlowCardEditor extends HTMLElement {
       ${w.prices === "fixed" || w.prices === "billing" ? `<label><span>${escapeHtml(t.editorPriceImport)}</span><input type="number" min="0" step="0.01" data-wiz-input="priceImport" value="${escapeHtml(String(w.priceImport))}" /></label>` : ""}
       ${w.prices === "fixed" ? `<label><span>${escapeHtml(t.editorPriceExport)}</span><input type="number" min="0" step="0.01" data-wiz-input="priceExport" value="${escapeHtml(String(w.priceExport))}" /></label>` : ""}
       ${w.prices === "sensor" ? this._picker("wizard.priceSensor", t.editorPriceImportSensor, w.priceSensor, "sensor", { kind: "price" }) : ""}`;
+    } else if (step === "extras") {
+      const f = w.forecast;
+      body = `<p class="hint">${escapeHtml(t.wizardExtrasHint)}</p>
+        <div class="grid">
+          <label><span>${escapeHtml(t.editorPvCapacity)}</span><input type="number" min="0" step="0.1" inputmode="decimal" data-wiz-input="pvCapacity" value="${escapeHtml(String(w.pvCapacity))}" /></label>
+          <label><span>${escapeHtml(t.editorBatteryCapacity)}</span><input type="number" min="0" step="0.1" inputmode="decimal" data-wiz-input="batteryCapacity" value="${escapeHtml(String(w.batteryCapacity))}" /></label>
+        </div>
+        <div class="box">
+          <span class="title">${escapeHtml(t.pvForecastTitle)}</span>
+          <p class="hint">${escapeHtml(f.found ? fill(t.wizardForecastFound, { entity: f.today }) : t.wizardForecastHint)}</p>
+          <div class="pickers">
+            ${this._picker("wizard.fcToday", t.editorPvfToday, f.today)}
+            ${this._picker("wizard.fcRemaining", t.editorPvfRemaining, f.remaining)}
+            ${this._picker("wizard.fcTomorrow", t.tomorrow.charAt(0).toUpperCase() + t.tomorrow.slice(1), f.tomorrow)}
+          </div>
+        </div>
+        <div class="box">
+          <div class="switch"><label for="wiz-sun">${escapeHtml(t.editorSunOn)}</label><input id="wiz-sun" type="checkbox" data-wiz-sun ${w.sun ? "checked" : ""} /></div>
+          ${w.sun ? `<label><span>${escapeHtml(t.editorSunOrientation)}</span><input type="number" min="0" max="359" step="1" data-wiz-input="orientation" placeholder="180" value="${escapeHtml(String(w.orientation ?? ""))}" /></label>` : ""}
+          <p class="hint">${escapeHtml(t.editorSunHint)}</p>
+        </div>`;
     } else {
       const labels = { simple: [t.wizardSimple, t.wizardSimpleNote], full: [t.wizardFull, t.wizardFullNote], battery: [t.wizardBattery, t.wizardBatteryNote], chart: [t.wizardChart, t.wizardChartNote] };
       body = `<div class="themes">${THEMES.map((theme) => `<button type="button" data-wiz="theme" data-value="${theme}" class="${w.theme === theme ? "on" : ""}">${escapeHtml(t.themeNames[theme])}</button>`).join("")}</div>
         ${w.media.includes("energy") ? `<div class="choices">${Object.keys(WIZARD_PRESETS).map((key) => choice("preset", key, labels[key][0], labels[key][1], w.preset === key)).join("")}</div>` : ""}`;
     }
-    const titles = { media: t.wizardStepMedia, source: t.wizardStepSource, prices: t.wizardStepPrices, gas: `${MEDIA_ICON.gas} ${t.utility_gas}`, water: `${MEDIA_ICON.water} ${t.utility_water}`, look: t.wizardStepLook };
+    const titles = { media: t.wizardStepMedia, source: t.wizardStepSource, prices: t.wizardStepPrices, extras: t.wizardStepExtras, gas: `${MEDIA_ICON.gas} ${t.utility_gas}`, water: `${MEDIA_ICON.water} ${t.utility_water}`, look: t.wizardStepLook };
     const first = w.at === 0;
     const last = w.at === steps.length - 1;
     return `<div class="wizard">
@@ -1347,6 +1407,23 @@ class SolarFlowCardEditor extends HTMLElement {
       if (bill.sell) Object.assign(next, { price_export: bill.sell, settlement: "net_billing" });
       for (const key of ["price_import_periods", "price_import_add", "price_import_multiplier", "billing_factor"]) delete next[key];
     }
+    // Installation and extras.
+    next.pv_capacity = number(w.pvCapacity);
+    next.battery_capacity = number(w.batteryCapacity);
+    const f = w.forecast;
+    const pvf = next.pv_forecast && typeof next.pv_forecast === "object" ? { ...next.pv_forecast } : {};
+    if (f.today) {
+      Object.assign(pvf, { today: f.today, remaining: f.remaining || undefined });
+      const rest = Array.isArray(pvf.days) ? pvf.days.slice(1) : [];
+      pvf.days = f.tomorrow ? [f.tomorrow, ...rest] : rest.length ? rest : undefined;
+      for (const key of Object.keys(pvf)) if (pvf[key] === undefined) delete pvf[key];
+      next.pv_forecast = pvf;
+    } else delete next.pv_forecast;
+    const orientation = number(w.orientation);
+    const sunOpt = next.sun && typeof next.sun === "object" ? { ...next.sun } : {};
+    if (isNum(orientation)) sunOpt.orientation = ((Math.round(orientation) % 360) + 360) % 360;
+    else delete sunOpt.orientation;
+    next.sun = w.sun ? (Object.keys(sunOpt).length ? sunOpt : true) : undefined;
     delete next.sections;
     delete next.show_solar;
     Object.assign(next, WIZARD_PRESETS[w.preset] || {});
@@ -1591,6 +1668,15 @@ class SolarFlowCardEditor extends HTMLElement {
       this._setIn("pv_forecast", input.dataset.pvf, e.target.checked ? undefined : false);
       this._render();
     }));
+    root.getElementById("sun-on")?.addEventListener("change", (e) => {
+      const listed = (sectionList(this._config) || []).includes("sun");
+      this._set("sun", e.target.checked ? (this._config.sun && typeof this._config.sun === "object" ? this._config.sun : true) : listed ? false : undefined);
+      this._render();
+    });
+    root.querySelector("[data-sun]")?.addEventListener("change", (e) => {
+      const value = Number.parseFloat(e.target.value);
+      this._setSun(e.target.dataset.sun, Number.isFinite(value) ? ((Math.round(value) % 360) + 360) % 360 : undefined);
+    });
     root.getElementById("vs-on")?.addEventListener("change", (e) => {
       this._set("virtual_storage", e.target.checked ? true : undefined);
       this._render();
@@ -1616,6 +1702,10 @@ class SolarFlowCardEditor extends HTMLElement {
     root.querySelectorAll("[data-wiz-price]").forEach((input) => input.addEventListener("change", (e) => { this._wizard[input.dataset.wizPrice].price = e.target.value; }));
     root.querySelectorAll("[data-wiz-input]").forEach((input) => input.addEventListener("change", (e) => { this._wizard[input.dataset.wizInput] = e.target.value; }));
     root.querySelector("[data-wiz-daily]")?.addEventListener("change", (e) => { this._wizard.daily = Boolean(e.target.value); });
+    root.querySelector("[data-wiz-sun]")?.addEventListener("change", (e) => {
+      this._wizard.sun = e.target.checked;
+      this._render();
+    });
     root.querySelectorAll("[data-wiz-nav]").forEach((button) => button.addEventListener("click", () => {
       const action = button.dataset.wizNav;
       if (action === "close") this._wizard = null;
@@ -1721,6 +1811,12 @@ class SolarFlowCardEditor extends HTMLElement {
 
   _wireSections(root) {
     root.querySelectorAll("[data-section]").forEach((input) => input.addEventListener("change", (e) => {
+      // The Sun section has its own switch (`sun:`): without a list of
+      // sections, ticking it needs no list.
+      if (input.dataset.section === "sun" && !sectionList(this._config)) {
+        this._set("sun", e.target.checked ? this._config.sun || true : undefined);
+        return;
+      }
       const rows = editorSections(this._config);
       const row = rows.find((r) => r.id === input.dataset.section);
       row.on = e.target.checked;
